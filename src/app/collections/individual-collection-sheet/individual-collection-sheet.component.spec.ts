@@ -34,7 +34,9 @@ describe('IndividualCollectionSheetComponent', () => {
       {
         clientId: 2,
         clientName: 'Ada Lovelace',
-        loans: [{ loanId: 3, accountId: '000000003', principalDue: 594.05, interestDue: 48.87, feeDue: 0 }],
+        loans: [
+          { loanId: 3, accountId: '000000003', principalDue: 594.05, interestDue: 48.87, feeDue: 0, chargesDue: 12.34 }
+        ],
         savings: [{ savingsId: 5, depositAccountType: 'Recurring Deposit', dueAmount: 25 }]
       }
     ]
@@ -120,7 +122,7 @@ describe('IndividualCollectionSheetComponent', () => {
 
     const payload = collectionsServiceStub.executeSaveCollectionSheet.mock.calls[0][0] as any;
     expect(payload.bulkDisbursementTransactions.bulkRepaymentTransactions).toEqual([
-      expect.objectContaining({ loanId: 3, transactionAmount: 642.92, paymentTypeId: 1, accountNumber: 'A-1' })
+      expect.objectContaining({ loanId: 3, transactionAmount: 655.26, paymentTypeId: 1, accountNumber: 'A-1' })
     ]);
     expect(payload.bulkDisbursementTransactions.bulkSavingsDueTransactions).toEqual([]);
   });
@@ -201,6 +203,7 @@ describe('IndividualCollectionSheetComponent', () => {
       const text = fixture.nativeElement.textContent as string;
       expect(text).toContain('000000003');
       expect(text).toContain('642.92');
+      expect(text).toContain('12.34');
     });
   });
 });
