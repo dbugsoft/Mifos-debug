@@ -7,6 +7,8 @@
  */
 
 import { ChangeDetectorRef } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
@@ -144,6 +146,23 @@ describe('IndividualCollectionSheetComponent', () => {
     ]);
   });
 
+  it('keeps one payment for a loan or saving that is confirmed twice', () => {
+    const component = createComponent();
+    component.previewCollectionSheet();
+    dialogStub.open.mockReturnValue(dialogClosingWith({ paymentTypeId: 1, receiptNumber: 'R-1' }));
+    component.showAndStorePaymentDetails('loans', component.loansData[0], 0);
+    component.showAndStorePaymentDetails('savings', component.savingsData[0], 0);
+    dialogStub.open.mockReturnValue(dialogClosingWith({ paymentTypeId: 1, receiptNumber: 'R-2' }));
+    component.showAndStorePaymentDetails('loans', component.loansData[0], 0);
+    component.showAndStorePaymentDetails('savings', component.savingsData[0], 0);
+    component.submit();
+
+    const payload = collectionsServiceStub.executeSaveCollectionSheet.mock.calls[0][0] as any;
+    const { bulkRepaymentTransactions, bulkSavingsDueTransactions } = payload.bulkDisbursementTransactions;
+    expect(bulkRepaymentTransactions).toEqual([expect.objectContaining({ loanId: 3, receiptNumber: 'R-2' })]);
+    expect(bulkSavingsDueTransactions).toEqual([expect.objectContaining({ savingsId: 5, receiptNumber: 'R-2' })]);
+  });
+
   describe('rendered', () => {
     it('shows the loans and their total due once the collection sheet arrives', async () => {
       await TestBed.configureTestingModule({
@@ -153,6 +172,9 @@ describe('IndividualCollectionSheetComponent', () => {
         ],
         providers: [
           provideRouter([]),
+          // Our date field loads the BS calendar.
+          provideHttpClient(),
+          provideHttpClientTesting(),
           provideNoopAnimations(),
           provideNativeDateAdapter(),
           { provide: ActivatedRoute, useValue: { data: of({ officesData: [{ id: 1, name: 'Head Office' }] }) } },

@@ -366,7 +366,11 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
             loanTransaction['receiptNumber'] = response.data.value.receiptNumber;
             loanTransaction['bankNumber'] = response.data.value.bankNumber;
           }
-          this.bulkRepaymentTransactions.push(loanTransaction);
+          // One payment for each loan: confirming it again replaces the earlier one, or the loan is repaid twice.
+          this.bulkRepaymentTransactions = [
+            ...this.bulkRepaymentTransactions.filter((queued) => queued.loanId !== loanTransaction.loanId),
+            loanTransaction
+          ];
         } else {
           let dueAmount = selectedData.dueAmount;
           if (isNaN(dueAmount)) {
@@ -401,7 +405,10 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
             savingsTransaction['bankNumber'] = response.data.value.bankNumber;
           }
           if (savingsTransaction.transactionAmount > 0) {
-            this.bulkSavingsDueTransactions.push(savingsTransaction);
+            this.bulkSavingsDueTransactions = [
+              ...this.bulkSavingsDueTransactions.filter((queued) => queued.savingsId !== savingsTransaction.savingsId),
+              savingsTransaction
+            ];
           }
         }
       }
