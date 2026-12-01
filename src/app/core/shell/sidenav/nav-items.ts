@@ -227,6 +227,7 @@ export const navSections: NavSection[] = [
           { label: 'lending.apply.New loan', path: ['/lending/new'], permission: 'CREATE_LOAN' },
           { label: 'lending.toConfirm.To confirm', path: ['/lending/to-confirm'], permission: 'READ_LOANFILE' },
           { label: 'labels.menus.Loan Aging', path: ['/loan-aging'], permission: 'READ_LOAN' },
+          { label: 'lending.exposure.Exposure', path: ['/lending/exposure'], permission: 'READ_LOANFILE' },
           { label: 'labels.menus.Loan Calculator', path: ['/loan-calculator'], permission: 'READ_LOAN' },
           { label: 'lending.policy.Lending policy', path: ['/lending/policy'], permission: 'READ_LOANFILE' },
           { label: 'lending.valuers.Valuers', path: ['/lending/valuers'], permission: 'READ_LOANFILE' }

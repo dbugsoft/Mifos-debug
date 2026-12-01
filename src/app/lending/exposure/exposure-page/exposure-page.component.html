@@ -1,0 +1,134 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container exposure-page">
+  <div class="list-toolbar">
+    <div class="toolbar-left">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'lending.work.Office' | translate }}</mat-label>
+        <mat-select [formControl]="office">
+          <mat-option [value]="null">{{ 'lending.work.All offices' | translate }}</mat-option>
+          @for (o of offices(); track o.id) {
+            <mat-option [value]="o.id">{{ o.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (exposure(); as e) {
+    <dl class="facts">
+      <div>
+        <dt>{{ 'lending.exposure.Lent out' | translate }}</dt>
+        <dd>{{ amount(e.total) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'lending.exposure.Loans' | translate }}</dt>
+        <dd>{{ e.loans }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'lending.exposure.Most for one purpose' | translate }}</dt>
+        <dd>{{ e.maxSharePercent !== null ? e.maxSharePercent + '%' : '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'lending.exposure.As of' | translate }}</dt>
+        <dd>{{ date(e.asOf) }}</dd>
+      </div>
+    </dl>
+    <p class="hint">
+      {{ (e.enforced ? 'lending.exposure.enforcedHint' : 'lending.exposure.warningsHint') | translate }}
+      {{ 'lending.exposure.officeHint' | translate }}
+    </p>
+
+    @if (rows().length) {
+      <div class="table-scroll">
+        <table mat-table [dataSource]="rows()" class="members-table">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>{{ 'lending.exposure.Loan purpose' | translate }}</th>
+            <td mat-cell *matCellDef="let p" class="name" [class.muted]="p.purposeId === null">
+              {{ p.purposeId === null ? ('lending.exposure.No purpose recorded' | translate) : p.name }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="loans">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ 'lending.exposure.Loans' | translate }}</th>
+            <td mat-cell *matCellDef="let p" class="num">{{ p.loans }}</td>
+          </ng-container>
+          <ng-container matColumnDef="outstanding">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ 'lending.exposure.Outstanding' | translate }}</th>
+            <td mat-cell *matCellDef="let p" class="num">{{ amount(p.outstanding) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="share">
+            <th mat-header-cell *matHeaderCellDef>{{ 'lending.exposure.Share' | translate }}</th>
+            <td mat-cell *matCellDef="let p">
+              <div class="share">
+                <span class="bar" [attr.aria-hidden]="true">
+                  <span class="fill" [class]="stateClass[p.state]" [style.width.%]="barWidth(p)"></span>
+                </span>
+                <span class="pct">{{ p.sharePercent | number: '1.2-2' }}%</span>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="limit">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ 'lending.exposure.Limit' | translate }}</th>
+            <td mat-cell *matCellDef="let p" class="num">{{ p.limitPercent !== null ? p.limitPercent + '%' : '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="maxLoan">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ 'lending.exposure.Largest loan' | translate }}</th>
+            <td mat-cell *matCellDef="let p" class="num">{{ p.maxLoan !== null ? amount(p.maxLoan) : '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="state">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let p">
+              <span class="chip" [class]="stateClass[p.state]">{{
+                'lending.exposure.state.' + p.state | translate
+              }}</span>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns" [class.over]="row.state === 'OVER'"></tr>
+        </table>
+      </div>
+    } @else {
+      <p class="hint">{{ 'lending.exposure.noPurposes' | translate }}</p>
+    }
+
+    @if (e.terms.length) {
+      <h3>{{ 'lending.exposure.Largest loan by term' | translate }}</h3>
+      <div class="table-scroll terms">
+        <table mat-table [dataSource]="e.terms" class="members-table">
+          <ng-container matColumnDef="label">
+            <th mat-header-cell *matHeaderCellDef>{{ 'lending.exposure.Term' | translate }}</th>
+            <td mat-cell *matCellDef="let t" class="name">{{ t.label }}</td>
+          </ng-container>
+          <ng-container matColumnDef="upTo">
+            <th mat-header-cell *matHeaderCellDef>{{ 'lending.exposure.Up to' | translate }}</th>
+            <td mat-cell *matCellDef="let t">
+              {{
+                t.upToMonths !== null
+                  ? ('lending.exposure.months' | translate: { n: t.upToMonths })
+                  : ('lending.exposure.noUpperLimit' | translate)
+              }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="maxLoan">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ 'lending.exposure.Largest loan' | translate }}</th>
+            <td mat-cell *matCellDef="let t" class="num">
+              {{ t.maxLoan !== null ? amount(t.maxLoan) : ('lending.exposure.No limit' | translate) }}
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="termColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: termColumns"></tr>
+        </table>
+      </div>
+    }
+  }
+</div>

@@ -37,10 +37,12 @@ import { LoanFileService } from '../../files/loan-file.service';
 import {
   LendingPolicy,
   LendingPolicyService,
+  LoanPurpose,
   PolicyArea,
   PolicyBand,
   PolicyDocument,
   PolicyLevel,
+  PolicyLimits,
   PolicyVersion,
   PolicyView,
   SECURITIES,
@@ -104,6 +106,7 @@ export class PolicyPageComponent implements OnInit {
   readonly view = signal<PolicyView | null>(null);
   readonly names = signal(new Map<number, string>());
   readonly committees = signal<Committee[]>([]);
+  readonly purposes = signal<LoanPurpose[]>([]);
   readonly loading = signal(false);
   readonly busy = signal(false);
   readonly editing = signal(false);
@@ -170,6 +173,18 @@ export class PolicyPageComponent implements OnInit {
         Validators.min(0)
       ],
       levels: this.fb.array<FormGroup>([])
+    }),
+    limits: this.fb.group({
+      enforced: [false],
+      maxSharePercent: [
+        null as number | null,
+        [
+          Validators.min(0),
+          Validators.max(100)
+        ]
+      ],
+      purposes: this.fb.array<FormGroup>([]),
+      terms: this.fb.array<FormGroup>([])
     })
   });
 
@@ -187,6 +202,14 @@ export class PolicyPageComponent implements OnInit {
 
   get levels(): FormArray<FormGroup> {
     return this.form.controls.approval.controls.levels;
+  }
+
+  get purposeLimits(): FormArray<FormGroup> {
+    return this.form.controls.limits.controls.purposes;
+  }
+
+  get terms(): FormArray<FormGroup> {
+    return this.form.controls.limits.controls.terms;
   }
 
   lines(area: FormGroup): FormArray<FormGroup> {
@@ -257,6 +280,10 @@ export class PolicyPageComponent implements OnInit {
         insiderLevel: p.approval.insiderLevel,
         depositManagerLimit: p.approval.depositManagerLimit,
         depositPercent: p.approval.depositPercent
+      },
+      limits: {
+        enforced: !!p.limits?.enforced,
+        maxSharePercent: p.limits?.maxSharePercent ?? null
       }
     });
     refill(
@@ -275,8 +302,22 @@ export class PolicyPageComponent implements OnInit {
       this.levels,
       p.approval.levels.map((l) => this.levelGroup(l))
     );
+    refill(
+      this.purposeLimits,
+      (p.limits?.purposes ?? []).map((l) => this.purposeLimitGroup(l))
+    );
+    refill(
+      this.terms,
+      (p.limits?.terms ?? []).map((t) => this.termGroup(t))
+    );
     this.changes.set(null);
     this.editing.set(true);
+    if (!this.purposes().length) {
+      this.policies
+        .loanPurposes()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({ next: (list) => this.purposes.set(list), error: () => undefined });
+    }
     if (!this.committees().length) {
       this.governance
         .committees()
@@ -414,6 +455,78 @@ export class PolicyPageComponent implements OnInit {
     });
   }
 
+  private purposeLimitGroup(l: PolicyLimits['purposes'][number] | null): FormGroup {
+    return this.fb.group({
+      purposeId: [
+        l?.purposeId ?? null,
+        Validators.required
+      ],
+      maxSharePercent: [
+        l?.maxSharePercent ?? null,
+        [
+          Validators.min(0),
+          Validators.max(100)
+        ]
+      ],
+      maxLoan: [
+        l?.maxLoan ?? null,
+        Validators.min(1)
+      ]
+    });
+  }
+
+  private termGroup(t: PolicyLimits['terms'][number] | null): FormGroup {
+    return this.fb.group({
+      code: [
+        t?.code ?? '',
+        [
+          Validators.required,
+          Validators.pattern(CODE)
+        ]
+      ],
+      label: [
+        t?.label ?? '',
+        [
+          Validators.required,
+          Validators.maxLength(200)
+        ]
+      ],
+      upToMonths: [
+        t?.upToMonths ?? null,
+        Validators.min(1)
+      ],
+      maxLoan: [
+        t?.maxLoan ?? null,
+        Validators.min(1)
+      ]
+    });
+  }
+
+  /** A purpose's name; an id no longer in the list shows as its number. */
+  purposeName(id: number | null): string {
+    return this.purposes().find((p) => p.id === id)?.name ?? (id == null ? '' : `#${id}`);
+  }
+
+  /** Active purposes not yet given their own limits, plus the one this row has (shown by number if not listed). */
+  purposeOptions(row: FormGroup): LoanPurpose[] {
+    const own = row.get('purposeId').value;
+    const taken = new Set((this.purposeLimits.getRawValue() as { purposeId: number }[]).map((l) => l.purposeId));
+    const options = this.purposes().filter((p) => p.id === own || (!taken.has(p.id) && p.active));
+    return own == null || options.some((p) => p.id === own) ? options : [
+          { id: own, name: this.purposeName(own), active: false },
+          ...options
+        ];
+  }
+
+  addPurposeLimit(): void {
+    this.purposeLimits.push(this.purposeLimitGroup(null));
+  }
+
+  /** A new band goes before the last one, which keeps no upper limit. */
+  addTerm(): void {
+    this.terms.insert(Math.max(0, this.terms.length - 1), this.termGroup(null));
+  }
+
   private percent() {
     return [
       Validators.required,
@@ -506,6 +619,21 @@ export class PolicyPageComponent implements OnInit {
           label: l.label.trim(),
           upToPercentOfCapital: l.upToPercentOfCapital,
           committee: l.committee || null
+        }))
+      },
+      limits: {
+        enforced: !!v.limits.enforced,
+        maxSharePercent: v.limits.maxSharePercent ?? null,
+        purposes: v.limits.purposes.map((l) => ({
+          purposeId: l.purposeId,
+          maxSharePercent: l.maxSharePercent ?? null,
+          maxLoan: l.maxLoan ?? null
+        })),
+        terms: v.limits.terms.map((t) => ({
+          code: t.code.trim(),
+          label: t.label.trim(),
+          upToMonths: t.upToMonths ?? null,
+          maxLoan: t.maxLoan ?? null
         }))
       }
     };

@@ -4125,7 +4125,8 @@
       "No members found": "No members found",
       "No groups found": "No groups found",
       "Loan management": "Loan management",
-      "New loan": "New loan"
+      "New loan": "New loan",
+      "Exposure": "Exposure"
     },
     "permissions": {
       "actions": {
@@ -7881,6 +7882,52 @@
       "Save application": "Save application",
       "couldNotLoad": "The members could not be loaded.",
       "Loan purpose": "Loan purpose"
+    },
+    "exposure": {
+      "Exposure": "Exposure",
+      "Lent out": "Lent out",
+      "Loans": "Loans",
+      "Most for one purpose": "Most for one purpose",
+      "As of": "As of",
+      "enforcedHint": "Approval is refused while a loan would break a limit.",
+      "warningsHint": "The limits are warnings only: approval is not refused.",
+      "officeHint": "Limits apply to the whole cooperative; one office’s shares are for looking only.",
+      "Loan purpose": "Loan purpose",
+      "No purpose recorded": "No purpose recorded",
+      "Outstanding": "Outstanding",
+      "Share": "Share",
+      "Limit": "Limit",
+      "Largest loan": "Largest loan",
+      "state": {
+        "OK": "Within limit",
+        "NEAR": "Near limit",
+        "OVER": "Over limit",
+        "NO_LIMIT": "No limit"
+      },
+      "noPurposes": "No loans lent out yet.",
+      "Largest loan by term": "Largest loan by term",
+      "Term": "Term",
+      "Up to": "Up to",
+      "months": "{{n}} months",
+      "noUpperLimit": "No upper limit",
+      "No limit": "No limit"
+    },
+    "approvalTab": {
+      "limitsRefused": "Approval will be refused until this loan meets the lending limits:",
+      "limitsWarning": "This loan breaks the lending limits (a warning only):"
+    },
+    "policy": {
+      "Limits": "Limits",
+      "limitsEnforced": "Approval waits until the limits are met",
+      "emptyNoLimit": "Leave empty for no limit",
+      "Limits for one purpose": "Limits for one purpose",
+      "purposeLimitsHint": "A purpose listed here uses its own share instead of the general one.",
+      "purposeRequired": "Choose a loan purpose",
+      "Add purpose": "Add purpose",
+      "monthsSuffix": "months",
+      "lastBandHint": "Last band: empty",
+      "Add term band": "Add term band",
+      "termsHint": "Shortest term first. Leave the largest loan empty for no limit."
     }
   },
   "organisationCategory": {

@@ -324,6 +324,88 @@
               </div>
             </div>
           </mat-tab>
+
+          <!-- 6. Limits by purpose and term -->
+          <mat-tab [label]="'lending.policy.Limits' | translate">
+            <div class="tab-body" formGroupName="limits">
+              <mat-slide-toggle formControlName="enforced" color="primary">
+                {{ 'lending.policy.limitsEnforced' | translate }}
+              </mat-slide-toggle>
+              <div class="item top-gap">
+                <mat-form-field class="applies">
+                  <mat-label>{{ 'lending.exposure.Most for one purpose' | translate }}</mat-label>
+                  <input matInput type="number" min="0" max="100" formControlName="maxSharePercent" />
+                  <span matTextSuffix>%</span>
+                  <mat-hint>{{ 'lending.policy.emptyNoLimit' | translate }}</mat-hint>
+                </mat-form-field>
+              </div>
+
+              <h4>{{ 'lending.policy.Limits for one purpose' | translate }}</h4>
+              @for (row of purposeLimits.controls; track row; let i = $index) {
+                <div class="item" [formGroup]="row">
+                  <mat-form-field class="grow">
+                    <mat-label>{{ 'lending.exposure.Loan purpose' | translate }}</mat-label>
+                    <mat-select formControlName="purposeId">
+                      @for (p of purposeOptions(row); track p.id) {
+                        <mat-option [value]="p.id">{{ p.name }}</mat-option>
+                      }
+                    </mat-select>
+                    <mat-error>{{ 'lending.policy.purposeRequired' | translate }}</mat-error>
+                  </mat-form-field>
+                  <mat-form-field class="points">
+                    <mat-label>{{ 'lending.exposure.Limit' | translate }}</mat-label>
+                    <input matInput type="number" min="0" max="100" formControlName="maxSharePercent" />
+                    <span matTextSuffix>%</span>
+                  </mat-form-field>
+                  <mat-form-field class="applies">
+                    <mat-label>{{ 'lending.exposure.Largest loan' | translate }}</mat-label>
+                    <input matInput type="number" min="1" formControlName="maxLoan" />
+                  </mat-form-field>
+                  <button mat-button type="button" (click)="remove(purposeLimits, i)">
+                    {{ 'lending.appraisalTab.Remove' | translate }}
+                  </button>
+                </div>
+              }
+              <p class="hint">{{ 'lending.policy.purposeLimitsHint' | translate }}</p>
+              <button mat-stroked-button color="primary" type="button" (click)="addPurposeLimit()">
+                {{ 'lending.policy.Add purpose' | translate }}
+              </button>
+
+              <h4>{{ 'lending.exposure.Largest loan by term' | translate }}</h4>
+              @for (term of terms.controls; track term; let i = $index; let last = $last) {
+                <div class="item" [formGroup]="term">
+                  <mat-form-field class="code">
+                    <mat-label>{{ 'lending.policy.Code' | translate }}</mat-label>
+                    <input matInput formControlName="code" maxlength="40" />
+                    <mat-error>{{ 'lending.policy.codeRule' | translate }}</mat-error>
+                  </mat-form-field>
+                  <mat-form-field class="grow">
+                    <mat-label>{{ 'lending.policy.Label' | translate }}</mat-label>
+                    <input matInput formControlName="label" maxlength="200" />
+                  </mat-form-field>
+                  <mat-form-field class="req">
+                    <mat-label>{{ 'lending.exposure.Up to' | translate }}</mat-label>
+                    <input matInput type="number" min="1" formControlName="upToMonths" />
+                    <span matTextSuffix>{{ 'lending.policy.monthsSuffix' | translate }}</span>
+                    @if (last) {
+                      <mat-hint>{{ 'lending.policy.lastBandHint' | translate }}</mat-hint>
+                    }
+                  </mat-form-field>
+                  <mat-form-field class="applies">
+                    <mat-label>{{ 'lending.exposure.Largest loan' | translate }}</mat-label>
+                    <input matInput type="number" min="1" formControlName="maxLoan" />
+                  </mat-form-field>
+                  <button mat-button type="button" (click)="remove(terms, i)">
+                    {{ 'lending.appraisalTab.Remove' | translate }}
+                  </button>
+                </div>
+              }
+              <p class="hint">{{ 'lending.policy.termsHint' | translate }}</p>
+              <button mat-stroked-button color="primary" type="button" (click)="addTerm()">
+                {{ 'lending.policy.Add term band' | translate }}
+              </button>
+            </div>
+          </mat-tab>
         </mat-tab-group>
 
         <div class="row top-gap">

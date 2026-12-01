@@ -8,7 +8,7 @@
 
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, of } from 'rxjs';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
 import { SILENT_ERRORS } from 'app/core/http/error-handler.interceptor';
 
 export type Security = 'ANY' | 'DEPOSIT' | 'LAND' | 'OTHER_COLLATERAL' | 'GUARANTORS';
@@ -75,7 +75,7 @@ export interface LendingPolicy {
     levels: PolicyLevel[];
   };
   /** Lending limits by loan purpose and term (ADR-0066); a version saved before them reads them from the sample. */
-  limits?: PolicyLimits;
+  limits: PolicyLimits;
 }
 
 export interface PolicyLimits {
@@ -87,6 +87,12 @@ export interface PolicyLimits {
   purposes: { purposeId: number; maxSharePercent: number | null; maxLoan: number | null }[];
   /** Bands of loan term, shortest first; only the last has no `upToMonths`. */
   terms: { code: string; label: string; upToMonths: number | null; maxLoan: number | null }[];
+}
+
+export interface LoanPurpose {
+  id: number;
+  name: string;
+  active: boolean;
 }
 
 export interface PolicyVersion {
@@ -126,6 +132,17 @@ export class LendingPolicyService {
   /** Saves a new version; versions are never changed. `effectiveFrom` is AD, yyyy-MM-dd. */
   save(effectiveFrom: string, note: string, policy: LendingPolicy): Observable<unknown> {
     return this.http.post('/nepal/lending/policy', { effectiveFrom, note, policy });
+  }
+
+  /** Fineract's loan purposes (Admin › System › Codes › LoanPurpose), inactive ones too; empty when there is no such code. */
+  loanPurposes(): Observable<LoanPurpose[]> {
+    return this.http.get<{ id: number; name: string }[]>('/codes').pipe(
+      map((codes) => (codes ?? []).find((c) => c.name === 'LoanPurpose')),
+      switchMap((code) =>
+        code ? this.http.get<{ id: number; name: string; active?: boolean }[]>(`/codes/${code.id}/codevalues`) : of([])
+      ),
+      map((values) => (values ?? []).map((v) => ({ id: v.id, name: v.name, active: v.active ?? true })))
+    );
   }
 
   /** Staff names by user id, for "who saved"; empty when the user may not list users. */
@@ -182,10 +199,12 @@ export function policyChanges(before: unknown, after: unknown): string[] {
 
 function flatten(value: unknown, prefix = '', out = new Map<string, string>()): Map<string, string> {
   if (Array.isArray(value)) {
-    const coded = value.every((v) => v && typeof v === 'object' && 'code' in v);
+    // Items with a code, or a loan purpose's limits, are keyed by it.
+    const key = (v: any) => v.code ?? `purpose ${v.purposeId}`;
+    const coded = value.every((v) => v && typeof v === 'object' && ('code' in v || 'purposeId' in v));
     if (coded) {
-      out.set(`${prefix} › order`, value.map((v) => v.code).join(', '));
-      value.forEach((v) => flatten(v, `${prefix} › ${v.code}`, out));
+      out.set(`${prefix} › order`, value.map(key).join(', '));
+      value.forEach((v) => flatten(v, `${prefix} › ${key(v)}`, out));
     } else if (value.every((v) => v === null || typeof v !== 'object')) {
       out.set(prefix, [...value].sort().join(', '));
     } else {
@@ -196,7 +215,7 @@ function flatten(value: unknown, prefix = '', out = new Map<string, string>()): 
       k,
       v
     ] of Object.entries(value)) {
-      if (k !== 'code') {
+      if (k !== 'code' && k !== 'purposeId') {
         flatten(v, prefix ? `${prefix} › ${k}` : k, out);
       }
     }

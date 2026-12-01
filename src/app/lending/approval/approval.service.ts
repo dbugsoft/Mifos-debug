@@ -59,6 +59,10 @@ export interface Approval {
   appraisalScore: number | null;
   appraisalLimit: number | null;
   valuationLimit: number | null;
+  /** The lending limits this loan would break if approved, in plain sentences; empty when none (ADR-0066). */
+  limitProblems: string[];
+  /** Fineract's approve is refused while limitProblems is not empty. */
+  limitsEnforced: boolean;
 }
 
 export interface DecisionInput {
@@ -185,7 +189,9 @@ export function withNulls(a: Partial<Approval>): Approval {
     waitingFor: a.waitingFor ?? null,
     appraisalScore: a.appraisalScore ?? null,
     appraisalLimit: a.appraisalLimit ?? null,
-    valuationLimit: a.valuationLimit ?? null
+    valuationLimit: a.valuationLimit ?? null,
+    limitProblems: a.limitProblems ?? [],
+    limitsEnforced: a.limitsEnforced ?? false
   };
 }
 

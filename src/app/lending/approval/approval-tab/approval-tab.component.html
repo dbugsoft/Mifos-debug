@@ -47,6 +47,18 @@
         @if (aboveValuation) {
           <p class="amber">{{ 'lending.approvalTab.aboveValuation' | translate }}</p>
         }
+        @if (a.limitProblems.length) {
+          <div class="amber limits">
+            <strong>{{
+              (a.limitsEnforced ? 'lending.approvalTab.limitsRefused' : 'lending.approvalTab.limitsWarning') | translate
+            }}</strong>
+            <ul>
+              @for (p of a.limitProblems; track p) {
+                <li>{{ p }}</li>
+              }
+            </ul>
+          </div>
+        }
       </mat-card-content>
     </mat-card>
 
