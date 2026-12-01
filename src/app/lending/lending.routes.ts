@@ -67,6 +67,16 @@ export const LENDING_ROUTES: Routes = [
     }
   },
   {
+    path: 'exposure',
+    loadComponent: () =>
+      import('./exposure/exposure-page/exposure-page.component').then((m) => m.ExposurePageComponent),
+    data: {
+      title: 'Exposure',
+      breadcrumb: 'Exposure',
+      parentBreadcrumb: { label: 'Loan management', url: '/lending/files' }
+    }
+  },
+  {
     path: 'policy',
     loadComponent: () => import('./policy/policy-page/policy-page.component').then((m) => m.PolicyPageComponent),
     data: {
