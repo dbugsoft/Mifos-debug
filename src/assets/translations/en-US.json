@@ -4244,7 +4244,9 @@
       "Pick a member from the search results": "Pick a member from the search results",
       "Copied to clipboard": "Copied to clipboard",
       "No members found": "No members found",
-      "No groups found": "No groups found"
+      "No groups found": "No groups found",
+      "Loan management": "Loan management",
+      "New loan": "New loan"
     },
     "permissions": {
       "actions": {
@@ -8829,6 +8831,48 @@
       "Preview changes": "Preview the changes",
       "fixErrors": "Some fields need fixing first; look through the sections.",
       "saved": "New version saved."
+    },
+    "apply": {
+      "New loan": "New loan",
+      "Search": "Search name, member no., phone, citizenship no.",
+      "Members of": "Members of",
+      "My members": "My members",
+      "Office": "Office",
+      "Savings": "Savings",
+      "Owes": "Owes",
+      "Note": "Note",
+      "Apply": "Apply",
+      "noMembers": "No active members found.",
+      "hint": {
+        "LATE_LOAN": "Loan late",
+        "KYM_NOT_VERIFIED": "KYM not verified",
+        "PENDING_LOAN": "Loan pending"
+      },
+      "Loan type": "Loan type",
+      "noProducts": "No loan product is open to this member.",
+      "unit": {
+        "0": "Days",
+        "1": "Weeks",
+        "2": "Months",
+        "3": "Years"
+      },
+      "termEvery": "Must be a multiple of {{every}}, the product's repayment interval.",
+      "upTo": "Can borrow up to Rs {{amount}}",
+      "payment": {
+        "0": "About Rs {{amount}} a day",
+        "1": "About Rs {{amount}} a week",
+        "2": "About Rs {{amount}} a month",
+        "3": "About Rs {{amount}} a year"
+      },
+      "Papers to bring": "Papers to bring",
+      "fullForm": {
+        "DATATABLE": "This product has extra details to fill in. Use the full form.",
+        "CHARGE": "This product has a charge that needs an amount or a date. Use the full form."
+      },
+      "Full form": "Full form",
+      "Save application": "Save application",
+      "couldNotLoad": "The members could not be loaded.",
+      "Loan purpose": "Loan purpose"
     }
   },
   "organisationCategory": {

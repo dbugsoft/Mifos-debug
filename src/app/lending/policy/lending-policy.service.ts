@@ -74,6 +74,19 @@ export interface LendingPolicy {
     depositPercent: number | null;
     levels: PolicyLevel[];
   };
+  /** Lending limits by loan purpose and term (ADR-0066); a version saved before them reads them from the sample. */
+  limits?: PolicyLimits;
+}
+
+export interface PolicyLimits {
+  /** Fineract's approve is refused while a loan breaks a limit. */
+  enforced: boolean;
+  /** The largest share of lending any one purpose may hold; null for none. */
+  maxSharePercent: number | null;
+  /** A purpose's own limits; `purposeId` is a LoanPurpose code value id. */
+  purposes: { purposeId: number; maxSharePercent: number | null; maxLoan: number | null }[];
+  /** Bands of loan term, shortest first; only the last has no `upToMonths`. */
+  terms: { code: string; label: string; upToMonths: number | null; maxLoan: number | null }[];
 }
 
 export interface PolicyVersion {

@@ -14,7 +14,7 @@ export const LENDING_ROUTES: Routes = [
   {
     path: 'files',
     loadComponent: () => import('./files/work-page/work-page.component').then((m) => m.WorkPageComponent),
-    data: { title: 'Lending', breadcrumb: 'Lending' }
+    data: { title: 'Loan management', breadcrumb: 'Loan management' }
   },
   {
     path: 'files/:loanId',
@@ -23,7 +23,7 @@ export const LENDING_ROUTES: Routes = [
       title: 'Loan file',
       breadcrumb: 'Loan file',
       routeParamBreadcrumb: false,
-      parentBreadcrumb: { label: 'Lending', url: '/lending/files' }
+      parentBreadcrumb: { label: 'Loan management', url: '/lending/files' }
     }
   },
   {
@@ -35,7 +35,7 @@ export const LENDING_ROUTES: Routes = [
       title: 'Appraisal',
       breadcrumb: 'Appraisal',
       routeParamBreadcrumb: false,
-      parentBreadcrumb: { label: 'Lending', url: '/lending/files' }
+      parentBreadcrumb: { label: 'Loan management', url: '/lending/files' }
     }
   },
   {
@@ -45,7 +45,7 @@ export const LENDING_ROUTES: Routes = [
       title: 'Approval',
       breadcrumb: 'Approval',
       routeParamBreadcrumb: false,
-      parentBreadcrumb: { label: 'Lending', url: '/lending/files' }
+      parentBreadcrumb: { label: 'Loan management', url: '/lending/files' }
     }
   },
   {
@@ -54,22 +54,34 @@ export const LENDING_ROUTES: Routes = [
     data: {
       title: 'To confirm',
       breadcrumb: 'To confirm',
-      parentBreadcrumb: { label: 'Lending', url: '/lending/files' }
+      parentBreadcrumb: { label: 'Loan management', url: '/lending/files' }
+    }
+  },
+  {
+    path: 'new',
+    loadComponent: () => import('./apply/new-loan-page/new-loan-page.component').then((m) => m.NewLoanPageComponent),
+    data: {
+      title: 'New loan',
+      breadcrumb: 'New loan',
+      parentBreadcrumb: { label: 'Loan management', url: '/lending/files' }
     }
   },
   {
     path: 'policy',
     loadComponent: () => import('./policy/policy-page/policy-page.component').then((m) => m.PolicyPageComponent),
-    data: { title: 'Lending policy', breadcrumb: 'Lending policy' }
+    data: {
+      title: 'Lending policy',
+      breadcrumb: 'Lending policy',
+      parentBreadcrumb: { label: 'Loan management', url: '/lending/files' }
+    }
   },
   {
     path: 'valuers',
     loadComponent: () => import('./valuers/valuers-list/valuers-list.component').then((m) => m.ValuersListComponent),
-    // Kept with the cooperative's other lists under Admin › Organization.
     data: {
       title: 'Valuers',
       breadcrumb: 'Valuers',
-      parentBreadcrumb: { label: 'Organization', url: '/organization' }
+      parentBreadcrumb: { label: 'Loan management', url: '/lending/files' }
     }
   }
 ];

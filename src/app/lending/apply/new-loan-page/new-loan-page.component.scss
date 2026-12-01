@@ -1,0 +1,65 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+// The Members list's toolbar, blue-header table and empty state, as on the work page.
+@use '../../../shared/styles/list-layout' as *;
+
+.container {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+mat-progress-bar {
+  margin-bottom: 8px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+
+  .members-table {
+    min-width: 720px;
+  }
+}
+
+.members-table {
+  .name {
+    display: block;
+    font-weight: 500;
+  }
+
+  .sub {
+    font-size: 0.75rem;
+    color: var(--dk-text-2, #3f4448);
+  }
+
+  .num {
+    text-align: right;
+  }
+
+  .clickable {
+    cursor: pointer;
+  }
+}
+
+.chip {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  text-decoration: none;
+
+  &.warn {
+    color: var(--dk-danger, #b3261e);
+    background: var(--dk-danger-soft, #fbe9e7);
+  }
+}

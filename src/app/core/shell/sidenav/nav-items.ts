@@ -114,13 +114,7 @@ export const adminCards: MenuCard[] = [
   { label: 'labels.menus.Organization', icon: 'building', path: ['/organization'], permission: 'READ_OFFICE' },
   { label: 'labels.menus.System', icon: 'cogs', path: ['/system'], permission: 'READ_CONFIGURATION' },
   { label: 'labels.menus.Products', icon: 'tags', path: ['/products'], permission: 'READ_PRODUCT' },
-  { label: 'labels.menus.Templates', icon: 'file-alt', path: ['/templates'], permission: 'READ_TEMPLATE' },
-  {
-    label: 'lending.policy.Lending policy',
-    icon: 'hand-holding-usd',
-    path: ['/lending/policy'],
-    permission: 'READ_LOANFILE'
-  }
+  { label: 'labels.menus.Templates', icon: 'file-alt', path: ['/templates'], permission: 'READ_TEMPLATE' }
 ];
 
 /** Pages of the Accounting landing page, in its order. */
@@ -225,18 +219,18 @@ export const navSections: NavSection[] = [
         ]
       },
       {
-        label: 'lending.Lending',
+        // Every loan screen (fineract-dbug ADR-0067); Collection (#328) joins later.
+        label: 'labels.text.Loan management',
         icon: 'request_quote',
         children: [
           { label: 'lending.Work page', path: ['/lending/files'], permission: 'READ_LOANFILE' },
-          { label: 'lending.toConfirm.To confirm', path: ['/lending/to-confirm'], permission: 'READ_LOANFILE' }
+          { label: 'lending.apply.New loan', path: ['/lending/new'], permission: 'CREATE_LOAN' },
+          { label: 'lending.toConfirm.To confirm', path: ['/lending/to-confirm'], permission: 'READ_LOANFILE' },
+          { label: 'labels.menus.Loan Aging', path: ['/loan-aging'], permission: 'READ_LOAN' },
+          { label: 'labels.menus.Loan Calculator', path: ['/loan-calculator'], permission: 'READ_LOAN' },
+          { label: 'lending.policy.Lending policy', path: ['/lending/policy'], permission: 'READ_LOANFILE' },
+          { label: 'lending.valuers.Valuers', path: ['/lending/valuers'], permission: 'READ_LOANFILE' }
         ]
-      },
-      {
-        label: 'labels.menus.Loan Calculator',
-        icon: 'calculate',
-        path: ['/loan-calculator'],
-        permission: 'READ_LOAN'
       },
       ...(remittanceConfig.isRemittanceEnabled
         ? [{ label: 'labels.menus.Remittances', icon: 'currency_exchange', path: ['/remittances/process'] }]
