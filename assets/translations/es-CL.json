@@ -4109,7 +4109,10 @@
       "Pick a member from the search results": "Pick a member from the search results",
       "Copied to clipboard": "Copied to clipboard",
       "No members found": "No members found",
-      "No groups found": "No groups found"
+      "No groups found": "No groups found",
+      "Loan management": "Loan management",
+      "New loan": "New loan",
+      "Exposure": "Exposure"
     },
     "permissions": {
       "actions": {
@@ -4994,11 +4997,11 @@
       "Tagline": "Smart Finance. Stronger Institutions.",
       "Heading": "Integrated Financial Management &",
       "Heading accent": "Core Banking Platform",
-      "Description": "Empowering Microfinance Institutions, Cooperatives, and Development Banks with a unified, secure, and intelligent financial solution.",
+      "Description": "It brings together customer and member management, KYC, savings and deposits, lending and loan management system (LMS), repayments, share management, dividends, accounting, and financial operations within a unified platform.",
       "Closing line": "Digitally Transforming Financial Services for a Smarter Tomorrow.",
       "Welcome back": "Welcome Back!",
       "Sign in subtitle": "Sign in to your {{app}} account to continue",
-      "Modules": "A single unified platform for customer and member management, KYC, savings and deposits, lending and loan management system (LMS), repayments, share management, dividends, accounting, and financial operations."
+      "Integrations": "With integrated regulatory and institutional systems, including goAML, COPOMIS, and FCRS, GroFiniX streamlines operations, automates workflows, strengthens financial control, and enables data-driven decision-making."
     }
   },
   "bsCalendar": {
@@ -7825,6 +7828,94 @@
       "activeHint": "Turn this off to stop using the valuer. Valuers are kept, never deleted.",
       "empty": "No valuers yet. Add the staff who value land and the registered technical valuers the cooperative uses.",
       "couldNotLoad": "The list of valuers could not be loaded."
+    },
+    "apply": {
+      "New loan": "New loan",
+      "Search": "Search name, member no., phone, citizenship no.",
+      "Members of": "Members of",
+      "My members": "My members",
+      "Office": "Office",
+      "Savings": "Savings",
+      "Owes": "Owes",
+      "Note": "Note",
+      "Apply": "Apply",
+      "noMembers": "No active members found.",
+      "hint": {
+        "LATE_LOAN": "Loan late",
+        "KYM_NOT_VERIFIED": "KYM not verified",
+        "PENDING_LOAN": "Loan pending"
+      },
+      "Loan type": "Loan type",
+      "noProducts": "No loan product is open to this member.",
+      "unit": {
+        "0": "Days",
+        "1": "Weeks",
+        "2": "Months",
+        "3": "Years"
+      },
+      "termEvery": "Must be a multiple of {{every}}, the product's repayment interval.",
+      "upTo": "Can borrow up to Rs {{amount}}",
+      "payment": {
+        "0": "About Rs {{amount}} a day",
+        "1": "About Rs {{amount}} a week",
+        "2": "About Rs {{amount}} a month",
+        "3": "About Rs {{amount}} a year"
+      },
+      "Papers to bring": "Papers to bring",
+      "fullForm": {
+        "DATATABLE": "This product has extra details to fill in. Use the full form.",
+        "CHARGE": "This product has a charge that needs an amount or a date. Use the full form."
+      },
+      "Full form": "Full form",
+      "Save application": "Save application",
+      "couldNotLoad": "The members could not be loaded.",
+      "Loan purpose": "Loan purpose"
+    },
+    "exposure": {
+      "Exposure": "Exposure",
+      "Lent out": "Lent out",
+      "Loans": "Loans",
+      "Most for one purpose": "Most for one purpose",
+      "As of": "As of",
+      "enforcedHint": "Approval is refused while a loan would break a limit.",
+      "warningsHint": "The limits are warnings only: approval is not refused.",
+      "officeHint": "Limits apply to the whole cooperative; one office’s shares are for looking only.",
+      "Loan purpose": "Loan purpose",
+      "No purpose recorded": "No purpose recorded",
+      "Outstanding": "Outstanding",
+      "Share": "Share",
+      "Limit": "Limit",
+      "Largest loan": "Largest loan",
+      "state": {
+        "OK": "Within limit",
+        "NEAR": "Near limit",
+        "OVER": "Over limit",
+        "NO_LIMIT": "No limit"
+      },
+      "noPurposes": "No loans lent out yet.",
+      "Largest loan by term": "Largest loan by term",
+      "Term": "Term",
+      "Up to": "Up to",
+      "months": "{{n}} months",
+      "noUpperLimit": "No upper limit",
+      "No limit": "No limit"
+    },
+    "approvalTab": {
+      "limitsRefused": "Approval will be refused until this loan meets the lending limits:",
+      "limitsWarning": "This loan breaks the lending limits (a warning only):"
+    },
+    "policy": {
+      "Limits": "Limits",
+      "limitsEnforced": "Approval waits until the limits are met",
+      "emptyNoLimit": "Leave empty for no limit",
+      "Limits for one purpose": "Limits for one purpose",
+      "purposeLimitsHint": "A purpose listed here uses its own share instead of the general one.",
+      "purposeRequired": "Choose a loan purpose",
+      "Add purpose": "Add purpose",
+      "monthsSuffix": "months",
+      "lastBandHint": "Last band: empty",
+      "Add term band": "Add term band",
+      "termsHint": "Shortest term first. Leave the largest loan empty for no limit."
     }
   },
   "organisationCategory": {
