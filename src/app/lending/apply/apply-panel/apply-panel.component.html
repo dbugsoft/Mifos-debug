@@ -1,0 +1,117 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h2 mat-dialog-title>{{ 'lending.apply.Apply' | translate }}: {{ member.name }}</h2>
+
+<mat-dialog-content>
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <p class="label">{{ 'lending.apply.Loan type' | translate }}</p>
+    @if (products().length) {
+      <mat-button-toggle-group class="products" formControlName="productId" hideSingleSelectionIndicator>
+        @for (p of products(); track p.id) {
+          <mat-button-toggle [value]="p.id">{{ p.name }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    } @else if (!loading()) {
+      <p class="hint">{{ 'lending.apply.noProducts' | translate }}</p>
+    }
+
+    @if (fullForm(); as reason) {
+      <p class="notice">{{ 'lending.apply.fullForm.' + reason | translate }}</p>
+    } @else if (template()) {
+      <div class="fields-row">
+        <mat-form-field>
+          <mat-label>{{ 'lending.work.Amount' | translate }}</mat-label>
+          <input matInput type="number" min="1" formControlName="principal" />
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>{{ 'lending.apply.unit.' + unit() | translate }}</mat-label>
+          <input matInput type="number" min="1" formControlName="term" />
+          @if (termMismatch) {
+            <mat-hint class="warn">{{
+              'lending.apply.termEvery' | translate: { every: template().repaymentEvery }
+            }}</mat-hint>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>{{ 'lending.apply.Loan purpose' | translate }}</mat-label>
+          <mat-select formControlName="purposeId">
+            @if (!purposeRequired()) {
+              <mat-option [value]="null">—</mat-option>
+            }
+            @for (p of template().loanPurposeOptions ?? []; track p.id) {
+              <mat-option [value]="p.id">{{ p.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="fields-row">
+        <mat-form-field>
+          <mat-label>{{ 'loanEligibility.Collateral' | translate }}</mat-label>
+          <mat-select formControlName="collateral">
+            @for (kind of collateralKinds; track kind) {
+              <mat-option [value]="kind">{{ 'loanEligibility.collateralKind.' + kind | translate }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        @if (form.value.collateral === 'NONE') {
+          <mat-form-field>
+            <mat-label>{{ 'loanEligibility.Member guarantors' | translate }}</mat-label>
+            <input matInput type="number" min="0" formControlName="guarantors" />
+          </mat-form-field>
+        } @else {
+          <mat-form-field>
+            <mat-label>{{ 'loanEligibility.Collateral value' | translate }}</mat-label>
+            <input matInput type="number" min="0" formControlName="collateralValue" />
+            @if (!needsValue(form.value.collateral)) {
+              <mat-hint>{{ 'loanEligibility.depositValueHint' | translate }}</mat-hint>
+            }
+          </mat-form-field>
+        }
+      </div>
+
+      <ul class="results">
+        @if (maxAmount() !== null) {
+          <li class="ok">✓ {{ 'lending.apply.upTo' | translate: { amount: grouped(maxAmount()) } }}</li>
+        }
+        @for (r of refusals(); track $index) {
+          <li class="bad">✗ {{ r }}</li>
+        }
+        @if (payment() !== null) {
+          <li class="ok">✓ {{ 'lending.apply.payment.' + unit() | translate: { amount: grouped(payment()) } }}</li>
+        }
+        @if (papers().length) {
+          <li>{{ 'lending.apply.Papers to bring' | translate }}: {{ papers().join(', ') }} ({{ papers().length }})</li>
+        }
+      </ul>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="openFullForm()">{{ 'lending.apply.Full form' | translate }}</button>
+  <span class="spacer"></span>
+  <button mat-button mat-dialog-close type="button">{{ 'labels.buttons.Cancel' | translate }}</button>
+  <button
+    mat-raised-button
+    color="primary"
+    type="button"
+    [disabled]="saving() || !template() || !!fullForm()"
+    (click)="save()"
+  >
+    {{ 'lending.apply.Save application' | translate }}
+  </button>
+</mat-dialog-actions>

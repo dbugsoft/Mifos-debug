@@ -87,7 +87,8 @@ export interface LoanEligibilityCommandResult {
 
 export interface LoanEligibilityCheckRequest {
   clientId: number;
-  amount: number;
+  /** Left out, the answer's `maxAmount` still says how much may be lent (fineract-dbug #351). */
+  amount?: number | null;
   collateral: CollateralKind;
   collateralValue?: number;
   guarantors?: number;
@@ -96,7 +97,7 @@ export interface LoanEligibilityCheckRequest {
 /** The `request` object echoed back in the check response - the same fields sent, minus `clientId` (that's a
  * sibling of `request` on the response itself, per docs/loan-eligibility.md's own example). */
 export interface LoanEligibilityCheckRequestEcho {
-  amount: number;
+  amount: number | null;
   collateral: CollateralKind;
   collateralValue?: number | null;
   guarantors?: number | null;
@@ -127,6 +128,8 @@ export interface LoanEligibilityRuleResult {
 export interface LoanEligibilityResult {
   eligible: boolean;
   eligibleFrom?: string | null;
+  /** The most that may be lent on the security given; null when no limit is known or the rules are off. */
+  maxAmount?: number | null;
   rules: LoanEligibilityRuleResult[];
 }
 

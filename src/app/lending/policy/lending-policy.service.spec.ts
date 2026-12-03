@@ -8,7 +8,10 @@
 
 import { describe, it, expect } from '@jest/globals';
 import { cloneDeep } from 'lodash';
-import { policyChanges } from './lending-policy.service';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { LendingPolicyService, policyChanges } from './lending-policy.service';
 
 const before = {
   fileRequiredForApproval: false,
@@ -47,5 +50,48 @@ describe('policyChanges', () => {
     expect(policyChanges(before, withNull)).toEqual([
       'documents › order: APPLICATION_FORM, TRACE_MAP → TRACE_MAP, APPLICATION_FORM'
     ]);
+  });
+
+  it('names a purpose limit by its purpose, not its place in the list', () => {
+    const was = { limits: { purposes: [{ purposeId: 41, maxSharePercent: 60, maxLoan: null as number | null }] } };
+    const now = {
+      limits: {
+        purposes: [
+          { purposeId: 43, maxSharePercent: null as number | null, maxLoan: 2500000 },
+          { purposeId: 41, maxSharePercent: 55, maxLoan: null }
+        ]
+      }
+    };
+    expect(policyChanges(was, now)).toEqual([
+      'limits › purposes › purpose 41 › maxSharePercent: 60 → 55',
+      'limits › purposes › purpose 43 › maxLoan: — → 2500000'
+    ]);
+  });
+});
+
+describe('LendingPolicyService.loanPurposes', () => {
+  it('reads the values of the LoanPurpose code, inactive ones too', () => {
+    TestBed.configureTestingModule({ providers: [
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ] });
+    const http = TestBed.inject(HttpTestingController);
+    let purposes: unknown;
+    TestBed.inject(LendingPolicyService)
+      .loanPurposes()
+      .subscribe((p) => (purposes = p));
+    http.expectOne('/codes').flush([
+      { id: 2, name: 'Gender' },
+      { id: 7, name: 'LoanPurpose' }
+    ]);
+    http.expectOne('/codes/7/codevalues').flush([
+      { id: 41, name: 'Agriculture', active: true },
+      { id: 42, name: 'Old', active: false }
+    ]);
+    expect(purposes).toEqual([
+      { id: 41, name: 'Agriculture', active: true },
+      { id: 42, name: 'Old', active: false }
+    ]);
+    http.verify();
   });
 });

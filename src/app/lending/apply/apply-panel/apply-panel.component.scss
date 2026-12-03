@@ -1,0 +1,73 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+mat-dialog-content {
+  flex: 1;
+  max-height: none;
+}
+
+.label {
+  margin: 0 0 8px;
+  font-weight: 500;
+}
+
+// Products wrap onto more lines instead of running off the panel.
+.products {
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.fields-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+
+  mat-form-field {
+    flex: 1 1 144px;
+  }
+}
+
+.hint,
+.notice {
+  color: var(--dk-text-2, #3f4448);
+}
+
+.notice {
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--dk-surface-2, #eceff1);
+}
+
+.warn,
+.results .bad {
+  color: var(--dk-danger, #b3261e);
+}
+
+.results {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 4px 0;
+  }
+
+  .ok {
+    color: var(--dk-success, #1b6b2a);
+  }
+}
+
+.spacer {
+  flex: 1;
+}

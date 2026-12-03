@@ -180,8 +180,13 @@ function escapeHtml(text: string): string {
 
 /**
  * The `<head>` of a printed template: A4 with no browser margin, which also drops the browser's own header and footer
- * (the page address and date), and the margin put back as padding; a size that keeps an annex on one page.
+ * (the page address and date), and the margin put back as padding; a size that keeps an annex on one page. Nepali
+ * prints in Kalimati where it is installed. Styles live here because the printed body is sanitized, which drops
+ * `style` attributes.
  */
+export const DEVANAGARI_FONT = "Kalimati, 'Noto Sans Devanagari', Mangal, sans-serif";
+
 export const PRINT_HEAD =
   '<meta charset="utf-8"><style>@page { size: A4; margin: 0; } ' +
-  'body { margin: 0; padding: 12mm 14mm; font-size: 13px; line-height: 1.35; } p { margin: 6px 0; }</style>';
+  `body { margin: 0; padding: 12mm 14mm; font-family: ${DEVANAGARI_FONT}; font-size: 13px; line-height: 1.35; } ` +
+  'p { margin: 6px 0; } table { border-collapse: collapse; } th, td { vertical-align: top; }</style>';
