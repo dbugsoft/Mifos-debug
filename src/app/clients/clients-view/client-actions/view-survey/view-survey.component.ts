@@ -99,7 +99,7 @@ export class ViewSurveyComponent implements OnInit {
    */
   constructSurveys(data: any) {
     let surveys: any[] = [];
-    data.forEach((entry: any) => {
+    (data ?? []).forEach((entry: any) => {
       const scoreCards: any[] = entry.scorecardValues.map((element: any) => {
         return {
           surveyName: entry.surveyName,

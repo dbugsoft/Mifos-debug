@@ -1,0 +1,168 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container survey-results">
+  <div class="list-toolbar" [formGroup]="filters">
+    <div class="toolbar-left">
+      <mat-form-field subscriptSizing="dynamic" class="office">
+        <mat-label>{{ 'surveyResults.Office' | translate }}</mat-label>
+        <mat-select formControlName="officeId">
+          <mat-option value="">{{ 'surveyResults.My office' | translate }}</mat-option>
+          @for (o of offices(); track o.id) {
+            <mat-option [value]="o.id">{{ o.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mifosx-nepali-date-input
+        [label]="'surveyResults.From' | translate"
+        formControlName="from"
+      ></mifosx-nepali-date-input>
+      <mifosx-nepali-date-input
+        [label]="'surveyResults.To' | translate"
+        formControlName="to"
+      ></mifosx-nepali-date-input>
+      <mat-form-field subscriptSizing="dynamic" class="period">
+        <mat-label>{{ 'surveyResults.Over time by' | translate }}</mat-label>
+        <mat-select formControlName="period">
+          @for (p of periods; track p) {
+            <mat-option [value]="p">{{ 'surveyResults.period.' + p | translate }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="toolbar-right">
+      <button mat-stroked-button type="button" (click)="download()" [disabled]="!results()">
+        <fa-icon icon="download" class="m-r-10"></fa-icon>{{ 'surveyResults.Download CSV' | translate }}
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (results(); as r) {
+    <dl class="facts">
+      <div>
+        <dt>{{ 'surveyResults.Survey' | translate }}</dt>
+        <dd>{{ r.surveyName }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'surveyResults.Office' | translate }}</dt>
+        <dd>{{ r.office }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'surveyResults.Members who answered' | translate }}</dt>
+        <dd>{{ r.overall.respondents }}</dd>
+      </div>
+    </dl>
+    <p class="hint">{{ 'surveyResults.hint' | translate }}</p>
+
+    <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms">
+      <mat-tab [label]="'surveyResults.All members' | translate">
+        <ng-container *ngTemplateOutlet="summaryTpl; context: { $implicit: r.overall }"></ng-container>
+      </mat-tab>
+      <mat-tab [label]="'surveyResults.By branch' | translate">
+        <ng-container
+          *ngTemplateOutlet="
+            compareTpl;
+            context: { groups: branches(), selected: selectedBranch(), pick: selectedBranch, r: r, head: 'Branch' }
+          "
+        ></ng-container>
+      </mat-tab>
+      <mat-tab [label]="'surveyResults.Over time' | translate">
+        <ng-container
+          *ngTemplateOutlet="
+            compareTpl;
+            context: {
+              groups: periodGroups(),
+              selected: selectedPeriod(),
+              pick: selectedPeriod,
+              r: r,
+              head: 'Period (BS)'
+            }
+          "
+        ></ng-container>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</div>
+
+<!-- Branches or periods side by side: members and each question's average. A row opens its full answers below. -->
+<ng-template #compareTpl let-groups="groups" let-selected="selected" let-pick="pick" let-r="r" let-head="head">
+  @if (groups.length) {
+    <div class="table-scroll">
+      <table class="compare">
+        <thead>
+          <tr>
+            <th>{{ 'surveyResults.' + head | translate }}</th>
+            <th class="num">{{ 'surveyResults.Members who answered' | translate }}</th>
+            @for (q of r.overall.questions; track q.questionId) {
+              <th class="num" [title]="q.text">{{ q.key }} {{ 'surveyResults.average' | translate }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (g of groups; track g.name) {
+            <tr
+              class="select-row"
+              [class.selected]="selected === g"
+              tabindex="0"
+              (click)="pick.set(g)"
+              (keydown.enter)="pick.set(g)"
+            >
+              <td class="name">{{ g.name }}</td>
+              <td class="num">{{ g.summary.respondents }}</td>
+              @for (q of r.overall.questions; track q.questionId) {
+                <td class="num">{{ (average(g.summary, q.questionId) | number: '1.2-2') ?? '—' }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (selected) {
+      <h3>{{ selected.name }}</h3>
+      <ng-container *ngTemplateOutlet="summaryTpl; context: { $implicit: selected.summary }"></ng-container>
+    } @else {
+      <p class="hint">{{ 'surveyResults.Pick a row' | translate }}</p>
+    }
+  } @else {
+    <p class="empty">{{ 'surveyResults.No answers' | translate }}</p>
+  }
+</ng-template>
+
+<!-- Each question: how many answered, the average value, and every option's count and share of those who answered. -->
+<ng-template #summaryTpl let-summary>
+  @if (!summary.respondents) {
+    <p class="empty">{{ 'surveyResults.No answers' | translate }}</p>
+  }
+  @for (q of summary.questions; track q.questionId; let i = $index) {
+    <section class="question">
+      <h4>{{ i + 1 }}. {{ q.text }}</h4>
+      <p class="counts">
+        {{ 'surveyResults.Answered' | translate }}: <b>{{ q.answered }}</b> ·
+        {{ 'surveyResults.Not answered' | translate }}:
+        <b>{{ q.unanswered }}</b>
+        @if (q.averageValue !== undefined && q.averageValue !== null) {
+          · {{ 'surveyResults.Average value' | translate }}: <b>{{ q.averageValue | number: '1.2-2' }}</b>
+        }
+      </p>
+      @for (o of q.options; track o.optionId) {
+        <div class="option">
+          <span class="text"
+            >{{ o.text }} <span class="muted">({{ o.value }})</span></span
+          >
+          <span class="bar" aria-hidden="true"><span class="fill" [style.width.%]="o.percent"></span></span>
+          <span class="count">{{ o.count }}</span>
+          <span class="pct">{{ o.percent | number: '1.2-2' }}%</span>
+        </div>
+      }
+    </section>
+  }
+</ng-template>

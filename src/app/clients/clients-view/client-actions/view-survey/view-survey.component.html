@@ -14,6 +14,9 @@
 </div>
 
 <div class="container">
+  @if (surveyData === null) {
+    <p class="load-failed">{{ 'labels.text.Past survey answers could not be loaded' | translate }}</p>
+  }
   <div class="layout-row">
     <mat-form-field class="flex-fill">
       <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>

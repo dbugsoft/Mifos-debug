@@ -447,10 +447,10 @@ export class ClientsService {
   }
 
   /**
-   * returns the list of survey types and questions
+   * returns the running surveys with their questions (a deactivated survey takes no answers)
    */
   getAllSurveysType() {
-    return this.http.get('/surveys');
+    return this.http.get('/surveys', { params: { isActive: true } });
   }
 
   /**

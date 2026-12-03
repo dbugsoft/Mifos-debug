@@ -4362,7 +4362,9 @@
       "No groups found": "No groups found",
       "Loan management": "Loan management",
       "New loan": "New loan",
-      "Exposure": "Exposure"
+      "Exposure": "Exposure",
+      "Results": "Results",
+      "Past survey answers could not be loaded": "Past survey answers could not be loaded. New answers can still be recorded with Take Survey."
     },
     "permissions": {
       "actions": {
@@ -9144,5 +9146,33 @@
   "error.msg.membership.share.price": "One share (kitta) is Rs 100. Set the price of the share product to 100.",
   "error.msg.membership.share.ceiling": "No member may hold more than the ceiling of the cooperative's share capital.",
   "error.msg.membership.exit.liabilities": "This member's last shares cannot be paid back yet, because the member still owes or guarantees something. Settle these first.",
-  "error.msg.membership.delete.records.kept": "This person cannot be deleted, because the cooperative has to keep records about them. Reject or withdraw the person instead."
+  "error.msg.membership.delete.records.kept": "This person cannot be deleted, because the cooperative has to keep records about them. Reject or withdraw the person instead.",
+  "surveyResults": {
+    "Results": "Results",
+    "Survey": "Survey",
+    "Office": "Office",
+    "My office": "My office and those under it",
+    "From": "From",
+    "To": "To",
+    "Over time by": "Over time by",
+    "period": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month (BS)"
+    },
+    "Download CSV": "Download CSV",
+    "Members who answered": "Members who answered",
+    "hint": "Each member counts once per question, with their latest answer. Members are shown under the branch they belong to now.",
+    "All members": "All members",
+    "By branch": "By branch",
+    "Over time": "Over time",
+    "Branch": "Branch",
+    "Period (BS)": "Period (BS)",
+    "average": "average",
+    "Pick a row": "Pick a row to see its answers.",
+    "No answers": "No answers yet.",
+    "Answered": "Answered",
+    "Not answered": "Not answered",
+    "Average value": "Average value"
+  }
 }
