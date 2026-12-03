@@ -8,8 +8,8 @@
 
 <div class="container mat-typography">
   <div class="mat-elevation-z2-surveycont">
-    <div class="survey-select layout-row">
-      <mat-label class="name-label">{{ 'labels.inputs.Survey Name' | translate }}</mat-label>
+    <mat-form-field class="survey-select" subscriptSizing="dynamic">
+      <mat-label>{{ 'labels.inputs.Survey Name' | translate }}</mat-label>
       <mat-select (selectionChange)="onSurveyChange($event)">
         @for (surveyData of allSurveyData; track surveyData) {
           <mat-option [value]="surveyData">
@@ -17,14 +17,14 @@
           </mat-option>
         }
       </mat-select>
-    </div>
+    </mat-form-field>
 
     <hr />
 
     <div>
       @for (component of componentGroups; track component) {
         @if (component[0].componentKey) {
-          <h2>component[0].componentKey</h2>
+          <h2>{{ component[0].componentKey }}</h2>
         }
         <div class="layout-column display-questions">
           @for (question of component; track question) {
@@ -48,11 +48,13 @@
       }
     </div>
 
-    <button mat-raised-button class="button-cancel" color="danger" [routerLink]="['../../general']">
-      {{ 'labels.buttons.Cancel' | translate }}
-    </button>
-    <button mat-raised-button class="button-submit" color="primary" (click)="submit()">
-      {{ 'labels.buttons.Submit' | translate }}
-    </button>
+    <div class="actions">
+      <button mat-raised-button class="button-cancel" color="danger" [routerLink]="['../../general']">
+        {{ 'labels.buttons.Cancel' | translate }}
+      </button>
+      <button mat-raised-button class="button-submit" color="primary" [disabled]="isAnyResponse()" (click)="submit()">
+        {{ 'labels.buttons.Submit' | translate }}
+      </button>
+    </div>
   </div>
 </div>

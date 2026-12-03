@@ -82,10 +82,14 @@ export const SETTINGS_SENTENCES: Record<SettingsGroup, Sentence[]> = {
       fields: [{ key: 'unusualYearlyLine', kind: 'amount' }],
       effect: 'unusualYearly'
     },
-    { id: 'yearBasis', fields: [{ key: 'yearBasis', kind: 'choice', options: [
-            'FISCAL_YEAR',
-            'ROLLING_12_MONTHS'
-          ] }] },
+    // The policy only says "in a year"; the server defaults to the last 12 months.
+    {
+      id: 'yearBasis',
+      fields: [{ key: 'yearBasis', kind: 'choice', options: [
+            'ROLLING_12_MONTHS',
+            'FISCAL_YEAR'
+          ], notInPolicy: true }]
+    },
     {
       id: 'structuring',
       fields: [

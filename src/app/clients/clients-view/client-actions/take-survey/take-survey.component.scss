@@ -27,25 +27,22 @@
   font-weight: bold;
 }
 
+// As wide as a survey name, not the whole page.
 .survey-select {
-  height: 40px;
-  margin-bottom: 20px;
-}
-
-.name-label {
-  width: 25%;
+  width: 360px;
+  max-width: 100%;
+  margin-bottom: 16px;
 }
 
 .surveyCont {
   padding: 5%;
 }
 
-.button-cancel {
-  margin-left: 35%;
-}
-
-.button-submit {
-  margin-left: 2%;
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
 }
 
 .radio-button {

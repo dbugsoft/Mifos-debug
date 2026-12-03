@@ -30,3 +30,40 @@ export class ResponseData {
   text: string;
   value: number;
 }
+
+/** GET /v1/nepal/surveys/{id}/results (fineract-dbug #166, docs/survey-results.md). */
+export interface SurveyResults {
+  surveyId: number;
+  surveyKey: string;
+  surveyName: string;
+  office: string;
+  from?: string;
+  to?: string;
+  period: 'DAY' | 'WEEK' | 'MONTH';
+  overall: SurveyResultsSummary;
+  branches: { officeId: number; office: string; summary: SurveyResultsSummary }[];
+  periods: { start: string; end: string; label: string; summary: SurveyResultsSummary }[];
+}
+
+export interface SurveyResultsSummary {
+  respondents: number;
+  questions: SurveyResultsQuestion[];
+}
+
+export interface SurveyResultsQuestion {
+  questionId: number;
+  key: string;
+  text: string;
+  answered: number;
+  unanswered: number;
+  averageValue?: number;
+  options: { optionId: number; text: string; value: number; count: number; percent: number }[];
+}
+
+/** The filters the results call takes; empty ones are left out. */
+export interface SurveyResultsQuery {
+  officeId?: number | null;
+  from?: string | null;
+  to?: string | null;
+  period?: string | null;
+}

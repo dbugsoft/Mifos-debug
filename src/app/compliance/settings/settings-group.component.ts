@@ -16,7 +16,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { debounceTime, filter, forkJoin, map, of, switchMap } from 'rxjs';
+import { Observable, catchError, debounceTime, filter, forkJoin, map, of, switchMap } from 'rxjs';
 import { AdToBsPipe } from 'app/pipes/ad-to-bs.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { ComplianceService } from '../compliance.service';
@@ -125,7 +125,7 @@ export class SettingsGroupComponent implements OnInit {
           this.canEdit.set(access.permissions.includes('UPDATE_AMLSETTINGS'));
           return forkJoin([
             this.compliance.settings(),
-            this.hasEffects() ? this.compliance.settingsEffect({}) : of(null)
+            this.hasEffects() ? this.askEffect({}) : of(null)
           ]);
         }),
         takeUntilDestroyed(this.destroyRef)
@@ -174,11 +174,19 @@ export class SettingsGroupComponent implements OnInit {
           debounceTime(600),
           map(() => this.effectValues()),
           filter((values): values is Record<string, string | number | boolean> => values !== null),
-          switchMap((values) => this.compliance.settingsEffect(values)),
+          switchMap((values) => this.askEffect(values)),
           takeUntilDestroyed(this.destroyRef)
         )
         .subscribe((e) => this.effect.set(e));
     }
+  }
+
+  /**
+   * The effect counts, or null when the request fails: no stale count stays on screen, a later change asks again, and
+   * the settings still show. Errors are silent here; saving says why a value is refused.
+   */
+  private askEffect(values: Record<string, string | number | boolean>): Observable<SettingsEffect | null> {
+    return this.compliance.settingsEffect(values).pipe(catchError(() => of(null)));
   }
 
   private validators(f: SentenceField): ValidatorFn[] {
@@ -312,7 +320,7 @@ export class SettingsGroupComponent implements OnInit {
         switchMap(() =>
           forkJoin([
             this.compliance.settings(),
-            this.hasEffects() ? this.compliance.settingsEffect({}) : of(null)
+            this.hasEffects() ? this.askEffect({}) : of(null)
           ])
         ),
         takeUntilDestroyed(this.destroyRef)
@@ -336,7 +344,7 @@ export class SettingsGroupComponent implements OnInit {
     if (v) {
       this.show(v);
       if (this.hasEffects()) {
-        this.compliance.settingsEffect({}).subscribe((e) => this.effect.set(e));
+        this.askEffect({}).subscribe((e) => this.effect.set(e));
       }
     }
   }

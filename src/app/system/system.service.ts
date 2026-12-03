@@ -13,6 +13,21 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 /** rxjs Imports */
 import { Observable } from 'rxjs';
 import { RunJobWithParamPayloadType } from './manage-jobs/scheduler-jobs/custom-parameters-popover/custom-parameters-popover.component';
+import { SurveyResults, SurveyResultsQuery } from './manage-surveys/survey.model';
+
+/** The results call's query, without the filters left empty. */
+function surveyResultsParams(query: SurveyResultsQuery): HttpParams {
+  let params = new HttpParams();
+  for (const [
+    key,
+    value
+  ] of Object.entries(query)) {
+    if (value !== null && value !== undefined && value !== '') {
+      params = params.set(key, String(value));
+    }
+  }
+  return params;
+}
 
 /**
  * System service.
@@ -263,6 +278,19 @@ export class SystemService {
    */
   deactivateSurvey(surveyId: number): Observable<any> {
     return this.http.post(`/surveys/${surveyId}?command=deactivate`, null);
+  }
+
+  /** A survey's results per question, branch and period (fineract-dbug #166). */
+  getSurveyResults(surveyId: string, query: SurveyResultsQuery): Observable<SurveyResults> {
+    return this.http.get<SurveyResults>(`/nepal/surveys/${surveyId}/results`, { params: surveyResultsParams(query) });
+  }
+
+  /** The same figures as a CSV file. */
+  getSurveyResultsCsv(surveyId: string, query: SurveyResultsQuery): Observable<Blob> {
+    return this.http.get(`/nepal/surveys/${surveyId}/results`, {
+      params: surveyResultsParams(query).set('format', 'csv'),
+      responseType: 'blob'
+    });
   }
 
   /**

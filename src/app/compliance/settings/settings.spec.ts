@@ -6,12 +6,12 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { ComplianceService } from '../compliance.service';
 import { changeLine, legacyChanges } from './settings-changes.component';
 import { SettingsGroupComponent, isoDay } from './settings-group.component';
@@ -142,6 +142,117 @@ describe('Compliance settings as sentences (ADR-0063)', () => {
       expect(c.sentences().map((s) => s.id)).not.toContain(KEY);
       expect(c.form.get(KEY)).toBeNull();
       expect(c.form.valid).toBe(true);
+    });
+  });
+
+  describe('what a year means', () => {
+    const yearBasis = SETTINGS_SENTENCES.UNUSUAL.flatMap((s) => s.fields).find((f) => f.key === 'yearBasis')!;
+
+    function open(): SettingsGroupComponent {
+      const settings = Object.fromEntries(
+        SETTINGS_SENTENCES.UNUSUAL.flatMap((s) => s.fields).map((f) => [
+          f.key,
+          f.kind === 'choice' ? f.options![0] : f.kind === 'switch' ? true : (f.min ?? 1)
+        ])
+      );
+      const policyDefaults = { yearBasis: 'FISCAL_YEAR', unusualYearlyLine: 999 };
+      TestBed.configureTestingModule({
+        providers: [
+          {
+            provide: ComplianceService,
+            useValue: {
+              loadAccess: () => of({ permissions: ['UPDATE_AMLSETTINGS'] }),
+              settings: () => of({ settings, policyDefaults, paymentTypes: [] }),
+              settingsEffect: () => of(null)
+            }
+          },
+          { provide: ActivatedRoute, useValue: { data: of({ group: 'UNUSUAL' }) } },
+          { provide: TranslateService, useValue: translate },
+          { provide: MatDialog, useValue: {} },
+          { provide: MatSnackBar, useValue: {} }
+        ]
+      });
+      const component = TestBed.runInInjectionContext(() => new SettingsGroupComponent());
+      component.ngOnInit();
+      return component;
+    }
+
+    it('lists the last 12 months first', () => {
+      expect(yearBasis.options).toEqual([
+        'ROLLING_12_MONTHS',
+        'FISCAL_YEAR'
+      ]);
+    });
+
+    it('never says what the model policy says, whichever value is chosen', () => {
+      const c = open();
+      for (const v of yearBasis.options!) {
+        c.form.get('yearBasis')!.setValue(v);
+        expect(c.policyDiffers(yearBasis)).toBe(false);
+      }
+      const line = SETTINGS_SENTENCES.UNUSUAL.flatMap((s) => s.fields).find((f) => f.key === 'unusualYearlyLine')!;
+      expect(c.policyDiffers(line)).toBe(true);
+    });
+  });
+
+  describe('the live count while a value is typed', () => {
+    const fresh = { thresholdReports: { now: 27, then: 27 } };
+    const typed = { thresholdReports: { now: 27, then: 40 } };
+
+    function open(effect: jest.Mock): SettingsGroupComponent {
+      const settings = Object.fromEntries(
+        SETTINGS_SENTENCES.REPORT.flatMap((s) => s.fields).map((f) => [
+          f.key,
+          f.kind === 'choice' ? f.options![0] : f.kind === 'switch' ? true : (f.min ?? 1)
+        ])
+      );
+      TestBed.configureTestingModule({
+        providers: [
+          {
+            provide: ComplianceService,
+            useValue: {
+              loadAccess: () => of({ permissions: ['UPDATE_AMLSETTINGS'] }),
+              settings: () => of({ settings, policyDefaults: {}, paymentTypes: [] }),
+              settingsEffect: effect
+            }
+          },
+          { provide: ActivatedRoute, useValue: { data: of({ group: 'REPORT' }) } },
+          { provide: TranslateService, useValue: translate },
+          { provide: MatDialog, useValue: {} },
+          { provide: MatSnackBar, useValue: {} }
+        ]
+      });
+      const component = TestBed.runInInjectionContext(() => new SettingsGroupComponent());
+      component.ngOnInit();
+      return component;
+    }
+
+    function type(c: SettingsGroupComponent, value: number): void {
+      const line = c.form.get('ttrLine')!;
+      line.markAsDirty();
+      line.setValue(value);
+      tick(600);
+    }
+
+    it('asks again after a failed request, and drops the old count meanwhile', fakeAsync(() => {
+      const effect = jest.fn().mockReturnValue(of(fresh));
+      const c = open(effect);
+      expect(c.effect()).toEqual(fresh);
+
+      effect.mockReturnValueOnce(throwError(() => new Error('refused')));
+      type(c, 2000000);
+      expect(c.effect()).toBeNull();
+
+      effect.mockReturnValueOnce(of(typed));
+      type(c, 1500000);
+      expect(c.effect()).toEqual(typed);
+    }));
+
+    it('still shows the settings when the first count fails', () => {
+      const c = open(jest.fn().mockReturnValue(throwError(() => new Error('down'))));
+      expect(c.view()).not.toBeNull();
+      expect(c.form.get('ttrLine')).not.toBeNull();
+      expect(c.effect()).toBeNull();
     });
   });
 

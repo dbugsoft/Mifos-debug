@@ -49,6 +49,7 @@ import { CreateSurveyComponent } from './manage-surveys/create-survey/create-sur
 import { EditSurveyComponent } from './manage-surveys/edit-survey/edit-survey.component';
 import { ManageSurveysComponent } from './manage-surveys/manage-surveys.component';
 import { ViewSurveyComponent } from './manage-surveys/view-survey/view-survey.component';
+import { SurveyResultsComponent } from './manage-surveys/survey-results/survey-results.component';
 import { AddRoleComponent } from './roles-and-permissions/add-role/add-role.component';
 import { EditRoleComponent } from './roles-and-permissions/edit-role/edit-role.component';
 import { RolesAndPermissionsComponent } from './roles-and-permissions/roles-and-permissions.component';
@@ -436,6 +437,11 @@ const routes: Routes = [
                   resolve: {
                     survey: SurveyResolver
                   }
+                },
+                {
+                  path: 'results',
+                  component: SurveyResultsComponent,
+                  data: { title: 'Survey Results', breadcrumb: 'Results', routeParamBreadcrumb: false }
                 }
               ]
             }

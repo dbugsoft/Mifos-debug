@@ -14,3 +14,8 @@
 .headingName {
   display: block;
 }
+
+.load-failed {
+  margin: 0 0 16px;
+  color: var(--dk-danger, #b3261e);
+}

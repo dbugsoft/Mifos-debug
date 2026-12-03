@@ -251,21 +251,12 @@ export class BreadcrumbComponent implements AfterViewInit {
                 url = currentUrl;
               }
 
-              // For module root breadcrumbs (e.g. "Loans", "Savings") whose URL has no entity child,
-              // extract the correct URL from the full router URL to build a navigable link.
+              // Account module roots (e.g. "Loans", "Savings") have no page of their own: link them to the
+              // member or group page that lists those accounts.
               if (url && typeof url === 'string') {
-                const accountPathMatch = url
+                url = url
                   .replace(/\/+/g, '/')
-                  .match(/\/(loans-accounts|savings-accounts|shares-accounts)\/$/);
-                if (accountPathMatch) {
-                  const fullUrl = this.router.url.replace(/\/+/g, '/');
-                  const entityUrlMatch = fullUrl.match(new RegExp(`(.*/${accountPathMatch[1]}/\\d+)`));
-                  if (entityUrlMatch) {
-                    url = entityUrlMatch[1];
-                  } else {
-                    url = false;
-                  }
-                }
+                  .replace(/\/(loans|savings|shares|fixed-deposits|recurring-deposits)-accounts\/$/, '');
               }
             }
             if (typeof url === 'string' && url) {

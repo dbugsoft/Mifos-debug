@@ -27,3 +27,18 @@ h4 {
 .cdk-drag-placeholder {
   opacity: 0;
 }
+
+// Each field as wide as what it holds: a 2-letter country code or a value up to 9999 need no half-page box.
+.field-code,
+.field-value {
+  flex: 0 0 128px;
+}
+
+.field-key,
+.field-option {
+  flex: 0 1 288px;
+}
+
+.field-text {
+  flex: 1 1 320px;
+}
