@@ -22,7 +22,10 @@ import { FormGroup, FormBuilder, FormControl, Validators, ReactiveFormsModule } 
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 
 /** Custom Imports */
-import { clientParameterLabels, loanParameterLabels, repaymentParameterLabels } from '../template-parameter-labels';
+import { TranslateService } from '@ngx-translate/core';
+import { TemplateField, ensureSources } from '../template-field-catalog';
+import { DEVANAGARI_FONT } from '../template-merge';
+import { TemplateFieldPickerComponent } from '../template-field-picker/template-field-picker.component';
 
 /** Custom Services */
 import { SettingsService } from 'app/settings/settings.service';
@@ -31,12 +34,6 @@ import { TemplatesService } from '../templates.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ThemingService } from 'app/shared/theme-toggle/theming.service';
 import { EditorComponent, EditorModule, TINYMCE_SCRIPT_SRC } from '@tinymce/tinymce-angular';
-import {
-  MatAccordion,
-  MatExpansionPanel,
-  MatExpansionPanelHeader,
-  MatExpansionPanelTitle
-} from '@angular/material/expansion';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -50,10 +47,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
     EditorModule,
-    MatAccordion,
-    MatExpansionPanel,
-    MatExpansionPanelHeader,
-    MatExpansionPanelTitle
+    TemplateFieldPickerComponent
   ],
   providers: [
     {
@@ -72,8 +66,12 @@ export class CreateEditComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private settingsService = inject(SettingsService);
   private cdr = inject(ChangeDetectorRef);
+  private translate = inject(TranslateService);
 
-  themeKey = 'light';
+  /** Each cooperative is its own tenant; mappers must read the one the user is signed in to. */
+  private tenantIdentifier = this.settingsService.tenantIdentifier || environment.fineractPlatformTenantId;
+
+  themeKey = this.themingService.theme.value;
 
   editorVisible = true;
 
@@ -91,8 +89,12 @@ export class CreateEditComponent implements OnInit {
       resize: false,
       skin: isDark ? 'oxide-dark' : 'oxide',
       content_css: isDark ? 'dark' : 'default',
-      // The editor's text lives in an iframe the app's dark theme cannot reach: make it light in dark mode.
-      content_style: isDark ? 'body { background-color: transparent !important; color: #f1f5f9 !important; }' : '',
+      // The editor's text lives in an iframe the app's theme cannot reach: give it both colours, never one alone.
+      content_style:
+        `body { font-family: ${DEVANAGARI_FONT}; } table { border-collapse: collapse; } ` +
+        (isDark
+          ? 'body { background-color: #1e293b !important; color: #f1f5f9 !important; }'
+          : 'body { background-color: #ffffff !important; color: #111827 !important; }'),
       body_class: isDark ? 'dark-theme' : '',
       // `code` opens the HTML source, where a template's markup must be pasted.
       plugins: 'lists link table media codesample code',
@@ -113,13 +115,6 @@ export class CreateEditComponent implements OnInit {
   showAdvanceOptions = false;
   /** mode */
   mode: 'create' | 'edit';
-
-  /** Client Parameter Labels */
-  clientParameterLabels: string[] = clientParameterLabels;
-  /** Loan Parameter Labels */
-  loanParameterLabels: string[] = loanParameterLabels;
-  /** Repayment Parameter Labels */
-  repaymentParameterLabels: string[] = repaymentParameterLabels;
 
   /**
    * Retrieves the template data from `resolve`.
@@ -147,10 +142,18 @@ export class CreateEditComponent implements OnInit {
         }
       });
 
+    // TinyMCE reads its skin once: a theme change rebuilds the editor. Both steps must redraw (OnPush), or the editor
+    // is never removed and keeps the old theme: white text on the light page. The text survives in the form control.
     this.themingService.theme.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((theme) => {
+      if (theme === this.themeKey) {
+        return;
+      }
       this.themeKey = theme;
+      if (this.tinymceEditor?.editor) {
+        this.templateForm?.get('text').setValue(this.getEditorContent(), { emitEvent: false });
+      }
       this.editorVisible = false;
-      // OnPush: nothing else redraws the page after the timeout, so the editor stayed hidden on Edit.
+      this.cdr.markForCheck();
       setTimeout(() => {
         this.editorVisible = true;
         this.cdr.markForCheck();
@@ -212,8 +215,6 @@ export class CreateEditComponent implements OnInit {
    * Subscribe to value changes of entity to set default mapper.
    */
   buildDependencies() {
-    // Each cooperative is its own tenant; the mapper must read the one the user is signed in to.
-    const tenantIdentifier = this.settingsService.tenantIdentifier || environment.fineractPlatformTenantId;
     this.templateForm
       .get('entity')
       .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
@@ -223,14 +224,16 @@ export class CreateEditComponent implements OnInit {
           this.mappers.splice(0, 1, {
             mappersorder: 0,
             mapperskey: new FormControl('client'),
-            mappersvalue: new FormControl('v1/clients/{{clientId}}?tenantIdentifier=' + tenantIdentifier)
+            mappersvalue: new FormControl('v1/clients/{{clientId}}?tenantIdentifier=' + this.tenantIdentifier)
           });
         } else {
           // loan
           this.mappers.splice(0, 1, {
             mappersorder: 0,
             mapperskey: new FormControl('loan'),
-            mappersvalue: new FormControl('v1/loans/{{loanId}}?associations=all&tenantIdentifier=' + tenantIdentifier)
+            mappersvalue: new FormControl(
+              'v1/loans/{{loanId}}?associations=all&tenantIdentifier=' + this.tenantIdentifier
+            )
           });
         }
         this.setEditorContent('');
@@ -258,6 +261,34 @@ export class CreateEditComponent implements OnInit {
    */
   removeMapper(index: any) {
     this.mappers.splice(index, 1);
+  }
+
+  /**
+   * Inserts a picked field, first adding the mappers it needs. A mapper the template already has for the same data is
+   * reused under its own key; none is changed or removed.
+   */
+  insertField(field: TemplateField) {
+    const current = this.mappers.map((m: any) => ({ key: m.mapperskey.value, value: m.mappersvalue.value }));
+    const { keys, added } = ensureSources(
+      current,
+      field.sources,
+      this.templateForm.get('entity').value,
+      this.tenantIdentifier,
+      field.extraSources
+    );
+    if (field.sources.some((id) => !keys[id])) {
+      return;
+    }
+    for (const mapper of added) {
+      const row = { mapperskey: new FormControl(mapper.key), mappersvalue: new FormControl(mapper.value) };
+      const blank = this.mappers.findIndex((m: any) => !m.mapperskey.value && !m.mappersvalue.value);
+      if (blank >= 0) {
+        this.mappers[blank] = { mappersorder: blank, ...row };
+      } else {
+        this.mappers.push({ mappersorder: this.mappers.length, ...row });
+      }
+    }
+    this.addText(field.text(keys, (key) => this.translate.instant(key)));
   }
 
   /**
@@ -334,16 +365,6 @@ export class CreateEditComponent implements OnInit {
    */
   trackByMapperIndex(index: number): number {
     return index;
-  }
-
-  /**
-   * TrackBy function for parameter labels to improve ngFor performance.
-   * @param {number} index Index of the item
-   * @param {string} label Label string
-   * @returns {string} Label as unique identifier
-   */
-  trackByLabel(index: number, label: string): string {
-    return label;
   }
 
   /**

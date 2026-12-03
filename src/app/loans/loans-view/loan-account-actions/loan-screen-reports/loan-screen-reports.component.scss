@@ -7,13 +7,18 @@
  */
 
 .container {
-  max-width: 37rem;
+  max-width: 52rem;
 
   .print {
     align-self: flex-end;
   }
 
+  // As printed (PRINT_HEAD): the report's own align attributes centre its headings.
   .screen-report {
-    text-align: center;
+    font-family: Kalimati, 'Noto Sans Devanagari', Mangal, sans-serif;
+
+    ::ng-deep table {
+      border-collapse: collapse;
+    }
   }
 }
