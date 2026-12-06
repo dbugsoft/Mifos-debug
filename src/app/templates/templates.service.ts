@@ -15,7 +15,7 @@ import { Observable, catchError, concatMap, from, map, of, switchMap, tap, toArr
 import { BsCalendarService } from 'app/core/bs-calendar/bs-calendar.service';
 import { expandArrays, mapperPath, renderTemplate } from './template-merge';
 import { addComputedFields, annexNumberOf } from './template-computed-fields';
-import { sourceOf } from './template-field-catalog';
+import { SOURCES, sourceOf } from './template-field-catalog';
 
 /**
  * Templates service.
@@ -71,6 +71,7 @@ export class TemplatesService {
             );
           }),
           toArray(),
+          switchMap(() => this.withGuarantors(sources['loan'], scope['loanId'] ?? (sources['loan'] as any)?.id)),
           map(() => {
             if (!('todayBs' in values)) {
               values['todayBs'] = this.bsCalendar.formatLong(this.bsCalendar.todayBs());
@@ -82,6 +83,28 @@ export class TemplatesService {
             return renderTemplate(template.text, expandArrays(values));
           })
         );
+      })
+    );
+  }
+
+  /**
+   * Fineract's `loans/{id}?associations=all` lists a loan's guarantors as empty objects, so a template's guarantor
+   * table printed rows with no name, type or amount. The guarantors' own endpoint has them; its rows replace the empty
+   * ones in place, so every mapper key that holds this loan sees them. `loanId` is the loan being filled.
+   */
+  private withGuarantors(loan: any, loanId: unknown): Observable<unknown> {
+    const guarantors = loan?.guarantors;
+    const empty = Array.isArray(guarantors) && guarantors.some((g) => !g || Object.keys(g).length === 0);
+    if (loanId == null || !empty) {
+      return of(null);
+    }
+    const url = mapperPath(SOURCES['guarantors'].path.replace('{loanId}', '{{loanId}}'), { loanId });
+    return this.http.get<any[]>(url).pipe(
+      catchError(() => of(null)),
+      tap((full) => {
+        if (Array.isArray(full)) {
+          guarantors.splice(0, guarantors.length, ...full);
+        }
       })
     );
   }

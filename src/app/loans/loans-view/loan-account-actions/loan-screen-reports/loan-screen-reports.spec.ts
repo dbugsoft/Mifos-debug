@@ -34,6 +34,19 @@ describe('templatesForProduct', () => {
     ]);
   });
 
+  it('lists the templates in schedule order, १० after २', () => {
+    const names = templatesForProduct([
+      { id: 1, name: 'अनुसूची–१० तालिका' },
+      { id: 2, name: 'अनुसूची–२ (ख) टिप्पणी' },
+      { id: 3, name: 'अनुसूची–२ (क) फाराम' }
+    ]).map((t) => t.id);
+    expect(names).toEqual([
+      3,
+      2,
+      1
+    ]);
+  });
+
   it('hides nothing until the product is known', () => {
     expect(templatesForProduct(templates).map((t) => t.id)).toEqual([
       1,

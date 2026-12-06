@@ -8028,5 +8028,41 @@
   "error.msg.membership.share.price": "One share (kitta) is Rs 100. Set the price of the share product to 100.",
   "error.msg.membership.share.ceiling": "No member may hold more than the ceiling of the cooperative's share capital.",
   "error.msg.membership.exit.liabilities": "This member's last shares cannot be paid back yet, because the member still owes or guarantees something. Settle these first.",
-  "error.msg.membership.delete.records.kept": "This person cannot be deleted, because the cooperative has to keep records about them. Reject or withdraw the person instead."
+  "error.msg.membership.delete.records.kept": "This person cannot be deleted, because the cooperative has to keep records about them. Reject or withdraw the person instead.",
+  "help": {
+    "contact": {
+      "title": "Support",
+      "none": "Ask your administrator for the support phone number and email."
+    },
+    "nepali": {
+      "title": "Typing Nepali",
+      "intro": "Type Nepali in Unicode. Text in Preeti from old files shows as English letters here and in searches; convert it to Unicode first.",
+      "s1": "Windows: Settings › Time & language › Language & region › Add a language › Nepali.",
+      "s2": "Switch between English and Nepali with Windows key + Space.",
+      "s3": "For Preeti text: paste it into the Preeti to Unicode converter, then copy the Unicode text here.",
+      "Preeti to Unicode": "Preeti to Unicode converter"
+    },
+    "remote": {
+      "title": "Remote support",
+      "intro": "Support can see and work on your screen when you run one of these and give them its code.",
+      "s1": "Install the tool support asks for. One is enough.",
+      "s2": "Open it and read out the ID or code it shows.",
+      "s3": "Accept a connection only while you are on the phone with support, and close the tool when done."
+    },
+    "loans": {
+      "title": "Loan steps",
+      "intro": "Every loan goes through the same steps. The Work page shows each loan and its step.",
+      "s1": "New loan: find the member, pick the loan type, amount and term, and apply. The page lists the papers to bring.",
+      "s2": "Documents: on the loan file tick each paper as it comes in and scan it.",
+      "s3": "Appraisal: fill in the appraisal. A land valuation names a valuer from the valuers list.",
+      "s4": "Approval: the loan goes to whoever the lending policy names for its amount.",
+      "s5": "To confirm: an approval made in a small office waits there for the next committee meeting.",
+      "s6": "Disburse the approved loan from the loan account."
+    },
+    "sites": {
+      "title": "Sites",
+      "intro": "Sites staff use.",
+      "Department of Cooperatives": "Department of Cooperatives"
+    }
+  }
 }

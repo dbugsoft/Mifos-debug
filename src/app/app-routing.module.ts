@@ -127,6 +127,12 @@ const routes: Routes = [
         loadChildren: () => import('./users/users.module').then((m) => m.UsersModule)
       },
       {
+        // How to type Nepali, remote support, the sites staff use and the loan steps (fineract-dbug #446).
+        path: 'help',
+        loadComponent: () => import('./help/help.component').then((m) => m.HelpComponent),
+        data: { title: 'Help', breadcrumb: 'Help' }
+      },
+      {
         path: 'loan-calculator',
         loadComponent: () =>
           import('./loans/loan-calculator/loan-calculator.component').then((m) => m.LoanCalculatorComponent),

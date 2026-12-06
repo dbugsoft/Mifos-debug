@@ -1,0 +1,57 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container help">
+  <mat-card class="contact">
+    <mat-card-content>
+      <mat-icon>call</mat-icon>
+      <div>
+        <h3>{{ 'help.contact.title' | translate }}</h3>
+        @if (supportContact) {
+          <p class="value">{{ supportContact }}</p>
+        } @else {
+          <p>{{ 'help.contact.none' | translate }}</p>
+        }
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="sections">
+    @for (section of sections; track section.title) {
+      <mat-card>
+        <mat-card-content>
+          <h3>
+            <mat-icon>{{ section.icon }}</mat-icon
+            >{{ section.title | translate }}
+          </h3>
+          <p>{{ section.intro | translate }}</p>
+          @if (section.steps) {
+            <ol>
+              @for (step of section.steps; track step) {
+                <li>{{ step | translate }}</li>
+              }
+            </ol>
+          }
+          <ul class="links">
+            @for (link of section.links; track link.label) {
+              <li>
+                @if (link.path) {
+                  <a [routerLink]="link.path">{{ link.label | translate }}</a>
+                } @else {
+                  <a [href]="link.url" target="_blank" rel="noopener noreferrer"
+                    >{{ link.label | translate }}<mat-icon inline>open_in_new</mat-icon></a
+                  >
+                }
+              </li>
+            }
+          </ul>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+</div>

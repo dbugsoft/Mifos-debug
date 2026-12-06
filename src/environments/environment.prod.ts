@@ -82,6 +82,8 @@ export const environment = {
   tenantLogoUrl: loadedEnv['tenantLogoUrl'] || 'assets/images/grofinix-light.png',
   tenantLogoUrlDark: loadedEnv['tenantLogoUrlDark'] || 'assets/images/grofinix-dark.png',
   documentationBaseUrl: loadedEnv['documentationBaseUrl'] || 'https://mifosforge.jira.com/wiki',
+  /** Support phone and email shown on the Help page (fineract-dbug #446); empty shows "ask your administrator". */
+  supportContact: loadedEnv['supportContact'] || '',
   // Time in seconds, default 60 seconds
   waitTimeForNotifications: loadedEnv['waitTimeForNotifications'] || 60,
   // Time in seconds, default 30 seconds

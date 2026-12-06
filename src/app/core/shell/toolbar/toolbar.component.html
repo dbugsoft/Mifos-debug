@@ -89,7 +89,7 @@
     </mat-icon>
     <span>{{ 'labels.menus.Keyboard Shortcuts' | translate }}</span>
   </button>
-  <button mat-menu-item (click)="help()" tabindex="0">
+  <button mat-menu-item [routerLink]="['/help']" tabindex="0">
     <mat-icon matListIcon>
       <fa-icon icon="question-circle" size="sm"></fa-icon>
     </mat-icon>

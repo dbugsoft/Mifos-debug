@@ -81,6 +81,8 @@ export const SOURCES: Record<string, TemplateSource> = {
   address: { key: 'address', path: 'v1/clients/{clientId}/nepal-addresses' },
   kym: { key: 'kym', path: 'v1/nepal/kym/{clientId}' },
   appraisal: { key: 'appraisal', path: 'v1/nepal/lending/appraisals/{loanId}', loanOnly: true },
+  // The loan's own read lists its guarantors as empty objects; filling a template reads them from here instead.
+  guarantors: { key: 'guarantors', path: 'v1/loans/{loanId}/guarantors', loanOnly: true },
   offices: { key: 'offices', path: 'v1/offices' },
   // ponytail: Fineract's head office is office 1 (its seed data creates it and it cannot be deleted); read the root
   // office's id instead if a tenant ever differs.
