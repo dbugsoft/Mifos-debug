@@ -7,8 +7,8 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { FormGroup, FormGroupDirective, FormBuilder, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -56,6 +56,8 @@ export class LoginFormComponent implements OnInit {
   private staffAccess = inject(StaffAccessService);
   minPasswordLength = environment.minPasswordLength;
 
+  /** Lets a refused sign-in clear the submitted state, so no "required" errors show. */
+  @ViewChild(FormGroupDirective) private formDirective: FormGroupDirective;
   /** Login form group. */
   loginForm: FormGroup;
   /** Password input field type. */
@@ -98,9 +100,6 @@ export class LoginFormComponent implements OnInit {
       .login(this.loginForm.value)
       .pipe(
         finalize(() => {
-          this.loginForm.reset();
-          this.loginForm.markAsPristine();
-          // Angular Material Bug: Validation errors won't get removed on reset.
           this.loginForm.enable();
           this.loading = false;
         })
@@ -118,6 +117,8 @@ export class LoginFormComponent implements OnInit {
    * signs in again with the same credentials once the code is confirmed (fineract-dbug ADR 0019).
    */
   private onSignInRefused(error: HttpErrorResponse, username: string, password: string) {
+    // keep the username, clear only the password, and drop the submitted state so no "required" errors show
+    this.formDirective.resetForm({ username, password: '', remember: this.loginForm.value.remember });
     const code = fineractErrorCode(error.error);
     if (code === ACCOUNT_LOCKED_CODE) {
       this.lockedUsername.set(username);
