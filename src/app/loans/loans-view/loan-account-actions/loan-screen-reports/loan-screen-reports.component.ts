@@ -16,10 +16,12 @@ import {
   ViewChild,
   ElementRef,
   SecurityContext,
+  DestroyRef,
   inject
 } from '@angular/core';
-import { UntypedFormGroup, UntypedFormBuilder } from '@angular/forms';
-import { switchMap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
+import { filter, switchMap } from 'rxjs';
 import { ProductsService } from 'app/products/products.service';
 import { TemplatesService } from 'app/templates/templates.service';
 import { PRINT_HEAD } from 'app/templates/template-merge';
@@ -53,7 +55,8 @@ export function templatesForProduct(templates: any[], productShortName?: string)
           : []
       };
     })
-    .filter((template) => !product || template.products.length === 0 || template.products.includes(product));
+    .filter((template) => !product || template.products.length === 0 || template.products.includes(product))
+    .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', 'ne', { numeric: true }));
 }
 
 /**
@@ -76,6 +79,7 @@ export class LoanScreenReportsComponent extends LoanAccountActionsBaseComponent 
   private productsService = inject(ProductsService);
   private templatesService = inject(TemplatesService);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   /** Production Mode Flag */
   productionMode = environment.productionMode === true;
@@ -108,6 +112,7 @@ export class LoanScreenReportsComponent extends LoanAccountActionsBaseComponent 
   ngOnInit() {
     this.templatesData = templatesForProduct(this.dataObject);
     this.createLoanScreenReportForm();
+    this.showPickedReport();
     this.loanService
       .getLoanAccountDetails(this.loanId)
       .pipe(switchMap((loan: any) => this.productsService.getLoanProduct('loanproducts', loan.loanProductId)))
@@ -122,7 +127,10 @@ export class LoanScreenReportsComponent extends LoanAccountActionsBaseComponent 
    */
   createLoanScreenReportForm() {
     this.loanScreenReportForm = this.formBuilder.group({
-      templateId: ['']
+      templateId: [
+        '',
+        Validators.required
+      ]
     });
   }
 
@@ -142,15 +150,21 @@ export class LoanScreenReportsComponent extends LoanAccountActionsBaseComponent 
   }
 
   /**
-   * Submits the form and generates screen report for the loan.
+   * Shows the report as soon as a template is picked; switchMap drops a slower earlier pick.
    */
-  generate() {
-    const templateId = this.loanScreenReportForm.get('templateId')?.value;
-    if (templateId) {
-      this.templatesService.fillTemplate(templateId, { loanId: this.loanId }).subscribe((response: any) => {
+  private showPickedReport() {
+    this.loanScreenReportForm
+      .get('templateId')
+      .valueChanges.pipe(
+        filter(Boolean),
+        switchMap((templateId) => this.templatesService.fillTemplate(templateId, { loanId: this.loanId })),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((response: any) => {
         this.template = this.sanitizer.sanitize(SecurityContext.HTML, response);
         this.renderer.setProperty(this.screenReportRef.nativeElement, 'innerHTML', this.template);
+        // OnPush: without this the Print button stays disabled after the report arrives.
+        this.cdr.markForCheck();
       });
-    }
   }
 }

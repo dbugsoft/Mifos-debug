@@ -6,19 +6,49 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+// Same edges as the breadcrumb, as on the lending pages: no wrapper cards.
+@use '../../../../shared/styles/list-layout' as *;
+
 .container {
-  max-width: 52rem;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
 
-  .print {
-    align-self: flex-end;
+.list-toolbar {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 16px;
+}
+
+// Template names are long Nepali titles; a content-sized select cut them to "…".
+.template-select {
+  flex: 1;
+  min-width: min(24rem, 100%);
+  max-width: 40rem;
+  margin-bottom: 0;
+}
+
+// Buttons stretch to the select's height, so the row lines up top and bottom.
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+
+  button {
+    height: auto;
+    min-height: 40px;
   }
+}
 
-  // As printed (PRINT_HEAD): the report's own align attributes centre its headings.
-  .screen-report {
-    font-family: Kalimati, 'Noto Sans Devanagari', Mangal, sans-serif;
+// The report reads as the printed page (PRINT_HEAD): its own align attributes centre its headings.
+.screen-report {
+  padding: 24px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface, #fff);
+  font-family: Kalimati, 'Noto Sans Devanagari', Mangal, sans-serif;
 
-    ::ng-deep table {
-      border-collapse: collapse;
-    }
+  ::ng-deep table {
+    border-collapse: collapse;
   }
 }
