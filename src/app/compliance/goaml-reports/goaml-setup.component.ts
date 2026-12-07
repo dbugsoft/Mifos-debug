@@ -29,6 +29,14 @@ const SEND_TO_SUPPORT = [
 ];
 
 /**
+ * The rules of the schema in use that the system does not check (fineract-dbug #387). A covered rule is no use to
+ * staff, so only these are shown: goAML may refuse a report over them.
+ */
+export function rulesNotChecked(schema: GoamlSchemaInfo | null): GoamlSchemaInfo['rulesNotReadByTheChecker'] {
+  return (schema?.rulesNotReadByTheChecker ?? []).filter((r) => r.checkedBy === 'NOT_CHECKED');
+}
+
+/**
  * goAML setup (fineract-dbug #290): what is still missing before the first report, each line linked to where it is
  * done, and the schema reports are checked against, with a newer file from FIU-Nepal uploaded or taken back.
  */
@@ -60,9 +68,7 @@ export class GoamlSetupComponent implements OnInit {
   /** What went wrong with the last upload, as a translation key. */
   readonly uploadError = signal<string | null>(null);
   readonly canChange = computed(() => this.compliance.can('UPDATE_AMLSETTINGS'));
-  readonly notChecked = computed(
-    () => (this.schema()?.rulesNotReadByTheChecker ?? []).filter((r) => r.checkedBy === 'NOT_CHECKED').length
-  );
+  readonly notChecked = computed(() => rulesNotChecked(this.schema()));
   readonly fixLink = fixLink;
 
   ngOnInit(): void {

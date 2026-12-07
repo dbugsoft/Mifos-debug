@@ -7,9 +7,10 @@
  */
 
 import { TranslateService } from '@ngx-translate/core';
-import { GoamlGap, GoamlReport } from '../compliance.models';
+import { GoamlGap, GoamlReport, GoamlSchemaInfo } from '../compliance.models';
 import { fixLink, gapText } from './goaml-gaps.component';
 import { daysUntil, onlyByHand, reportSteps } from './goaml-report-list.component';
+import { rulesNotChecked } from './goaml-setup.component';
 
 const report = (r: Partial<GoamlReport>): GoamlReport => ({
   id: 1,
@@ -121,6 +122,44 @@ describe('goAML reports on screens (ADR-0062)', () => {
         'ready'
       ]);
       expect(fixLink('NONE')).toBeNull();
+    });
+  });
+
+  describe('the rules of the schema file (fineract-dbug #387)', () => {
+    const schema = (rules: GoamlSchemaInfo['rulesNotReadByTheChecker']): GoamlSchemaInfo => ({
+      uploaded: true,
+      inUse: 'UPLOADED',
+      rulesNotReadByTheChecker: rules
+    });
+
+    it('lists nothing for the file that ships with the system, where every rule is covered', () => {
+      expect(
+        rulesNotChecked(
+          schema([
+            { rule: 'Date of Birth cannot be greater than today', checkedBy: 'FINERACT' },
+            { rule: 'Foreign nationals ...', checkedBy: 'NOT_FOR_US' },
+            { rule: 'Suspicious Amount indicator ...', checkedBy: 'OUR_RULES' }
+          ])
+        )
+      ).toEqual([]);
+      expect(rulesNotChecked(null)).toEqual([]);
+    });
+
+    it('lists only the rules the system does not check: a changed condition and a new rule', () => {
+      const changed = { rule: 'Suspicious Amount indicator ...', checkedBy: 'NOT_CHECKED' as const };
+      const added = { rule: 'A rule from a newer file', checkedBy: 'NOT_CHECKED' as const };
+      expect(
+        rulesNotChecked(
+          schema([
+            { rule: 'Date of Birth cannot be greater than today', checkedBy: 'FINERACT' },
+            changed,
+            added
+          ])
+        )
+      ).toEqual([
+        changed,
+        added
+      ]);
     });
   });
 });
