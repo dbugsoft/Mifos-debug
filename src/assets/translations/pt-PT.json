@@ -1,4 +1,5 @@
 ﻿{
+  "error.msg.lending.autodebit.consent.invalid": "Record the member's signed request first.",
   "error.msg.upload.file.too.big": "O ficheiro selecionado excede o limite de {{args.0.value}} MB. Escolha um ficheiro mais pequeno e tente novamente.",
   "APP_NAME": "GroFiniX",
   "APP_FULL_NAME": "Integrated Financial Management & Core Banking Platform",
@@ -7790,6 +7791,29 @@
     }
   },
   "lending": {
+    "documents": { "AUTO_DEBIT_REQUEST": "Member's signed request for auto-debit" },
+    "autoDebit": {
+      "Title": "Auto-debit",
+      "Collect": "Collect instalments from this account",
+      "On from": "Instalments are collected from",
+      "No request": "Auto-debit is on but the member's signed request is not on the loan file.",
+      "Request recorded": "Member's signed request recorded",
+      "Request needed": "Record the member's signed request first.",
+      "Record request": "Record signed request",
+      "Switch on": "Switch on for"
+    },
+    "payout": {
+      "Pay out": "Pay out",
+      "Loading": "Loading the member's savings accounts…",
+      "No account": "The member has no active savings account to pay out to.",
+      "Amount to pay out": "Amount to pay out",
+      "Savings account": "Savings account",
+      "Pay out date": "Pay out date",
+      "Linked hint": "The loan pays out into the savings account it is linked to.",
+      "No link": "This loan is not linked to a savings account, so it cannot be paid out to savings.",
+      "Could not load": "The payout details could not be loaded.",
+      "Link not active": "The savings account this loan is linked to is not active, so it cannot be paid out."
+    },
     "valuers": {
       "Valuers": "Valuers",
       "menuHint": "The staff and registered technical valuers who value land for loans",
