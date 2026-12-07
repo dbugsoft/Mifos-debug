@@ -8651,7 +8651,12 @@
     "stage": {
       "DOCUMENTS": "कागजात",
       "APPRAISAL": "मूल्याङ्कन",
-      "APPROVED": "स्वीकृत"
+      "APPROVED": "स्वीकृत",
+      "ACTIVE": "सक्रिय",
+      "CLOSED": "बन्द",
+      "WRITTEN_OFF": "अपलेखन",
+      "REJECTED": "अस्वीकृत",
+      "WITHDRAWN": "फिर्ता लिइएको"
     },
     "security": {
       "ANY": "कुनै पनि ऋण",
@@ -8796,7 +8801,8 @@
     },
     "tabs": {
       "Appraisal": "मूल्याङ्कन",
-      "Approval": "स्वीकृति"
+      "Approval": "स्वीकृति",
+      "Demand": "ताकेता"
     },
     "appraisalTab": {
       "Score": "अङ्क",
@@ -9071,6 +9077,74 @@
       "months": "{{n}} महिना",
       "noUpperLimit": "माथिल्लो सीमा छैन",
       "No limit": "सीमा छैन"
+    },
+    "collection": {
+      "Collection": "असुली",
+      "All": "सबै",
+      "Step due": "अहिले गर्नुपर्ने चरण",
+      "Phone": "फोन",
+      "Overdue amount": "भाखा नाघेको रकम",
+      "Days overdue": "भाखा नाघेको दिन",
+      "Due on": "{{date}} मा भाखा",
+      "Not done": "गरिएको छैन",
+      "Last step": "पछिल्लो चरण",
+      "Promise": "तिर्ने वचन",
+      "couldNotLoad": "ऋणहरू लोड गर्न सकिएन।",
+      "empty": "भाखा नाघेको वा भाखा नजिकिएको ऋण छैन।",
+      "Status": "अवस्था"
+    },
+    "demand": {
+      "step": {
+        "BEFORE_DUE": "भाखाअघिको सम्झना",
+        "MISSED": "भाखा नाघेपछिको सन्देश",
+        "REMINDER": "सम्झना पत्र",
+        "DEMAND": "ताकेता पत्र",
+        "FINAL": "अन्तिम ताकेता पत्र",
+        "LAST_CHANCE": "अन्तिम मौका पत्र",
+        "RECOVERY": "असुली कारबाही"
+      },
+      "promise": {
+        "OPEN": "बाँकी",
+        "KEPT": "पूरा भयो",
+        "MISSED": "पूरा भएन"
+      },
+      "channel": {
+        "CALL": "फोन",
+        "SMS": "एसएमएस",
+        "BY_HAND": "हातैमा",
+        "POST": "हुलाकबाट",
+        "OTHER": "अन्य"
+      },
+      "kind": {
+        "STEP": "चरण",
+        "PROMISE": "वचन",
+        "NOTE": "टिप्पणी",
+        "VOID": "रद्द गरिएको"
+      },
+      "Record step": "चरण अभिलेख गर्नुहोस्",
+      "Record promise": "वचन अभिलेख गर्नुहोस्",
+      "Step": "चरण",
+      "Done on": "गरिएको मिति",
+      "How": "कसरी",
+      "Dispatch no": "चलानी नं.",
+      "Note": "टिप्पणी",
+      "Will pay on": "तिर्ने मिति",
+      "Amount": "रकम",
+      "amountRequired": "० भन्दा बढी रकम लेख्नुहोस्।",
+      "required": "चरण छान्नुहोस्।",
+      "Overdue since": "भाखा नाघेको मितिदेखि",
+      "Outstanding": "बाँकी साँवा",
+      "Steps": "चरणहरू",
+      "Due now": "अहिले गर्नुपर्ने",
+      "History": "इतिहास",
+      "Voided": "रद्द",
+      "noHistory": "अहिलेसम्म केही अभिलेख छैन।",
+      "notFound": "यो ऋण भेटिएन, वा तपाईंको कार्यालयको होइन।",
+      "couldNotLoad": "ऋणको ताकेता लोड गर्न सकिएन।",
+      "notActive": "अब केही अभिलेख गर्न मिल्दैन: यो ऋण बन्द, अपलेखन वा अझै वितरण नभएको छ।",
+      "promiseTitle": "{{date}} भित्र {{amount}} तिर्ने",
+      "doneOnBy": "{{date}} मा गरिएको · अभिलेख: {{name}}",
+      "recordedOnBy": "{{date}} मा {{name}} ले अभिलेख गरेको"
     }
   },
   "organisationCategory": {

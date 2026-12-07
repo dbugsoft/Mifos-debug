@@ -1,0 +1,125 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+// The Members list's toolbar, blue-header table and empty state, as on the lending work page.
+@use '../../../shared/styles/list-layout' as *;
+@use '../demand-colours' as *;
+
+.container {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+// The Status dropdown: wide enough for the longest step's name, the full width on a phone.
+.status-field {
+  width: 296px;
+  max-width: 100%;
+
+  // Below 768px the toolbar stacks its fields, each the full width.
+  @media (width <= 768px) {
+    width: auto;
+  }
+}
+
+// One step in the dropdown: its letter colour, its name and how many loans have it due now.
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  .count {
+    padding: 0 8px;
+    border-radius: 10px;
+    background: var(--dk-surface-2, #eceff1);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 20px;
+  }
+}
+
+mat-progress-bar {
+  margin-bottom: 8px;
+}
+
+// On a phone the table keeps readable columns and scrolls sideways.
+.table-scroll {
+  overflow-x: auto;
+
+  .members-table {
+    min-width: 960px;
+  }
+}
+
+.members-table {
+  .name {
+    display: block;
+    font-weight: 500;
+  }
+
+  .sub {
+    display: block;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.75rem;
+  }
+
+  .num {
+    text-align: right;
+  }
+
+  // A row opens the loan's Demand tab: show it under the pointer and under the keyboard.
+  .clickable {
+    cursor: pointer;
+    transition: background-color 120ms ease;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--dk-primary-soft, #e8f0fb);
+      outline: none;
+    }
+  }
+
+  // The step due now is not done yet: the name in bold and the "Not done" chip mark it, on a white row.
+  .needs-action .name {
+    font-weight: 700;
+  }
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--dk-text-2, #3f4448);
+  background: var(--dk-surface-2, #eceff1);
+
+  &.on {
+    color: var(--dk-success, #1b6b2a);
+    background: var(--dk-success-soft, #e3f3e6);
+  }
+
+  &.due {
+    color: var(--dk-warning, #8a5a00);
+    background: var(--dk-warning-soft, #fff1cc);
+  }
+
+  &.missed {
+    color: var(--dk-danger, #b3261e);
+    background: var(--dk-danger-soft, #fbe9e7);
+  }
+}
