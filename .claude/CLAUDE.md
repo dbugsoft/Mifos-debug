@@ -59,5 +59,6 @@ Every edit to a Mifos file is a future merge conflict with `openMF/web-app`.
 3. **Open every changed screen at 1440 and 390 wide**, walk the flow, look at the screenshots, fix what is wrong.
 4. Run **`coop-review`** on your branch and fix its "must fix" findings before asking for review.
 5. PR body: `Part of dbugsoft/fineract-dbug#N`, what and why, how it was tested (screenshots), edge cases, **every
-   Mifos file edited**, what is not done, and staff setup (or "none"). No Claude/AI attribution anywhere. Never `--no-verify`.
+   Mifos file edited**, what is not done, and staff setup (or "none"). No Claude/AI attribution anywhere. Never
+   `--no-verify`.
 6. Report honestly what was verified and what was not.
