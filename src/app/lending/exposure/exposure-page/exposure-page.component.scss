@@ -1,0 +1,140 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+// The Members list's toolbar and blue-header table, as on the work page.
+@use '../../../shared/styles/list-layout' as *;
+
+.container {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+mat-progress-bar {
+  margin-bottom: 8px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 0 0 8px;
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.75rem;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+}
+
+.hint {
+  margin: 0 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+h3 {
+  margin: 24px 0 8px;
+}
+
+// On a phone the table keeps readable columns and scrolls sideways.
+.table-scroll {
+  overflow-x: auto;
+
+  .members-table {
+    min-width: 800px;
+  }
+
+  &.terms .members-table {
+    min-width: 480px;
+  }
+}
+
+.members-table {
+  .name {
+    font-weight: 500;
+  }
+
+  .muted {
+    font-style: italic;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .num {
+    text-align: right;
+  }
+}
+
+// The share against its limit: a full bar is the limit reached.
+.share {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .bar {
+    flex: 0 0 120px;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--dk-surface-2, #eceff1);
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    background: var(--dk-success, #1b6b2a);
+
+    &.near {
+      background: var(--dk-warning, #b26a00);
+    }
+
+    &.over {
+      background: var(--dk-danger, #b3261e);
+    }
+
+    &.none {
+      background: var(--dk-text-2, #757575);
+    }
+  }
+
+  .pct {
+    min-width: 56px;
+    text-align: right;
+  }
+}
+
+.chip {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--dk-text-2, #3f4448);
+  background: var(--dk-surface-2, #eceff1);
+
+  &.ok {
+    color: var(--dk-success, #1b6b2a);
+    background: var(--dk-success-soft, #e3f3e6);
+  }
+
+  &.near {
+    color: var(--dk-warning, #7a4b00);
+    background: var(--dk-warning-soft, #fff4e0);
+  }
+
+  &.over {
+    color: var(--dk-danger, #b3261e);
+    background: var(--dk-danger-soft, #fbe9e7);
+  }
+}

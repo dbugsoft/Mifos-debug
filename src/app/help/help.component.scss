@@ -1,0 +1,76 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.help {
+  // Frameless, as on the other list pages: the cards are the frames.
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.contact mat-card-content {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+
+  .value {
+    font-size: 1.125rem;
+    font-weight: 500;
+    white-space: pre-line;
+  }
+
+  button {
+    margin-left: -8px;
+  }
+}
+
+// Two columns on a wide screen, one on a phone.
+.sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+}
+
+h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 8px;
+}
+
+p {
+  margin: 0 0 8px;
+  color: var(--dk-text-muted, #64748b);
+}
+
+ol {
+  margin: 0 0 8px;
+  padding-left: 24px;
+
+  li {
+    margin-bottom: 4px;
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  mat-icon {
+    margin-left: 4px;
+    font-size: 0.875rem;
+    vertical-align: middle;
+  }
+}

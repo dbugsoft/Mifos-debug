@@ -11,8 +11,11 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
-import { Observable, catchError, concatMap, from, map, of, switchMap, toArray } from 'rxjs';
+import { Observable, catchError, concatMap, from, map, of, switchMap, tap, toArray } from 'rxjs';
+import { BsCalendarService } from 'app/core/bs-calendar/bs-calendar.service';
 import { expandArrays, mapperPath, renderTemplate } from './template-merge';
+import { addComputedFields, annexNumberOf } from './template-computed-fields';
+import { SOURCES, sourceOf } from './template-field-catalog';
 
 /**
  * Templates service.
@@ -22,6 +25,7 @@ import { expandArrays, mapperPath, renderTemplate } from './template-merge';
 })
 export class TemplatesService {
   private http = inject(HttpClient);
+  private bsCalendar = inject(BsCalendarService);
 
   /**
    * @returns {Observable<any>} Templates data
@@ -37,23 +41,70 @@ export class TemplatesService {
   /**
    * The template filled with an entity's data, as HTML (template-merge.ts). `scope` names the entity, `{ loanId }` or
    * `{ clientId }`. Mappers run in their order, so a later one can use an earlier one's data, as on the server; one
-   * that fails is left out (the error handler reports it) and its placeholders print empty.
+   * that fails is left out (the error handler reports it) and its placeholders print empty. Two mappers for the same
+   * address are fetched once.
    */
   fillTemplate(templateId: string | number, scope: Record<string, unknown>): Observable<string> {
     return this.http.get<any>(`/templates/${templateId}`).pipe(
       switchMap((template) => {
         const values: Record<string, unknown> = { ...scope };
+        const sources: Record<string, unknown> = {};
+        const fetched = new Map<string, unknown>();
         const mappers = [...(template.mappers ?? [])].sort((a: any, b: any) => a.mapperorder - b.mapperorder);
         return from(mappers).pipe(
-          concatMap((mapper: any) =>
-            this.http.get(mapperPath(mapper.mappervalue, values)).pipe(
-              catchError(() => of(undefined)),
-              map((data) => (values[mapper.mapperkey] = data))
-            )
-          ),
+          concatMap((mapper: any) => {
+            const url = mapperPath(mapper.mappervalue, values);
+            const request = fetched.has(url)
+              ? of(fetched.get(url))
+              : this.http.get(url).pipe(
+                  catchError(() => of(undefined)),
+                  tap((data) => fetched.set(url, data))
+                );
+            return request.pipe(
+              tap((data) => {
+                values[mapper.mapperkey] = data;
+                const source = sourceOf(mapper.mappervalue);
+                if (source && data !== undefined && !(source in sources)) {
+                  sources[source] = data;
+                }
+              })
+            );
+          }),
           toArray(),
-          map(() => renderTemplate(template.text, expandArrays(values)))
+          switchMap(() => this.withGuarantors(sources['loan'], scope['loanId'] ?? (sources['loan'] as any)?.id)),
+          map(() => {
+            if (!('todayBs' in values)) {
+              values['todayBs'] = this.bsCalendar.formatLong(this.bsCalendar.todayBs());
+            }
+            if (!('annexNumber' in values)) {
+              values['annexNumber'] = annexNumberOf(template.name);
+            }
+            addComputedFields(values, (date) => this.bsCalendar.formatLong(this.bsCalendar.toBs(date as any)), sources);
+            return renderTemplate(template.text, expandArrays(values));
+          })
         );
+      })
+    );
+  }
+
+  /**
+   * Fineract's `loans/{id}?associations=all` lists a loan's guarantors as empty objects, so a template's guarantor
+   * table printed rows with no name, type or amount. The guarantors' own endpoint has them; its rows replace the empty
+   * ones in place, so every mapper key that holds this loan sees them. `loanId` is the loan being filled.
+   */
+  private withGuarantors(loan: any, loanId: unknown): Observable<unknown> {
+    const guarantors = loan?.guarantors;
+    const empty = Array.isArray(guarantors) && guarantors.some((g) => !g || Object.keys(g).length === 0);
+    if (loanId == null || !empty) {
+      return of(null);
+    }
+    const url = mapperPath(SOURCES['guarantors'].path.replace('{loanId}', '{{loanId}}'), { loanId });
+    return this.http.get<any[]>(url).pipe(
+      catchError(() => of(null)),
+      tap((full) => {
+        if (Array.isArray(full)) {
+          guarantors.splice(0, guarantors.length, ...full);
+        }
       })
     );
   }

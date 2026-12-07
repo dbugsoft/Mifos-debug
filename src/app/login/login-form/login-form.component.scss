@@ -123,6 +123,10 @@ $royal: #1f5fd1;
       &:-webkit-autofill:hover,
       &:-webkit-autofill:focus {
         box-shadow: 0 0 0 1000px var(--dk-surface, #fff) inset !important;
+        // main.scss falls back to black text outside .dark-theme; use the field's own text colour
+        /* stylelint-disable-next-line property-no-vendor-prefix */
+        -webkit-text-fill-color: var(--dk-text, #{$text-dark}) !important;
+        caret-color: var(--dk-text, #{$text-dark});
       }
     }
 

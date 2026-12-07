@@ -49,7 +49,6 @@ import { LanguageSelectorComponent } from '../../../shared/language-selector/lan
 import { MatIcon } from '@angular/material/icon';
 import { NotificationsTrayComponent as NotificationsTrayComponent_1 } from '../../../shared/notifications-tray/notifications-tray.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-import { DocumentationLinksService } from 'app/shared/services/documentation-links.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { ThemeToggleComponent } from 'app/shared/theme-toggle/theme-toggle.component';
 import { KeyboardShortcutsDialogComponent } from 'app/shared/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component';
@@ -88,7 +87,6 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
   private settingsService = inject(SettingsService);
   private dialog = inject(MatDialog);
   private changeDetector = inject(ChangeDetectorRef);
-  private documentationLinks = inject(DocumentationLinksService);
 
   /* Reference of global search */
   @ViewChild('globalSearch') globalSearch: ElementRef<any>;
@@ -164,12 +162,6 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
       .subscribe();
   }
 
-  /**
-   * Opens Mifos JIRA Wiki page.
-   */
-  help() {
-    this.documentationLinks.open('userManual');
-  }
   /**
    * Popover function
    * @param template TemplateRef<any>.

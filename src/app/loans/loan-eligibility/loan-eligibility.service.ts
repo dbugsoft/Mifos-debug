@@ -6,10 +6,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map, of, switchMap } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { SILENT_ERRORS } from 'app/core/http/error-handler.interceptor';
 import {
   CodeOption,
   CollateralKind,
@@ -61,18 +62,20 @@ export class LoanEligibilityService {
     return this.http.put<LoanEligibilityCommandResult>(`${BASE}/rules`, settings);
   }
 
-  check(request: LoanEligibilityCheckRequest): Observable<LoanEligibilityCheckResponse> {
-    let params = new HttpParams()
-      .set('clientId', request.clientId)
-      .set('amount', request.amount)
-      .set('collateral', request.collateral);
+  /** With `silent`, a refusal raises no alert (a check run as the officer types). */
+  check(request: LoanEligibilityCheckRequest, silent = false): Observable<LoanEligibilityCheckResponse> {
+    let params = new HttpParams().set('clientId', request.clientId).set('collateral', request.collateral);
+    if (request.amount != null) {
+      params = params.set('amount', request.amount);
+    }
     if (request.collateralValue != null) {
       params = params.set('collateralValue', request.collateralValue);
     }
     if (request.guarantors != null) {
       params = params.set('guarantors', request.guarantors);
     }
-    return this.http.get<LoanEligibilityCheckResponse>(BASE, { params });
+    const context = silent ? new HttpContext().set(SILENT_ERRORS, true) : undefined;
+    return this.http.get<LoanEligibilityCheckResponse>(BASE, { params, context });
   }
 
   // ---- settings tab lookups

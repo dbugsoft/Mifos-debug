@@ -59,5 +59,7 @@ describe('nextStep', () => {
     expect(a.valuationLimit).toBeNull();
     expect(a.decisions[0].meetingDecision).toBeNull();
     expect(a.decisions[0].toConfirm).toBe(false);
+    expect(a.limitProblems).toEqual([]);
+    expect(a.limitsEnforced).toBe(false);
   });
 });

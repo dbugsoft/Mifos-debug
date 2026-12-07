@@ -1,0 +1,6 @@
+# Personal Claude Code files: each developer keeps their own, never committed.
+HANDOFF.md
+resume/
+prompts/
+worktrees/
+settings.local.json

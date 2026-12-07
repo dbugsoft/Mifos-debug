@@ -76,6 +76,11 @@
   background: var(--dk-warning-soft, #fff4e0);
 }
 
+.limits ul {
+  margin: 8px 0 0;
+  padding-left: 24px;
+}
+
 // What approval still waits for: the one thing to read on the tab.
 .waiting {
   border-left: 4px solid var(--dk-primary, #2460b9);

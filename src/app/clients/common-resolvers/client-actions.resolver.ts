@@ -11,7 +11,8 @@ import { Injectable, inject } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 /** Custom Services */
 import { ClientsService } from '../clients.service';
@@ -35,7 +36,8 @@ export class ClientActionsResolver {
     const clientId = route.paramMap.get('clientId') || route.parent.parent.paramMap.get('clientId');
     switch (actionName) {
       case 'Survey':
-        return this.clientsService.getSurveys(clientId);
+        // A failed read of past answers still opens the page (null), so Take Survey stays reachable.
+        return this.clientsService.getSurveys(clientId).pipe(catchError(() => of(null)));
       case 'Take Survey':
         return this.clientsService.getAllSurveysType();
       case 'Close':

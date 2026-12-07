@@ -101,7 +101,7 @@
           id="template-text-editor"
           #tinymceEditor
           [init]="tinymceConfig"
-          [initialValue]="templateData.template?.text || ''"
+          [initialValue]="templateForm.controls.text.value || ''"
           licenseKey="gpl"
           [formControl]="templateForm.controls.text"
         ></editor>
@@ -111,58 +111,10 @@
 
   <section>
     <div role="template-parameters">
-      <mat-accordion>
-        @if (templateForm.controls.entity.value === 0) {
-          <mat-expansion-panel>
-            <mat-expansion-panel-header>
-              <mat-panel-title>
-                {{ 'labels.inputs.Client Parameters' | translate }}
-              </mat-panel-title>
-            </mat-expansion-panel-header>
-            <div class="layout-row-wrap layout-xs-column layout-align-center">
-              @for (label of clientParameterLabels; track trackByLabel($index, label)) {
-                <button mat-stroked-button color="primary" class="parameter" (click)="addText(label)">
-                  {{ label }}
-                </button>
-              }
-            </div>
-          </mat-expansion-panel>
-        }
-
-        @if (templateForm.controls.entity.value === 1) {
-          <mat-expansion-panel>
-            <mat-expansion-panel-header>
-              <mat-panel-title>
-                {{ 'labels.inputs.Loan Parameters' | translate }}
-              </mat-panel-title>
-            </mat-expansion-panel-header>
-            <div class="layout-row-wrap layout-xs-column layout-align-center">
-              @for (label of loanParameterLabels; track trackByLabel($index, label)) {
-                <button mat-stroked-button color="primary" class="parameter" (click)="addText(label)">
-                  {{ label }}
-                </button>
-              }
-            </div>
-          </mat-expansion-panel>
-        }
-
-        @if (templateForm.controls.entity.value === 1) {
-          <mat-expansion-panel>
-            <mat-expansion-panel-header>
-              <mat-panel-title>
-                {{ 'labels.inputs.Repayment Schedule Parameters' | translate }}
-              </mat-panel-title>
-            </mat-expansion-panel-header>
-            <div class="layout-row-wrap layout-xs-column layout-align-center">
-              @for (label of repaymentParameterLabels; track trackByLabel($index, label)) {
-                <button mat-stroked-button color="primary" class="parameter" (click)="addText(label)">
-                  {{ label }}
-                </button>
-              }
-            </div>
-          </mat-expansion-panel>
-        }
-      </mat-accordion>
+      <mifosx-template-field-picker
+        [entity]="templateForm.controls.entity.value"
+        (picked)="insertField($event)"
+      ></mifosx-template-field-picker>
     </div>
   </section>
 

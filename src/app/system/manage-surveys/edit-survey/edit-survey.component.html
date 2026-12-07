@@ -12,7 +12,7 @@
       <mat-card>
         <mat-card-content>
           <div class="layout-row-wrap gap-2px responsive-column">
-            <mat-form-field class="flex-48">
+            <mat-form-field class="field-key">
               <mat-label>{{ 'labels.inputs.Key' | translate }}</mat-label>
               <input matInput maxlength="32" required formControlName="key" />
               @if (surveyForm.controls.key.hasError('required')) {
@@ -23,7 +23,7 @@
               }
             </mat-form-field>
 
-            <mat-form-field class="flex-48">
+            <mat-form-field class="field-text">
               <mat-label>{{ 'labels.inputs.Name' | translate }}</mat-label>
               <input matInput maxlength="255" required formControlName="name" />
               @if (surveyForm.controls.name.hasError('required')) {
@@ -34,7 +34,7 @@
               }
             </mat-form-field>
 
-            <mat-form-field class="flex-48">
+            <mat-form-field class="field-code">
               <mat-label>{{ 'labels.inputs.Country Code' | translate }} </mat-label>
               <input matInput maxlength="2" required formControlName="countryCode" />
               @if (surveyForm.controls.countryCode.hasError('required')) {
@@ -76,7 +76,7 @@
                     {{ 'labels.buttons.Delete' | translate }} {{ 'labels.heading.Question' | translate }}
                   </button>
                 </div>
-                <mat-form-field class="flex-48">
+                <mat-form-field class="field-key">
                   <mat-label>{{ 'labels.inputs.Key' | translate }}</mat-label>
                   <input matInput maxlength="32" required formControlName="key" />
                   @if (question.get('key').hasError('required')) {
@@ -86,7 +86,7 @@
                     </mat-error>
                   }
                 </mat-form-field>
-                <mat-form-field class="flex-48">
+                <mat-form-field class="field-text">
                   <mat-label>{{ 'labels.inputs.Text' | translate }}</mat-label>
                   <input matInput maxlength="255" required formControlName="text" />
                   @if (question.get('text').hasError('required')) {
@@ -126,11 +126,11 @@
                     <div
                       cdkDrag
                       cdkDragLockAxis="y"
-                      class="flex-fill layout-row-wrap gap-2percent"
+                      class="flex-98 layout-row-wrap gap-2percent"
                       formArrayName="responseDatas"
                     >
                       <div class="flex-fill layout-row-wrap gap-2percent" [formGroupName]="responseIndex">
-                        <mat-form-field class="flex-43">
+                        <mat-form-field class="field-option">
                           <mat-label>{{ 'labels.inputs.Text' | translate }}</mat-label>
                           <input matInput required formControlName="text" />
                           @if (response.get('text').hasError('required')) {
@@ -140,7 +140,7 @@
                             </mat-error>
                           }
                         </mat-form-field>
-                        <mat-form-field class="flex-43">
+                        <mat-form-field class="field-value">
                           <mat-label>{{ 'labels.inputs.Value' | translate }}</mat-label>
                           <input matInput required formControlName="value" />
                           @if (response.get('value').hasError('required')) {
@@ -158,7 +158,7 @@
                             </mat-error>
                           }
                         </mat-form-field>
-                        <div class="flex-8">
+                        <div>
                           <div class="delete-wrapper">
                             <button
                               type="button"
