@@ -4,7 +4,9 @@ Describe the changes made and why they were made instead of how they were made. 
 
 ## Related issues and discussion
 
-#{Issue Number}
+Part of dbugsoft/fineract-dbug#{Issue Number}
+
+<!-- Issues live in dbugsoft/fineract-dbug. Write "Part of", not "Closes": the issue stays open until QA checks the screen. -->
 
 ## Screenshots, if any
 
