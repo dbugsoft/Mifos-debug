@@ -124,12 +124,12 @@
     padding-left: 20px;
   }
 
+  // Every rule listed is one the system does not check. A rule with no message shows its
+  // condition, one long line with no spaces to break at, so it may break anywhere (390px).
   li {
     margin: 4px 0;
-  }
-
-  .unchecked {
     color: var(--dk-danger, #9f1f17);
+    overflow-wrap: anywhere;
   }
 }
 

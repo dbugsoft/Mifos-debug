@@ -7076,7 +7076,7 @@
       "In use": "In use",
       "Uploaded on": "uploaded {{date}}",
       "schemaNote": "Every report is checked against this file before it can be sent. If FIU-Nepal gives you a newer one, upload it here.",
-      "notCheckedHint": "{{count}} rules in this file are not checked by the system yet. Send the file to system support.",
+      "notCheckedHint": "{{count}} rules in this file are not checked by the system, so goAML may refuse a report. Send the file to system support.",
       "Upload a newer file": "Upload a newer file from FIU-Nepal",
       "Use this schema file": "Use this file",
       "uploadHint": "From now on every report is checked against this file. Ready reports that do not pass it go back to draft.",
@@ -7091,13 +7091,7 @@
       "fileEmpty": "The file is empty.",
       "labelTooLong": "The name can be 100 characters at most.",
       "uploadFailed": "The file could not be uploaded. Try again.",
-      "Rules checked another way": "Rules in the file checked another way ({{count}})",
-      "checkedBy": {
-        "OUR_RULES": "checked by our own rules: a draft says what to fix",
-        "FINERACT": "the system refuses such data in the first place",
-        "NOT_FOR_US": "does not apply to a cooperative",
-        "NOT_CHECKED": "not checked yet: send the file to system support"
-      }
+      "Rules not checked": "Rules the system does not check ({{count}})"
     },
     "settings": {
       "group": {

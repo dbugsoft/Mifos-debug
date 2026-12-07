@@ -97,9 +97,9 @@
       @if (s.note) {
         <p class="hint">{{ 'compliance.setup.schemaNote' | translate }}</p>
       }
-      @if (notChecked()) {
+      @if (notChecked().length) {
         <div class="notice" role="alert">
-          {{ 'compliance.setup.notCheckedHint' | translate: { count: notChecked() } }}
+          {{ 'compliance.setup.notCheckedHint' | translate: { count: notChecked().length } }}
         </div>
       }
       @if (uploadError(); as e) {
@@ -118,17 +118,14 @@
           }
         </div>
       }
-      @if (s.rulesNotReadByTheChecker.length) {
+      @if (notChecked().length) {
         <details class="rules">
           <summary>
-            {{ 'compliance.setup.Rules checked another way' | translate: { count: s.rulesNotReadByTheChecker.length } }}
+            {{ 'compliance.setup.Rules not checked' | translate: { count: notChecked().length } }}
           </summary>
           <ul>
-            @for (rule of s.rulesNotReadByTheChecker; track $index) {
-              <li [class.unchecked]="rule.checkedBy === 'NOT_CHECKED'">
-                {{ rule.rule }}
-                <span class="sub">{{ 'compliance.setup.checkedBy.' + rule.checkedBy | translate }}</span>
-              </li>
+            @for (rule of notChecked(); track $index) {
+              <li>{{ rule.rule }}</li>
             }
           </ul>
         </details>
