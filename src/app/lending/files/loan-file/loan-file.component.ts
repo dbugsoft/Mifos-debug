@@ -17,6 +17,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { DocumentDialogComponent, DocumentDialogData } from '../document-dialog/document-dialog.component';
 import { FileTabsComponent } from '../file-tabs/file-tabs.component';
+import { LoanAutoDebitComponent } from './auto-debit.component';
+import { LoanPayoutComponent } from './payout.component';
 import {
   FileDocument,
   FileHistoryEntry,
@@ -41,7 +43,9 @@ const NOTE_MAX = 2000;
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     MatProgressBar,
-    FileTabsComponent
+    FileTabsComponent,
+    LoanPayoutComponent,
+    LoanAutoDebitComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -153,6 +157,11 @@ export class LoanFileComponent implements OnInit {
 
   private labelOf(code: string): string {
     return this.file()?.documents.find((d) => d.code === code)?.label ?? code;
+  }
+
+  /** The loan was paid out: read the file again, it has moved on. */
+  reload(): void {
+    this.load(String(this.file().loanId));
   }
 
   date(value: string | null): string {

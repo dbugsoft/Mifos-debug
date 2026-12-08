@@ -30,10 +30,23 @@ import { Observable, filter, map, startWith } from 'rxjs';
 import { injectHasPermission } from '../../permissions';
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
 import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
+import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { FileTabsComponent } from '../../files/file-tabs/file-tabs.component';
 import { LoanFile, LoanFileService } from '../../files/loan-file.service';
-import { ANSWERS, Answer, Appraisal, AppraisalArea, AppraisalService, Valuation } from '../appraisal.service';
+import {
+  ANSWERS,
+  Answer,
+  Appraisal,
+  AppraisalArea,
+  AppraisalService,
+  Valuation,
+  businessToday,
+  insuranceExpired,
+  securitiesShown,
+  securityActions
+} from '../appraisal.service';
+import { SecurityDialogComponent, SecurityDialogData } from '../security-dialog/security-dialog.component';
 import { ValuationDialogComponent, ValuationDialogData } from '../valuation-dialog/valuation-dialog.component';
 
 /**
@@ -68,6 +81,7 @@ export class AppraisalTabComponent implements OnInit {
   private appraisals = inject(AppraisalService);
   private files = inject(LoanFileService);
   private dialog = inject(MatDialog);
+  private settings = inject(SettingsService);
   private translate = inject(TranslateService);
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
@@ -271,6 +285,43 @@ export class AppraisalTabComponent implements OnInit {
           this.run(this.appraisals.removeValuation(this.appraisal().loanId, valuation.id, text), true);
         }
       });
+  }
+
+  /** What can be done to a property's hold, release and insurance now, by the loan's status. */
+  actions(v: Valuation): { hold: boolean; release: boolean; insure: boolean } {
+    return securityActions(v, this.file()?.status ?? null);
+  }
+
+  showSecurities(a: Appraisal): boolean {
+    return securitiesShown(a);
+  }
+
+  expired(v: Valuation): boolean {
+    return insuranceExpired(v, businessToday(this.settings.businessDate).format('YYYY-MM-DD'));
+  }
+
+  /** A property in words: its owner and its place. */
+  property(v: Valuation): string {
+    return [
+      v.ownerName,
+      this.place(v)
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
+  /** Records a hold or mortgage, a release, or the insurance; the dialog answers the whole appraisal. */
+  openSecurity(valuation: Valuation, kind: SecurityDialogData['kind']): void {
+    const a = this.appraisal();
+    this.dialog
+      .open<SecurityDialogComponent, SecurityDialogData, Appraisal>(SecurityDialogComponent, {
+        data: { loanId: a.loanId, valuation, property: this.property(valuation), kind },
+        width: '560px',
+        maxWidth: '96vw'
+      })
+      .afterClosed()
+      .pipe(filter(Boolean))
+      .subscribe((next) => this.keepEditsAndShow(next));
   }
 
   /** A valuation changes the limits only; unsaved answers on screen stay as they are. */
