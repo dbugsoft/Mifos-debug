@@ -7,12 +7,14 @@
  */
 
 import { TestBed } from '@angular/core/testing';
+import moment from 'moment';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import {
   Appraisal,
   AppraisalService,
   Valuation,
+  businessToday,
   insuranceExpired,
   securitiesShown,
   securityActions,
@@ -140,6 +142,13 @@ describe('the security of a valuation', () => {
     expect(securitiesShown(appraisal(true, [valuation({})]))).toBe(false);
     expect(securitiesShown(appraisal(true, [held]))).toBe(true);
     expect(securitiesShown(appraisal(true, [released]))).toBe(false);
+  });
+
+  it('takes today from the business date, and the computer date when none is stored', () => {
+    expect(businessToday(new Date(2026, 11, 5, 15, 30)).format('YYYY-MM-DD HH:mm')).toBe('2026-12-05 00:00');
+    const now = moment().format('YYYY-MM-DD');
+    expect(businessToday(null).format('YYYY-MM-DD')).toBe(now);
+    expect(businessToday(new Date(NaN)).format('YYYY-MM-DD')).toBe(now);
   });
 
   it('counts insurance that ends today as expired', () => {

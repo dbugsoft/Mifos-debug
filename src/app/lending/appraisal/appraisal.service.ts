@@ -8,6 +8,7 @@
 
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import moment from 'moment';
 import { Observable, map } from 'rxjs';
 import { Valuer } from '../valuers/valuers.service';
 
@@ -142,6 +143,15 @@ export function securityActions(
  */
 export function securitiesShown(a: Appraisal): boolean {
   return a.valuations.length > 0 && (!a.editable || a.valuations.some((v) => !!v.holdKind && !v.releasedOn));
+}
+
+/**
+ * "Today" as the backend counts it: the business date (`SettingsService.businessDate`), or the computer's date when
+ * none is stored (an invalid date then).
+ */
+export function businessToday(businessDate: Date | null | undefined): moment.Moment {
+  const day = moment(businessDate);
+  return (businessDate && day.isValid() ? day : moment()).startOf('day');
 }
 
 /** Insurance that expires today or before has expired, as the payout check counts it. */

@@ -13,6 +13,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
+import { SettingsService } from 'app/settings/settings.service';
 import { AppraisalService, Valuation, withNulls } from '../appraisal.service';
 import { SecurityDialogComponent, SecurityDialogData } from './security-dialog.component';
 
@@ -40,7 +41,8 @@ describe('SecurityDialogComponent', () => {
         provideHttpClientTesting(),
         { provide: MAT_DIALOG_DATA, useValue: { loanId: 81, valuation: valuation(v), property: 'Ram', kind } },
         { provide: MatDialogRef, useValue: { close } },
-        { provide: AppraisalService, useValue: appraisals }
+        { provide: AppraisalService, useValue: appraisals },
+        { provide: SettingsService, useValue: { businessDate: new Date(2026, 11, 5) } }
       ]
     });
     fixture = TestBed.createComponent(SecurityDialogComponent);
@@ -83,6 +85,12 @@ describe('SecurityDialogComponent', () => {
       policyNo: 'NI-2',
       expiresOn: '2027-11-19'
     });
+  });
+
+  it('limits the dates by the business date, not the computer date', () => {
+    create('insure', {});
+    expect(component.today).toEqual(new Date(2026, 11, 5));
+    expect(component.tomorrow).toEqual(new Date(2026, 11, 6));
   });
 
   it('sends nothing without a land office reference', () => {

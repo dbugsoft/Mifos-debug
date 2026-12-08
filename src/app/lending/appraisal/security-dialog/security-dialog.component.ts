@@ -11,8 +11,9 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import moment from 'moment';
 import { NepaliDateInputComponent } from 'app/shared/nepali-date-input/nepali-date-input.component';
+import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-import { Appraisal, AppraisalService, Valuation } from '../appraisal.service';
+import { Appraisal, AppraisalService, Valuation, businessToday } from '../appraisal.service';
 
 export interface SecurityDialogData {
   loanId: number;
@@ -44,8 +45,9 @@ export class SecurityDialogComponent {
   private fb = inject(FormBuilder);
   private appraisals = inject(AppraisalService);
 
-  readonly today = moment().startOf('day').toDate();
-  readonly tomorrow = moment().startOf('day').add(1, 'day').toDate();
+  /** The business date, as the backend checks the dates. */
+  readonly today = businessToday(inject(SettingsService).businessDate).toDate();
+  readonly tomorrow = moment(this.today).add(1, 'day').toDate();
   /** A release cannot be dated before the hold. */
   readonly heldOn = this.data.valuation.heldOn ? moment(this.data.valuation.heldOn).toDate() : null;
   readonly renewing = !!this.data.valuation.insurancePolicyNo;

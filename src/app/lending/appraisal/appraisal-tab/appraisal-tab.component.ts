@@ -26,11 +26,11 @@ import {
 } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import moment from 'moment';
 import { Observable, filter, map, startWith } from 'rxjs';
 import { injectHasPermission } from '../../permissions';
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
 import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
+import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { FileTabsComponent } from '../../files/file-tabs/file-tabs.component';
 import { LoanFile, LoanFileService } from '../../files/loan-file.service';
@@ -41,6 +41,7 @@ import {
   AppraisalArea,
   AppraisalService,
   Valuation,
+  businessToday,
   insuranceExpired,
   securitiesShown,
   securityActions
@@ -80,6 +81,7 @@ export class AppraisalTabComponent implements OnInit {
   private appraisals = inject(AppraisalService);
   private files = inject(LoanFileService);
   private dialog = inject(MatDialog);
+  private settings = inject(SettingsService);
   private translate = inject(TranslateService);
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
@@ -295,7 +297,7 @@ export class AppraisalTabComponent implements OnInit {
   }
 
   expired(v: Valuation): boolean {
-    return insuranceExpired(v, moment().format('YYYY-MM-DD'));
+    return insuranceExpired(v, businessToday(this.settings.businessDate).format('YYYY-MM-DD'));
   }
 
   /** A property in words: its owner and its place. */
