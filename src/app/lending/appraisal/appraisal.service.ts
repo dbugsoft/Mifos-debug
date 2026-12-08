@@ -8,6 +8,7 @@
 
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import moment from 'moment';
 import { Observable, map } from 'rxjs';
 import { Valuer } from '../valuers/valuers.service';
 
@@ -65,6 +66,97 @@ export interface Valuation {
   recommended: number | null;
   valuer: Valuer | null;
   valuedOn: string | null;
+  /** What the policy asks for at the loan's amount: hold (रोक्का) up to its limit, mortgage (धितो बन्धक) above. */
+  holdExpected: HoldKind | null;
+  /** The hold or mortgage as recorded after approval; null until then. */
+  holdKind: HoldKind | null;
+  holdReference: string | null;
+  heldOn: string | null;
+  /** The day the land office released it (फुकुवा); null while held. */
+  releasedOn: string | null;
+  /** The insurance in force; a renewal replaces all three. */
+  insurer: string | null;
+  insurancePolicyNo: string | null;
+  insuranceExpiresOn: string | null;
+}
+
+export type HoldKind = 'HOLD' | 'MORTGAGE';
+
+export interface HoldInput {
+  kind: HoldKind;
+  reference: string;
+  /** AD, yyyy-MM-dd; not in the future, not before the approval. */
+  heldOn: string;
+}
+
+export interface ReleaseInput {
+  releasedOn: string;
+  note: string | null;
+}
+
+export interface InsuranceInput {
+  insurer: string;
+  policyNo: string;
+  /** AD, yyyy-MM-dd; after today. */
+  expiresOn: string;
+}
+
+/** Fineract's loan statuses for each step (fineract-dbug docs/lending.md, "Hold, mortgage and insurance"). */
+const MAY_HOLD = [
+  200,
+  300,
+  303,
+  304
+];
+const MAY_RELEASE = [
+  100,
+  400,
+  500,
+  600,
+  700
+];
+const MAY_INSURE = [
+  100,
+  200,
+  300,
+  303,
+  304
+];
+
+/** What can be done to one valuation's security now, by the loan's Fineract status (null when unknown). */
+export function securityActions(
+  v: Valuation,
+  status: number | null
+): { hold: boolean; release: boolean; insure: boolean } {
+  const known = status != null;
+  const held = !!v.holdKind && !v.releasedOn;
+  return {
+    hold: !v.holdKind && !v.releasedOn && (!known || MAY_HOLD.includes(status)),
+    release: held && (!known || MAY_RELEASE.includes(status)),
+    insure: !known || MAY_INSURE.includes(status)
+  };
+}
+
+/**
+ * The hold, mortgage and insurance card shows after approval, and also while a property is still held after an undone
+ * approval (status 100 again, `editable` true): that is when its release is allowed.
+ */
+export function securitiesShown(a: Appraisal): boolean {
+  return a.valuations.length > 0 && (!a.editable || a.valuations.some((v) => !!v.holdKind && !v.releasedOn));
+}
+
+/**
+ * "Today" as the backend counts it: the business date (`SettingsService.businessDate`), or the computer's date when
+ * none is stored (an invalid date then).
+ */
+export function businessToday(businessDate: Date | null | undefined): moment.Moment {
+  const day = moment(businessDate);
+  return (businessDate && day.isValid() ? day : moment()).startOf('day');
+}
+
+/** Insurance that expires today or before has expired, as the payout check counts it. */
+export function insuranceExpired(v: Valuation, today: string): boolean {
+  return !!v.insuranceExpiresOn && v.insuranceExpiresOn <= today;
 }
 
 /** What is sent to add or correct a valuation. */
@@ -142,6 +234,24 @@ export class AppraisalService {
       .post<Partial<Appraisal>>(`/nepal/lending/appraisals/${loanId}/valuations/${id}/remove`, { reason })
       .pipe(map(withNulls));
   }
+
+  hold(loanId: number, id: number, body: HoldInput): Observable<Appraisal> {
+    return this.http
+      .post<Partial<Appraisal>>(`/nepal/lending/appraisals/${loanId}/valuations/${id}/hold`, body)
+      .pipe(map(withNulls));
+  }
+
+  release(loanId: number, id: number, body: ReleaseInput): Observable<Appraisal> {
+    return this.http
+      .post<Partial<Appraisal>>(`/nepal/lending/appraisals/${loanId}/valuations/${id}/release`, body)
+      .pipe(map(withNulls));
+  }
+
+  insure(loanId: number, id: number, body: InsuranceInput): Observable<Appraisal> {
+    return this.http
+      .put<Partial<Appraisal>>(`/nepal/lending/appraisals/${loanId}/valuations/${id}/insurance`, body)
+      .pipe(map(withNulls));
+  }
 }
 
 /** The backend leaves null fields out of its answer: read a missing field as null. */
@@ -197,7 +307,15 @@ export function withNulls(a: Partial<Appraisal>): Appraisal {
       netValue: v.netValue ?? null,
       recommended: v.recommended ?? null,
       valuer: v.valuer ?? null,
-      valuedOn: v.valuedOn ?? null
+      valuedOn: v.valuedOn ?? null,
+      holdExpected: v.holdExpected ?? null,
+      holdKind: v.holdKind ?? null,
+      holdReference: v.holdReference ?? null,
+      heldOn: v.heldOn ?? null,
+      releasedOn: v.releasedOn ?? null,
+      insurer: v.insurer ?? null,
+      insurancePolicyNo: v.insurancePolicyNo ?? null,
+      insuranceExpiresOn: v.insuranceExpiresOn ?? null
     })),
     recommended: a.recommended ?? null,
     registeredValuerNeeded: a.registeredValuerNeeded ?? false,
