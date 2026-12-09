@@ -140,12 +140,13 @@ export class LoanPayoutComponent implements OnInit {
     return this.linked() ? '' : 'Link not active';
   });
   readonly busy = signal(false);
-  readonly today = new Date();
+  /** Today as the server counts it: the business date, or the computer date when none is set. */
+  readonly today = this.settings.businessDate ?? new Date();
   readonly grouped = grouped;
 
   readonly form = this.fb.group({
     date: [
-      new Date(),
+      this.today,
       Validators.required
     ]
   });
