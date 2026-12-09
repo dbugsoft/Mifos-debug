@@ -28,8 +28,8 @@ import { NepaliDateInputComponent } from 'app/shared/nepali-date-input/nepali-da
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { amountInWords } from 'app/templates/template-computed-fields';
 import { forkJoin, map } from 'rxjs';
-import { businessToday } from '../../appraisal/appraisal.service';
 import { LetterSources, OfferService, OfferView } from './offer.service';
+import { businessDay } from 'app/core/bs-calendar/business-day';
 
 const CONDITIONS_MAX = 10;
 const CONDITION_MAX = 500;
@@ -69,7 +69,7 @@ export class LoanOfferComponent implements OnInit {
   readonly mode = signal<'accept' | 'decline' | null>(null);
   readonly fileName = signal('');
   /** "Today" as the server checks the signed date: the business date. */
-  readonly today = businessToday(inject(SettingsService).businessDate).toDate();
+  readonly today = businessDay(inject(SettingsService)).toDate();
   readonly grouped = grouped;
   readonly words = amountInWords;
 

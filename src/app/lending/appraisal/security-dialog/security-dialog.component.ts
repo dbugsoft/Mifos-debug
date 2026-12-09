@@ -14,7 +14,8 @@ import { NepaliDateInputComponent } from 'app/shared/nepali-date-input/nepali-da
 import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { TranslateService } from '@ngx-translate/core';
-import { Appraisal, AppraisalService, Valuation, businessToday, refusalText } from '../appraisal.service';
+import { Appraisal, AppraisalService, Valuation, refusalText } from '../appraisal.service';
+import { businessDay } from 'app/core/bs-calendar/business-day';
 
 export interface SecurityDialogData {
   loanId: number;
@@ -50,7 +51,7 @@ export class SecurityDialogComponent {
   private translate = inject(TranslateService);
 
   /** The business date, as the backend checks the dates. */
-  readonly today = businessToday(inject(SettingsService).businessDate).toDate();
+  readonly today = businessDay(inject(SettingsService)).toDate();
   readonly tomorrow = moment(this.today).add(1, 'day').toDate();
   /** A release cannot be dated before the hold. */
   readonly heldOn = this.data.valuation.heldOn ? moment(this.data.valuation.heldOn).toDate() : null;

@@ -45,7 +45,7 @@ describe('SecurityDialogComponent', () => {
         },
         { provide: MatDialogRef, useValue: { close } },
         { provide: AppraisalService, useValue: appraisals },
-        { provide: SettingsService, useValue: { businessDate: new Date(2026, 11, 5) } }
+        { provide: SettingsService, useValue: { businessDate: new Date(2026, 11, 5), businessDateConfig: 'true' } }
       ]
     });
     fixture = TestBed.createComponent(SecurityDialogComponent);

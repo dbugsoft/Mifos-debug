@@ -42,7 +42,6 @@ import {
   AppraisalArea,
   AppraisalService,
   approvedOn,
-  businessToday,
   insuranceExpired,
   payoutWaitsForSecurity,
   refusalText,
@@ -52,6 +51,7 @@ import {
 } from '../appraisal.service';
 import { SecurityDialogComponent, SecurityDialogData } from '../security-dialog/security-dialog.component';
 import { ValuationDialogComponent, ValuationDialogData } from '../valuation-dialog/valuation-dialog.component';
+import { businessDay } from 'app/core/bs-calendar/business-day';
 
 /**
  * A loan's Appraisal tab (fineract-dbug #325): the 5C form with its running score, the band and the most that may be
@@ -318,7 +318,7 @@ export class AppraisalTabComponent implements OnInit {
   }
 
   expired(v: Valuation): boolean {
-    return insuranceExpired(v, businessToday(this.settings.businessDate).format('YYYY-MM-DD'));
+    return insuranceExpired(v, businessDay(this.settings).format('YYYY-MM-DD'));
   }
 
   /** A property in words: its owner and its place. */

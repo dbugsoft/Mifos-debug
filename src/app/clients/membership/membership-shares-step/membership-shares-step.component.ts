@@ -27,6 +27,7 @@ import {
   relationshipLabel
 } from '../membership.models';
 import { MembershipService } from '../membership.service';
+import { businessDay } from 'app/core/bs-calendar/business-day';
 
 /** What the applicant buys, as shown in the step, the preview and the request. */
 export interface SharesChoice {
@@ -104,7 +105,7 @@ export class MembershipSharesStepComponent implements OnInit {
     return this.isOrganisation;
   }
 
-  readonly today = this.settingsService.businessDate ?? new Date();
+  readonly today = businessDay(this.settingsService).toDate();
 
   /** The nominee relationships, in the order the server gives them */
   readonly relationships = signal<RelationshipOption[]>([]);
