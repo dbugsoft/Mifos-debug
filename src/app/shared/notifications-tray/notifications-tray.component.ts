@@ -23,6 +23,7 @@ import { MatBadge } from '@angular/material/badge';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatIcon } from '@angular/material/icon';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { AdToBsPipe } from 'app/pipes/ad-to-bs.pipe';
 
 /**
  * Notifications Tray Component
@@ -41,7 +42,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     FaIconComponent,
     MatMenu,
     MatIcon,
-    MatMenuItem
+    MatMenuItem,
+    AdToBsPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -64,7 +66,8 @@ export class NotificationsTrayComponent implements OnInit, OnDestroy {
   private timerPaused = false;
 
   routeMap: any = {
-    client: '/clients/',
+    // ours: member pages live at /members (and accounts under /members/{id}/...); /clients is a 404 here
+    client: '/members/',
     group: '/groups/',
     loan: '/loans-accounts/',
     center: '/centers/',
@@ -103,8 +106,13 @@ export class NotificationsTrayComponent implements OnInit, OnDestroy {
   }
 
   setNotifications() {
+    // The read list (isRead=true) holds every notification, unread ones too: leave those out, or they show twice.
+    const unreadIds = new Set(this.unreadNotifications.map((n) => n.id));
+    const readOnly = this.readNotifications.filter(
+      (n, i, all) => !unreadIds.has(n.id) && all.findIndex((m) => m.id === n.id) === i
+    );
     const length = this.unreadNotifications.length;
-    this.displayedReadNotifications = length < 9 ? this.readNotifications.slice(0, 9 - length) : [];
+    this.displayedReadNotifications = length < 9 ? readOnly.slice(0, 9 - length) : [];
   }
 
   /**
@@ -168,7 +176,7 @@ export class NotificationsTrayComponent implements OnInit, OnDestroy {
    */
   navigateToNotification(notification: any, event: Event): void {
     event.preventDefault();
-    event.stopPropagation();
+    // ours: no stopPropagation, so the menu closes after the click and the items are marked read
 
     const objectType = notification.objectType;
     const objectId = notification.objectId;
@@ -193,7 +201,7 @@ export class NotificationsTrayComponent implements OnInit, OnDestroy {
       case 'loan':
         this.notificationsService.getLoanAccount(objectId).subscribe((account) => {
           if (account && (account.clientId || account.groupId)) {
-            const entityType = account.clientId ? 'clients' : 'groups';
+            const entityType = account.clientId ? 'members' : 'groups';
             const entityId = account.clientId || account.groupId;
             this.router.navigate([`/${entityType}/${entityId}/loans-accounts/${account.accountId}`]);
           }
@@ -203,7 +211,7 @@ export class NotificationsTrayComponent implements OnInit, OnDestroy {
       case 'savingsAccount':
         this.notificationsService.getSavingsAccount(objectId).subscribe((account) => {
           if (account && (account.clientId || account.groupId)) {
-            const entityType = account.clientId ? 'clients' : 'groups';
+            const entityType = account.clientId ? 'members' : 'groups';
             const entityId = account.clientId || account.groupId;
             this.router.navigate([`/${entityType}/${entityId}/savings-accounts/${account.accountId}`]);
           }
@@ -213,7 +221,7 @@ export class NotificationsTrayComponent implements OnInit, OnDestroy {
       case 'fixedDeposit':
         this.notificationsService.getFixedDepositAccount(objectId).subscribe((account) => {
           if (account && (account.clientId || account.groupId)) {
-            const entityType = account.clientId ? 'clients' : 'groups';
+            const entityType = account.clientId ? 'members' : 'groups';
             const entityId = account.clientId || account.groupId;
             this.router.navigate([`/${entityType}/${entityId}/fixed-deposits-accounts/${account.accountId}`]);
           }
@@ -223,7 +231,7 @@ export class NotificationsTrayComponent implements OnInit, OnDestroy {
       case 'recurringDepositAccount':
         this.notificationsService.getRecurringDepositAccount(objectId).subscribe((account) => {
           if (account && (account.clientId || account.groupId)) {
-            const entityType = account.clientId ? 'clients' : 'groups';
+            const entityType = account.clientId ? 'members' : 'groups';
             const entityId = account.clientId || account.groupId;
             this.router.navigate([`/${entityType}/${entityId}/recurring-deposits-accounts/${account.accountId}`]);
           }
@@ -233,7 +241,7 @@ export class NotificationsTrayComponent implements OnInit, OnDestroy {
       case 'shareAccount':
         this.notificationsService.getShareAccount(objectId).subscribe((account) => {
           if (account && (account.clientId || account.groupId)) {
-            const entityType = account.clientId ? 'clients' : 'groups';
+            const entityType = account.clientId ? 'members' : 'groups';
             const entityId = account.clientId || account.groupId;
             this.router.navigate([`/${entityType}/${entityId}/shares-accounts/${account.accountId}`]);
           }
