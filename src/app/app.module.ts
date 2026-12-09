@@ -43,6 +43,7 @@ import { environment } from '../environments/environment';
 import { CallbackComponent } from './zitadel/callback/callback.component';
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { provideLottieOptions } from 'ngx-lottie';
+import { ChunkReloadService } from './coop/services/chunk-reload.service';
 
 export class CustomMissingTranslationHandler implements MissingTranslationHandler {
   handle(params: MissingTranslationHandlerParams): string {
@@ -92,4 +93,7 @@ export class CustomMissingTranslationHandler implements MissingTranslationHandle
     })
   ]
 })
-export class AppModule {}
+export class AppModule {
+  // coop: starts the reload-once-after-deploy handler (ChunkReloadService, issue 483)
+  constructor(_chunkReload: ChunkReloadService) {}
+}
