@@ -1,0 +1,197 @@
+// Command palette (fineract-dbug #497): the same dark glass look as Mifos's search pop-up
+// (shared/search-tool/search-tool.component.scss), with a list of results under the input.
+
+.palette-toggle {
+  color: var(--md-sys-color-primary, var(--dk-primary, #2460b9));
+}
+
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: clamp(60px, 16vh, 160px);
+  background-color: rgb(var(--dk-ink-rgb, 0 0 0) / 60%);
+  backdrop-filter: blur(8px);
+}
+
+.palette {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  max-height: min(560px, 72vh);
+  margin: 0 1.25rem;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 20px;
+  box-shadow:
+    0 24px 64px rgb(0 0 0 / 52%),
+    0 4px 16px rgb(0 0 0 / 28%);
+  backdrop-filter: blur(24px);
+  overflow: hidden;
+}
+
+.palette-row {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1.125rem 1.375rem;
+  border-bottom: 1px solid rgb(255 255 255 / 6%);
+}
+
+.palette-icon {
+  flex-shrink: 0;
+  font-size: 1.15rem;
+  color: rgb(255 255 255 / 38%);
+}
+
+.palette-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  font-size: 1.25rem;
+  font-weight: 300;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 95%) !important;
+  background: transparent !important;
+
+  &::placeholder {
+    font-weight: 300;
+    color: rgb(255 255 255 / 30%) !important;
+  }
+}
+
+.palette-results {
+  flex: 1;
+  margin: 0;
+  padding: 0.375rem;
+  list-style: none;
+  overflow-y: auto;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.palette-heading {
+  padding: 0.5rem 0.875rem 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 40%);
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 12px;
+  color: rgb(255 255 255 / 90%);
+  cursor: pointer;
+
+  &--active {
+    background-color: rgb(255 255 255 / 10%);
+  }
+
+  &--locked {
+    cursor: default;
+
+    .palette-name {
+      color: rgb(255 255 255 / 45%);
+    }
+  }
+
+  &--members {
+    margin-top: 0.25rem;
+    color: rgb(255 255 255 / 70%);
+
+    mat-icon {
+      flex-shrink: 0;
+      color: rgb(255 255 255 / 45%);
+    }
+  }
+}
+
+.palette-item-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.palette-name {
+  overflow: hidden;
+  font-size: 0.95rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-trail {
+  overflow: hidden;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 45%);
+}
+
+.palette-locked {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  color: rgb(255 200 120 / 85%);
+
+  mat-icon {
+    width: 0.9rem;
+    height: 0.9rem;
+    font-size: 0.9rem;
+  }
+}
+
+.palette-kbd {
+  flex-shrink: 0;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.7rem;
+  color: rgb(255 255 255 / 55%);
+}
+
+.palette-empty {
+  padding: 0.75rem 0.875rem 0.25rem;
+  font-size: 0.85rem;
+  color: rgb(255 255 255 / 45%);
+}
+
+.palette-hint {
+  padding: 0.5rem 1.375rem 0.75rem;
+  border-top: 1px solid rgb(255 255 255 / 6%);
+  font-size: 0.7rem;
+  color: rgb(255 255 255 / 35%);
+}
+
+@media (width <= 599px) {
+  .palette-backdrop {
+    padding-top: 0;
+  }
+
+  .palette {
+    max-width: none;
+    max-height: 100vh;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .palette-hint {
+    display: none;
+  }
+}

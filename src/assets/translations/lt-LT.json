@@ -8200,5 +8200,14 @@
       "intro": "Sites staff use.",
       "Department of Cooperatives": "Department of Cooperatives"
     }
+  },
+  "commandPalette": {
+    "Open": "Search pages (Ctrl+K)",
+    "Placeholder": "Go to a page or action, e.g. loan products",
+    "Recent": "Recent",
+    "No pages found": "No page matches",
+    "Find members": "Find members or accounts for \"{{query}}\"",
+    "Locked": "Needs {{permission}}. Ask your manager.",
+    "Hint": "↑ ↓ move · Enter open · Esc close"
   }
 }

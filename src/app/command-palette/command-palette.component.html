@@ -1,0 +1,96 @@
+<!-- Command palette (fineract-dbug #497, ADR-0078) -->
+<button
+  mat-icon-button
+  class="palette-toggle"
+  type="button"
+  (click)="toggle()"
+  [matTooltip]="'commandPalette.Open' | translate"
+  [attr.aria-label]="'commandPalette.Open' | translate"
+>
+  <fa-icon icon="search" size="lg"></fa-icon>
+</button>
+
+@if (visible()) {
+  <div class="palette-backdrop" [@backdropFade] (click)="close()">
+    <div
+      class="palette"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'commandPalette.Open' | translate"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="palette-row">
+        <fa-icon icon="search" class="palette-icon"></fa-icon>
+        <input
+          #queryInput
+          class="palette-input"
+          type="text"
+          role="combobox"
+          aria-controls="palette-results"
+          aria-expanded="true"
+          [attr.aria-activedescendant]="'palette-row-' + active()"
+          [value]="query()"
+          (input)="onInput($any($event.target).value)"
+          (keydown)="onKey($event)"
+          [placeholder]="'commandPalette.Placeholder' | translate"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <ul class="palette-results" id="palette-results" role="listbox">
+        @if (!query().trim() && shown().length) {
+          <li class="palette-heading">{{ 'commandPalette.Recent' | translate }}</li>
+        }
+        @for (r of shown(); track r.page.path; let i = $index) {
+          <li
+            class="palette-item"
+            role="option"
+            [id]="'palette-row-' + i"
+            [class.palette-item--active]="i === active()"
+            [class.palette-item--locked]="!r.open"
+            [attr.aria-selected]="i === active()"
+            [attr.aria-disabled]="!r.open"
+            (mouseenter)="active.set(i)"
+            (click)="choose(i)"
+          >
+            <div class="palette-item-main">
+              <span class="palette-name">{{ r.texts.name }}</span>
+              @if (r.texts.trail) {
+                <span class="palette-trail">{{ r.texts.trail }}</span>
+              }
+              @if (!r.open) {
+                <span class="palette-locked">
+                  <mat-icon>lock</mat-icon>
+                  {{ 'commandPalette.Locked' | translate: { permission: lockedBy(r.page) } }}
+                </span>
+              }
+            </div>
+            @if (r.shortcut && r.open) {
+              <kbd class="palette-kbd">{{ r.shortcut }}</kbd>
+            }
+          </li>
+        }
+        @if (query().trim()) {
+          @if (!shown().length) {
+            <li class="palette-empty">{{ 'commandPalette.No pages found' | translate }}</li>
+          }
+          <li
+            class="palette-item palette-item--members"
+            role="option"
+            [id]="'palette-row-' + shown().length"
+            [class.palette-item--active]="active() === shown().length"
+            [attr.aria-selected]="active() === shown().length"
+            (mouseenter)="active.set(shown().length)"
+            (click)="choose(shown().length)"
+          >
+            <mat-icon>person_search</mat-icon>
+            <span class="palette-name">{{ 'commandPalette.Find members' | translate: { query: query().trim() } }}</span>
+          </li>
+        }
+      </ul>
+
+      <div class="palette-hint">{{ 'commandPalette.Hint' | translate }}</div>
+    </div>
+  </div>
+}
