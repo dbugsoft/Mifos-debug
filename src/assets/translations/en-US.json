@@ -8778,6 +8778,8 @@
       "Earlier offers": "Earlier offers"
     },
     "file": {
+      "Papers": "Loan papers",
+      "papersHint": "Pick a paper to see it filled in for this loan, then print it.",
       "Loan file": "Loan file",
       "Register no": "Register no.",
       "Policy version": "Policy version",

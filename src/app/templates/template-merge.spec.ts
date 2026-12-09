@@ -91,3 +91,39 @@ describe('renderTemplate', () => {
     ).toBe('Test Bahadur / Hari / []');
   });
 });
+
+describe('renderTemplate marking filled values', () => {
+  const on = (v: string) => `<span class="np-filled">${v}</span>`;
+  const blank = '......................';
+
+  it('puts a filled value on its dotted line, and leaves the typed dots for an empty one', () => {
+    expect(renderTemplate('नाम: {{name}}, ठेगाना: {{address}}', { name: 'Hari & Sita' }, true, true)).toBe(
+      `नाम: ${on('Hari &amp; Sita')}, ठेगाना: ${blank}`
+    );
+  });
+
+  it('never wraps a value inside a tag or a raw value', () => {
+    expect(renderTemplate('<img alt="{{name}}">{{{html}}}', { name: 'Hari', html: '<b>x</b>' }, true, true)).toBe(
+      '<img alt="Hari"><b>x</b>'
+    );
+  });
+
+  it('marks the cells of a table loop opened inside a comment', () => {
+    const text = '<table><!-- {{#rows}} --><tr><td>{{n}}</td></tr><!-- {{/rows}} --></table>';
+    expect(
+      renderTemplate(
+        text,
+        { rows: [
+            { n: 1 },
+            { n: 2 }
+          ] },
+        true,
+        true
+      )
+    ).toBe(`<table><!--  --><tr><td>${on('1')}</td></tr><!--  --><tr><td>${on('2')}</td></tr><!--  --></table>`);
+  });
+
+  it('marks nothing unless asked', () => {
+    expect(renderTemplate('{{name}}', { name: 'Hari' })).toBe('Hari');
+  });
+});

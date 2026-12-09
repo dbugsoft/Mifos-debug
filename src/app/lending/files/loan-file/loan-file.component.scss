@@ -35,6 +35,11 @@
   font-size: 0.875rem;
 }
 
+// room for the picker's floating label below it
+.papers-hint {
+  margin: 0 0 20px;
+}
+
 .title-row {
   display: flex;
   flex-wrap: wrap;

@@ -47,13 +47,31 @@ export function mapperPath(mapperValue: string, scope: object): string {
   return '/' + url.replace(/^\/+/, '');
 }
 
-export function renderTemplate(text: string, scope: object, escape = true): string {
-  return render(text ?? '', [scope], escape);
+export function renderTemplate(text: string, scope: object, escape = true, mark = false): string {
+  return render(text ?? '', [scope], escape, mark, false);
+}
+
+/**
+ * The class on a value filled into a paper's text (`mark`): it prints on a dotted line, as a value written on a form's
+ * dots would (real full stops under it, cut to its width, so they match the dots typed in the paper), and an empty
+ * value prints EMPTY_DOTS. A value inside a tag (an attribute) or a
+ * `{{{raw}}}` one is never wrapped. Styled by PRINT_HEAD and the screen reports pages.
+ */
+export const FILLED_CLASS = 'np-filled';
+
+/** What an empty value prints (`mark`): the paper's own typed dots, left to write on. */
+export const EMPTY_DOTS = '......................';
+
+/** Whether text ending with `before` leaves us inside an HTML tag, given whether it began inside one. */
+function endsInsideTag(before: string, startedInside: boolean): boolean {
+  const open = before.lastIndexOf('<');
+  const close = before.lastIndexOf('>');
+  return open === -1 && close === -1 ? startedInside : open > close;
 }
 
 const TAG = /\{\{(\{)?\s*([#^/!&])?\s*([^}]*?)\s*\}\}(\})?/g;
 
-function render(text: string, stack: any[], escape: boolean): string {
+function render(text: string, stack: any[], escape: boolean, mark: boolean, startedInTag: boolean): string {
   let out = '';
   let pos = 0;
   const tag = new RegExp(TAG.source, 'g');
@@ -70,6 +88,7 @@ function render(text: string, stack: any[], escape: boolean): string {
     if (kind === '!' || kind === '/') {
       continue;
     }
+    const inTag = mark && endsInsideTag(text.slice(0, match.index), startedInTag);
     if (kind === '#' || kind === '^') {
       const close = closingTag(text, name, pos);
       const inner = text.slice(pos, close.start);
@@ -77,7 +96,7 @@ function render(text: string, stack: any[], escape: boolean): string {
       const value = lookup(name, stack);
       const empty = !value || (Array.isArray(value) && value.length === 0);
       if (kind === '^') {
-        out += empty ? render(inner, stack, escape) : '';
+        out += empty ? render(inner, stack, escape, mark, inTag) : '';
       } else if (empty) {
         continue;
       } else if (Array.isArray(value)) {
@@ -89,7 +108,9 @@ function render(text: string, stack: any[], escape: boolean): string {
                 ...stack,
                 item
               ],
-              escape
+              escape,
+              mark,
+              inTag
             )
           )
           .join('');
@@ -100,14 +121,18 @@ function render(text: string, stack: any[], escape: boolean): string {
                 ...stack,
                 value
               ] : stack,
-          escape
+          escape,
+          mark,
+          inTag
         );
       }
       continue;
     }
     const value = lookup(name, stack);
     const shown = value === undefined || value === null || typeof value === 'object' ? '' : String(value);
-    out += escape && !triple && kind !== '&' ? escapeHtml(shown) : shown;
+    const raw = !escape || !!triple || kind === '&';
+    const html = raw ? shown : escapeHtml(shown);
+    out += mark && !raw && !inTag ? (shown.trim() ? `<span class="${FILLED_CLASS}">${html}</span>` : EMPTY_DOTS) : html;
   }
   return out + text.slice(pos);
 }
@@ -189,4 +214,7 @@ export const DEVANAGARI_FONT = "Kalimati, 'Noto Sans Devanagari', Mangal, sans-s
 export const PRINT_HEAD =
   '<meta charset="utf-8"><style>@page { size: A4; margin: 0; } ' +
   `body { margin: 0; padding: 12mm 14mm; font-family: ${DEVANAGARI_FONT}; font-size: 13px; line-height: 1.35; } ` +
-  'p { margin: 6px 0; } table { border-collapse: collapse; } th, td { vertical-align: top; }</style>';
+  'p { margin: 6px 0; } table { border-collapse: collapse; } th, td { vertical-align: top; } ' +
+  `.${FILLED_CLASS} { position: relative; } ` +
+  `.${FILLED_CLASS}::after { content: '${'.'.repeat(160)}'; position: absolute; left: 0; right: 0; top: 0.25em; ` +
+  'overflow: hidden; white-space: nowrap; pointer-events: none; }</style>';
