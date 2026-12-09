@@ -6165,6 +6165,7 @@
     "What": "के",
     "Who can see compliance data": "अनुपालन विवरण कसले हेर्न सक्छ",
     "You have no compliance access": "अनुपालन अनुमति दिइएका भूमिकाले मात्र अनुपालन हेर्न सक्छन्।",
+    "notOpenToRole": "यो पृष्ठ तपाईंको भूमिकालाई खुला छैन।",
     "goAML files": "goAML फाइलहरू",
     "transactions count": "{{count}} कारोबार",
     "cashClass": {

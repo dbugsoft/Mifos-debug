@@ -6038,6 +6038,7 @@
     "What": "What",
     "Who can see compliance data": "Who can see compliance data",
     "You have no compliance access": "Compliance is open only to roles given the compliance permissions.",
+    "notOpenToRole": "This page is not open to your role.",
     "goAML files": "goAML files",
     "transactions count": "{{count}} transaction(s)",
     "cashClass": {
