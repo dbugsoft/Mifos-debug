@@ -62,6 +62,25 @@
 
     <mifosx-file-tabs [loanId]="f.loanId" />
 
+    <!-- the cards read their data once, so a new loan on this page must build them again -->
+    @for (loanId of [f.loanId]; track loanId) {
+      @if (f.stage === 'APPROVED') {
+        <mifosx-loan-payout
+          [loanId]="loanId"
+          [clientId]="f.clientId"
+          (paidOut)="reload()"
+          (fileChanged)="file.set($event)"
+        />
+      }
+      @if (f.stage === 'ACTIVE') {
+        <mat-card class="section">
+          <mat-card-content>
+            <mifosx-loan-auto-debit [loanId]="loanId" [clientId]="f.clientId" (fileChanged)="file.set($event)" />
+          </mat-card-content>
+        </mat-card>
+      }
+    }
+
     <mat-card class="section">
       <mat-card-content>
         <h3>{{ 'lending.file.Security' | translate }}</h3>

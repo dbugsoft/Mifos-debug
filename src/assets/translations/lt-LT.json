@@ -1,4 +1,5 @@
 ﻿{
+  "error.msg.lending.autodebit.consent.invalid": "Record the member's signed request first.",
   "error.msg.upload.file.too.big": "Pasirinktas failas viršija {{args.0.value}} MB ribą. Pasirinkite mažesnį failą ir bandykite dar kartą.",
   "APP_NAME": "GroFiniX",
   "APP_FULL_NAME": "Integrated Financial Management & Core Banking Platform",
@@ -7791,6 +7792,29 @@
     }
   },
   "lending": {
+    "documents": { "AUTO_DEBIT_REQUEST": "Member's signed request for auto-debit" },
+    "autoDebit": {
+      "Title": "Auto-debit",
+      "Collect": "Collect instalments from this account",
+      "On from": "Instalments are collected from",
+      "No request": "Auto-debit is on but the member's signed request is not on the loan file.",
+      "Request recorded": "Member's signed request recorded",
+      "Request needed": "Record the member's signed request first.",
+      "Record request": "Record signed request",
+      "Switch on": "Switch on for"
+    },
+    "payout": {
+      "Pay out": "Pay out",
+      "Loading": "Loading the member's savings accounts…",
+      "No account": "The member has no active savings account to pay out to.",
+      "Amount to pay out": "Amount to pay out",
+      "Savings account": "Savings account",
+      "Pay out date": "Pay out date",
+      "Linked hint": "The loan pays out into the savings account it is linked to.",
+      "No link": "This loan is not linked to a savings account, so it cannot be paid out to savings.",
+      "Could not load": "The payout details could not be loaded.",
+      "Link not active": "The savings account this loan is linked to is not active, so it cannot be paid out."
+    },
     "valuers": {
       "Valuers": "Valuers",
       "menuHint": "The staff and registered technical valuers who value land for loans",
@@ -7987,6 +8011,44 @@
       "WRITTEN_OFF": "Written off",
       "REJECTED": "Rejected",
       "WITHDRAWN": "Withdrawn"
+    },
+    "pledge": {
+      "Hold, mortgage and insurance": "Hold, mortgage and insurance",
+      "intro": "After approval, record what the land office and the insurer did for each property. The loan cannot be paid out until each property is on hold or mortgaged and each house is insured.",
+      "kind": {
+        "HOLD": "Hold",
+        "MORTGAGE": "Mortgage"
+      },
+      "Released": "Released",
+      "Done": "Recorded",
+      "Not yet": "Not yet",
+      "Land office reference": "Land office reference",
+      "On": "Date",
+      "Released on": "Released on",
+      "expectHold": "For this loan amount the policy asks for a hold at the land office.",
+      "expectMortgage": "For this loan amount the policy asks for a mortgage at the land office.",
+      "Record hold": "Record hold",
+      "Record mortgage": "Record mortgage",
+      "Record release": "Record release",
+      "Insurance": "Insurance",
+      "None": "None",
+      "Expired": "Expired",
+      "In force": "In force",
+      "Insurer": "Insurer",
+      "Policy no": "Policy no.",
+      "Expires on": "Expires on",
+      "houseNeedsInsurance": "This property has a house: it needs insurance before payout.",
+      "Add insurance": "Add insurance",
+      "Renew insurance": "Renew insurance",
+      "holdNote": "The land office puts the property on hold. Enter its reference and the date.",
+      "mortgageNote": "The land office registers the mortgage. Enter its reference and the date.",
+      "Held on": "Held on",
+      "Mortgaged on": "Mortgaged on",
+      "referenceRequired": "Enter the land office's reference.",
+      "Note": "Note",
+      "renewNote": "This replaces policy {{policy}} of {{insurer}}. Enter the new policy.",
+      "insurerRequired": "Enter the insurer.",
+      "policyRequired": "Enter the policy number."
     }
   },
   "organisationCategory": {
