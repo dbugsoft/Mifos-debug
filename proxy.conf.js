@@ -19,7 +19,7 @@ const { HttpsProxyAgent } = require('https-proxy-agent');
 const proxyConfig = [
   {
     context: ['/fineract-provider'],
-    target: 'https://103.175.192.233',
+    target: 'https://misapi.jmcrautahat.edu.np',
     changeOrigin: true,
     secure: false,
     logLevel: 'debug',
