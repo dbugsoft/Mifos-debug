@@ -1,0 +1,88 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h2 mat-dialog-title>
+  {{ (data.kind === 'step' ? 'lending.demand.Record step' : 'lending.demand.Record promise') | translate }}
+</h2>
+
+@if (data.kind === 'step') {
+  <form [formGroup]="stepForm" (ngSubmit)="save()">
+    <mat-dialog-content>
+      <mat-form-field class="full">
+        <mat-label>{{ 'lending.demand.Step' | translate }}</mat-label>
+        <mat-select formControlName="step">
+          @for (s of data.steps; track s.code) {
+            <mat-option [value]="s.code">{{ label(s.code) }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ 'lending.demand.required' | translate }}</mat-error>
+      </mat-form-field>
+
+      <div class="row">
+        <mifosx-nepali-date-input
+          [label]="'lending.demand.Done on' | translate"
+          formControlName="doneOn"
+          [maxDate]="today"
+        />
+        <mat-form-field>
+          <mat-label>{{ 'lending.demand.How' | translate }}</mat-label>
+          <mat-select formControlName="channel">
+            @for (c of channels; track c) {
+              <mat-option [value]="c">{{ 'lending.demand.channel.' + c | translate }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field class="full">
+        <mat-label>{{ 'lending.demand.Dispatch no' | translate }}</mat-label>
+        <input matInput formControlName="reference" maxlength="100" />
+      </mat-form-field>
+
+      <mat-form-field class="full">
+        <mat-label>{{ 'lending.demand.Note' | translate }}</mat-label>
+        <textarea matInput formControlName="note" rows="2" maxlength="2000"></textarea>
+      </mat-form-field>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+      <button mat-button type="button" mat-dialog-close [disabled]="busy()">
+        {{ 'labels.buttons.Cancel' | translate }}
+      </button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="busy()">
+        {{ 'lending.file.Save' | translate }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+} @else {
+  <form [formGroup]="promiseForm" (ngSubmit)="save()">
+    <mat-dialog-content>
+      <div class="row">
+        <mifosx-nepali-date-input
+          [label]="'lending.demand.Will pay on' | translate"
+          formControlName="date"
+          [minDate]="today"
+        />
+        <mat-form-field>
+          <mat-label>{{ 'lending.demand.Amount' | translate }}</mat-label>
+          <input matInput type="number" formControlName="amount" min="0.01" step="any" />
+          <mat-error>{{ 'lending.demand.amountRequired' | translate }}</mat-error>
+        </mat-form-field>
+      </div>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+      <button mat-button type="button" mat-dialog-close [disabled]="busy()">
+        {{ 'labels.buttons.Cancel' | translate }}
+      </button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="busy()">
+        {{ 'lending.file.Save' | translate }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+}

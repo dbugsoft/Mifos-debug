@@ -219,13 +219,14 @@ export const navSections: NavSection[] = [
         ]
       },
       {
-        // Every loan screen (fineract-dbug ADR-0067); Collection (#328) joins later.
+        // Every loan screen (fineract-dbug ADR-0067), Collection (#476) included.
         label: 'labels.text.Loan management',
         icon: 'request_quote',
         children: [
           { label: 'lending.Work page', path: ['/lending/files'], permission: 'READ_LOANFILE' },
           { label: 'lending.apply.New loan', path: ['/lending/new'], permission: 'CREATE_LOAN' },
           { label: 'lending.toConfirm.To confirm', path: ['/lending/to-confirm'], permission: 'READ_LOANFILE' },
+          { label: 'lending.collection.Collection', path: ['/lending/collection'], permission: 'READ_LOANDEMAND' },
           { label: 'labels.menus.Loan Aging', path: ['/loan-aging'], permission: 'READ_LOAN' },
           { label: 'lending.exposure.Exposure', path: ['/lending/exposure'], permission: 'READ_LOANFILE' },
           { label: 'labels.menus.Loan Calculator', path: ['/loan-calculator'], permission: 'READ_LOAN' },
