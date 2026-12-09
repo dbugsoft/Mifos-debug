@@ -9,12 +9,11 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AdToBsPipe } from 'app/pipes/ad-to-bs.pipe';
 import { OfficerService } from './officer.service';
 
 /**
- * The line at the top of every compliance page (fineract-dbug ADR-0064): who works as compliance officer today, so
- * nobody files under the wrong name while someone covers.
+ * The line at the top of every compliance page (fineract-dbug ADR-0064). Only the compliance officer uses these pages
+ * day to day and knows who they are, so the line shows only when no compliance officer is on record.
  */
 @Component({
   selector: 'mifosx-working-as',
@@ -22,8 +21,7 @@ import { OfficerService } from './officer.service';
   styleUrls: ['./working-as.component.scss'],
   imports: [
     RouterLink,
-    TranslatePipe,
-    AdToBsPipe
+    TranslatePipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
