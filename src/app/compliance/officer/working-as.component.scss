@@ -11,18 +11,8 @@
   color: var(--dk-text-2, #475569);
   font-size: 0.8125rem;
 
-  &.acting {
-    color: var(--dk-warning, #7a4a00);
-    font-weight: 500;
-  }
-
   &.missing {
     color: var(--dk-danger, #b42318);
-  }
-
-  .told {
-    color: var(--dk-text-2, #475569);
-    font-weight: 400;
   }
 }
 
