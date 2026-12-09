@@ -1,0 +1,1 @@
+import{o as t}from"./chunk-YM75R6RA.js";import{He as i,ba as n}from"./chunk-65KH4H2Q.js";function m(){let e=n(t).getCredentials()?.permissions??[];return o=>!i.productionModeEnableRBAC||e.includes("ALL_FUNCTIONS")||e.includes(o)}export{m as a};
