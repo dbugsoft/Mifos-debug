@@ -34,6 +34,17 @@ mat-form-field {
   background: var(--dk-surface-2, #eceff1);
 }
 
+// The server's refusal, above the buttons, in the theme's error colours. The light fallback is dark enough to read
+// (about 5.7 : 1 on its background); dark mode sets its own.
+.refused {
+  margin: 0 24px 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--dk-danger-border, #f5c2c0);
+  color: var(--dk-danger, #b3261e);
+  background: var(--dk-danger-soft, #fdecea);
+}
+
 @media (width <= 600px) {
   .row {
     grid-template-columns: minmax(0, 1fr);

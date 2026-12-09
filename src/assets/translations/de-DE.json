@@ -8337,7 +8337,10 @@
       "Note": "Note",
       "renewNote": "This replaces policy {{policy}} of {{insurer}}. Enter the new policy.",
       "insurerRequired": "Enter the insurer.",
-      "policyRequired": "Enter the policy number."
+      "policyRequired": "Enter the policy number.",
+      "introRecordOnly": "After approval, record what the land office and the insurer did for each property.",
+      "houseInsurance": "This property has a house: record its insurance.",
+      "saveFailed": "This could not be saved. Check the connection and try again."
     }
   },
   "organisationCategory": {

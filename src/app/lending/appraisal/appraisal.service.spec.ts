@@ -8,7 +8,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import moment from 'moment';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import {
   Appraisal,
@@ -16,6 +16,9 @@ import {
   Valuation,
   businessToday,
   insuranceExpired,
+  approvedOn,
+  payoutWaitsForSecurity,
+  refusalText,
   securitiesShown,
   securityActions,
   withNulls
@@ -141,7 +144,9 @@ describe('the security of a valuation', () => {
     expect(securitiesShown(appraisal(false, []))).toBe(false);
     expect(securitiesShown(appraisal(true, [valuation({})]))).toBe(false);
     expect(securitiesShown(appraisal(true, [held]))).toBe(true);
-    expect(securitiesShown(appraisal(true, [released]))).toBe(false);
+    // released after an undone approval: the card stays, with "Released" and the insurance (fineract-dbug#436 QA)
+    expect(securitiesShown(appraisal(true, [released]))).toBe(true);
+    expect(securitiesShown(appraisal(true, [valuation({ insurancePolicyNo: 'P-1' })]))).toBe(true);
   });
 
   it('takes today from the business date, and the computer date when none is stored', () => {
@@ -155,5 +160,45 @@ describe('the security of a valuation', () => {
     expect(insuranceExpired(valuation({ insuranceExpiresOn: '2026-12-07' }), '2026-12-07')).toBe(true);
     expect(insuranceExpired(valuation({ insuranceExpiresOn: '2026-12-08' }), '2026-12-07')).toBe(false);
     expect(insuranceExpired(valuation({}), '2026-12-07')).toBe(false);
+  });
+
+  it('takes the approval day from the newest Fineract approval in the history', () => {
+    const h = (action: string, on: string, source: 'FINERACT' | 'FILE' = 'FINERACT') => ({
+      on,
+      at: null as string | null,
+      source,
+      action,
+      itemCode: null as string | null,
+      detail: null as string | null,
+      userId: null as number | null,
+      userName: null as string | null
+    });
+    expect(approvedOn([])).toBeNull();
+    expect(approvedOn([h('SUBMITTED', '2026-11-01')])).toBeNull();
+    // approved, undone, approved again: the newest counts
+    expect(
+      approvedOn([
+        h('APPROVED', '2026-11-10'),
+        h('APPROVED', '2026-11-18'),
+        h('APPROVED', '2026-12-01', 'FILE')
+      ])
+    ).toBe('2026-11-18');
+  });
+
+  it("reads the server's reason from a refusal, or none", () => {
+    const refusal = (error: unknown, status = 403) => new HttpErrorResponse({ status, error });
+    expect(refusalText(refusal({ errors: [{ defaultUserMessage: 'No.' }], defaultUserMessage: 'Top.' }))).toBe('No.');
+    expect(refusalText(refusal({ defaultUserMessage: 'Top.' }))).toBe('Top.');
+    expect(refusalText(refusal('<html>bad gateway</html>', 502))).toBeNull();
+    expect(refusalText(new Error('x'))).toBeNull();
+  });
+
+  it("says payout waits for the hold and insurance only while today's policy switches it on (fineract-dbug#436 QA)", () => {
+    const view = (payout: unknown) => ({ policy: { payout } }) as never;
+    expect(payoutWaitsForSecurity(view({ securityRequired: true }))).toBe(true);
+    expect(payoutWaitsForSecurity(view({ securityRequired: false }))).toBe(false);
+    // a policy saved before the setting existed, or none read: payouts are not stopped
+    expect(payoutWaitsForSecurity(view(undefined))).toBe(false);
+    expect(payoutWaitsForSecurity(null)).toBe(false);
   });
 });

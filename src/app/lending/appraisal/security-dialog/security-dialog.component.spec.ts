@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -39,7 +39,10 @@ describe('SecurityDialogComponent', () => {
         provideNoopAnimations(),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: MAT_DIALOG_DATA, useValue: { loanId: 81, valuation: valuation(v), property: 'Ram', kind } },
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: { loanId: 81, valuation: valuation(v), property: 'Ram', kind, approvedOn: '2026-11-18' }
+        },
         { provide: MatDialogRef, useValue: { close } },
         { provide: AppraisalService, useValue: appraisals },
         { provide: SettingsService, useValue: { businessDate: new Date(2026, 11, 5) } }
@@ -111,5 +114,27 @@ describe('SecurityDialogComponent', () => {
 
     expect(close).not.toHaveBeenCalled();
     expect(component.busy()).toBe(false);
+  });
+
+  it("shows the server's reason in the dialog, and a plain message when there is none (fineract-dbug#436 QA)", () => {
+    create('hold', { holdExpected: 'HOLD' });
+    const reason = 'The date of the HOLD cannot be before the loan was approved, on 2026-11-18.';
+    appraisals.hold.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 403, error: { errors: [{ defaultUserMessage: reason }] } }))
+    );
+    component.holdForm.patchValue({ reference: 'LAND-001' });
+    component.save();
+    expect(component.refused()).toBe(reason);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.refused').textContent).toContain(reason);
+
+    appraisals.hold.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+    component.save();
+    expect(component.refused()).toBe('lending.pledge.saveFailed');
+  });
+
+  it('does not let a hold be dated before the approval', () => {
+    create('hold', { holdExpected: 'HOLD' });
+    expect(component.approvedOn).toEqual(new Date(2026, 10, 18));
   });
 });

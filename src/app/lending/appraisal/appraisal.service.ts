@@ -6,10 +6,13 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import moment from 'moment';
 import { Observable, map } from 'rxjs';
+import { SILENT_ERRORS } from 'app/core/http/error-handler.interceptor';
+import { FileHistoryEntry } from '../files/loan-file.service';
+import { PolicyView } from '../policy/lending-policy.service';
 import { Valuer } from '../valuers/valuers.service';
 
 export type Answer = 'GOOD' | 'OK' | 'WEAK';
@@ -138,11 +141,12 @@ export function securityActions(
 }
 
 /**
- * The hold, mortgage and insurance card shows after approval, and also while a property is still held after an undone
- * approval (status 100 again, `editable` true): that is when its release is allowed.
+ * The hold, mortgage and insurance card shows after approval, and also after an undone approval (status 100 again,
+ * `editable` true) while any property was ever held or insured: a release is then allowed, and a released property or
+ * its insurance stays in view instead of only in the history.
  */
 export function securitiesShown(a: Appraisal): boolean {
-  return a.valuations.length > 0 && (!a.editable || a.valuations.some((v) => !!v.holdKind && !v.releasedOn));
+  return a.valuations.length > 0 && (!a.editable || a.valuations.some((v) => !!v.holdKind || !!v.insurancePolicyNo));
 }
 
 /**
@@ -214,7 +218,9 @@ export class AppraisalService {
   }
 
   save(loanId: number, body: AppraisalInput): Observable<Appraisal> {
-    return this.http.put<Partial<Appraisal>>(`/nepal/lending/appraisals/${loanId}`, body).pipe(map(withNulls));
+    return this.http
+      .put<Partial<Appraisal>>(`/nepal/lending/appraisals/${loanId}`, body, { context: silent() })
+      .pipe(map(withNulls));
   }
 
   addValuation(loanId: number, body: ValuationInput): Observable<Appraisal> {
@@ -231,25 +237,37 @@ export class AppraisalService {
 
   removeValuation(loanId: number, id: number, reason: string): Observable<Appraisal> {
     return this.http
-      .post<Partial<Appraisal>>(`/nepal/lending/appraisals/${loanId}/valuations/${id}/remove`, { reason })
+      .post<Partial<Appraisal>>(
+        `/nepal/lending/appraisals/${loanId}/valuations/${id}/remove`,
+        { reason },
+        {
+          context: silent()
+        }
+      )
       .pipe(map(withNulls));
   }
 
   hold(loanId: number, id: number, body: HoldInput): Observable<Appraisal> {
     return this.http
-      .post<Partial<Appraisal>>(`/nepal/lending/appraisals/${loanId}/valuations/${id}/hold`, body)
+      .post<Partial<Appraisal>>(`/nepal/lending/appraisals/${loanId}/valuations/${id}/hold`, body, {
+        context: silent()
+      })
       .pipe(map(withNulls));
   }
 
   release(loanId: number, id: number, body: ReleaseInput): Observable<Appraisal> {
     return this.http
-      .post<Partial<Appraisal>>(`/nepal/lending/appraisals/${loanId}/valuations/${id}/release`, body)
+      .post<Partial<Appraisal>>(`/nepal/lending/appraisals/${loanId}/valuations/${id}/release`, body, {
+        context: silent()
+      })
       .pipe(map(withNulls));
   }
 
   insure(loanId: number, id: number, body: InsuranceInput): Observable<Appraisal> {
     return this.http
-      .put<Partial<Appraisal>>(`/nepal/lending/appraisals/${loanId}/valuations/${id}/insurance`, body)
+      .put<Partial<Appraisal>>(`/nepal/lending/appraisals/${loanId}/valuations/${id}/insurance`, body, {
+        context: silent()
+      })
       .pipe(map(withNulls));
   }
 }
@@ -321,4 +339,42 @@ export function withNulls(a: Partial<Appraisal>): Appraisal {
     registeredValuerNeeded: a.registeredValuerNeeded ?? false,
     hold: a.hold ?? false
   };
+}
+
+/**
+ * Calls whose refusal the screen shows itself, next to what was done (the hold, release and insurance dialog; the
+ * Appraisal tab's save and removal), instead of the page's alert at the top.
+ */
+function silent(): HttpContext {
+  return new HttpContext().set(SILENT_ERRORS, true);
+}
+
+/** The server's reason for a refusal, or null when it gave none (no connection, a proxy page). */
+export function refusalText(e: unknown): string | null {
+  if (!(e instanceof HttpErrorResponse)) {
+    return null;
+  }
+  const body = e.error;
+  return body?.errors?.[0]?.defaultUserMessage || body?.defaultUserMessage || null;
+}
+
+/**
+ * The day of the loan's latest approval (AD, yyyy-MM-dd) from its file's history, or null when it was never approved;
+ * the backend refuses a hold or mortgage dated before it. An undone and repeated approval counts from the newest.
+ */
+export function approvedOn(history: readonly FileHistoryEntry[]): string | null {
+  const days = history
+    .filter((h) => h.source === 'FINERACT' && h.action === 'APPROVED')
+    .map((h) => (h.on ?? h.at ?? '').slice(0, 10))
+    .filter(Boolean)
+    .sort();
+  return days.at(-1) ?? null;
+}
+
+/**
+ * Whether the first payout waits until each property is held or mortgaged and each house insured: only while the
+ * policy that applies today switches `payout.securityRequired` on (off in the sample, so payouts are not stopped).
+ */
+export function payoutWaitsForSecurity(view: Pick<PolicyView, 'policy'> | null | undefined): boolean {
+  return view?.policy?.payout?.securityRequired === true;
 }

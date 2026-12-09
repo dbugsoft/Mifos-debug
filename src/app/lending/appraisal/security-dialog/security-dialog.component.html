@@ -31,6 +31,7 @@
                 | translate
             "
             formControlName="heldOn"
+            [minDate]="approvedOn"
             [maxDate]="today"
           />
         </div>
@@ -92,6 +93,9 @@
 }
 
 <ng-template #actions>
+  @if (refused(); as reason) {
+    <p class="refused" role="alert">{{ reason }}</p>
+  }
   <mat-dialog-actions align="end">
     <button mat-button type="button" mat-dialog-close [disabled]="busy()">
       {{ 'labels.buttons.Cancel' | translate }}
