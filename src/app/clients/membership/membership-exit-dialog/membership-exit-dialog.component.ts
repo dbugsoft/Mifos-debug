@@ -22,6 +22,7 @@ import { Dates } from 'app/core/utils/dates';
 import { FormatNumberPipe } from 'app/pipes/format-number.pipe';
 import { MembershipService } from '../membership.service';
 import { MembershipExit } from '../membership.models';
+import { businessDay } from 'app/core/bs-calendar/business-day';
 
 export interface MembershipExitDialogData {
   mode: 'request' | 'refund';
@@ -61,7 +62,7 @@ export class MembershipExitDialogComponent {
   readonly refund = this.data.mode === 'refund';
   /** No shares left to pay back (paid on Fineract's own screen): the amount must be typed. */
   readonly typeAmount = this.refund && !(this.data.exit?.kitta ?? 0);
-  readonly maxDate = this.settingsService.businessDate ?? new Date();
+  readonly maxDate = businessDay(this.settingsService).toDate();
   readonly minDate = this.data.minDate ? this.fromIso(this.data.minDate) : null;
   readonly busy = signal(false);
 

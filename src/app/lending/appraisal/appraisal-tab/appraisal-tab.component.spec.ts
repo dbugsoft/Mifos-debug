@@ -40,7 +40,7 @@ describe('AppraisalTabComponent: a refused save or removal (fineract-dbug#436 QA
           provide: MatDialog,
           useValue: { open: () => ({ afterClosed: () => of({ data: { value: { reason: 'Wrong plot' } } }) }) }
         },
-        { provide: SettingsService, useValue: { businessDate: new Date(2026, 11, 5) } },
+        { provide: SettingsService, useValue: { businessDate: new Date(2026, 11, 5), businessDateConfig: 'true' } },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } }
       ]
     });

@@ -46,7 +46,7 @@ describe('DemandDialogComponent', () => {
         { provide: MAT_DIALOG_DATA, useValue: data },
         { provide: MatDialogRef, useValue: { close } },
         { provide: DemandService, useValue: demand },
-        { provide: SettingsService, useValue: { businessDate: new Date(2026, 11, 5) } }
+        { provide: SettingsService, useValue: { businessDate: new Date(2026, 11, 5), businessDateConfig: 'true' } }
       ]
     });
     fixture = TestBed.createComponent(DemandDialogComponent);

@@ -37,6 +37,7 @@ import {
   repaymentsFor,
   securitiesOf
 } from '../apply.service';
+import { businessDay } from 'app/core/bs-calendar/business-day';
 
 /** Collateral kinds that need a value typed in (a deposit's is read from the member's accounts when left empty). */
 const VALUED: CollateralKind[] = [
@@ -240,7 +241,8 @@ export class ApplyPanelComponent implements OnInit {
         purposeId: v.purposeId
       },
       this.auth.getCredentials()?.staffId,
-      this.dates.formatDate(this.settings.businessDate ?? new Date(), dateFormat),
+      // fineract-dbug#481: the stored business date only while that setting is on; a stale one sent 5 Sep 2026
+      this.dates.formatDate(businessDay(this.settings).toDate(), dateFormat),
       this.settings.language.code,
       dateFormat
     );

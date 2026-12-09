@@ -24,6 +24,7 @@ import { Dates } from 'app/core/utils/dates';
 import { FormatNumberPipe } from 'app/pipes/format-number.pipe';
 import { MembershipService } from '../membership.service';
 import { MembershipApplication } from '../membership.models';
+import { businessDay } from 'app/core/bs-calendar/business-day';
 
 export interface MembershipDecisionData {
   application: MembershipApplication;
@@ -68,7 +69,7 @@ export class MembershipDecisionDialogComponent {
   /** Refusing gives back the money taken with the application. */
   readonly refunds = !this.approve && this.application.paidAtApplication;
   readonly minDate = this.fromIso(this.application.submittedOn);
-  readonly maxDate = this.settingsService.businessDate ?? new Date();
+  readonly maxDate = businessDay(this.settingsService).toDate();
   readonly busy = signal(false);
   /** The applicant's KYM still lacks something and the cooperative approves only complete ones (ADR 0042). */
   readonly kymBlocks = signal(false);
