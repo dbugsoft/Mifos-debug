@@ -7470,8 +7470,6 @@
     "Due tomorrow": "Due tomorrow",
     "One day late": "1 day late",
     "officer": {
-      "workingAs": "Working as compliance officer: {{name}}",
-      "workingAsActing": "{{name}} is covering for the compliance officer until {{until}}",
       "FIU-Nepal told": "FIU-Nepal told",
       "Department told": "Department told",
       "noOfficer": "No compliance officer is on record.",
