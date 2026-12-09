@@ -1,0 +1,146 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.offer-print {
+  margin-bottom: 16px;
+
+  .offer-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  .warn {
+    color: var(--mat-sys-error);
+  }
+
+  .letter {
+    margin: 16px 0;
+    padding: 16px;
+    border: 1px solid var(--mat-sys-outline-variant);
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+  }
+
+  .letter-line {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+
+    dt {
+      color: var(--mat-sys-on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  .words {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.875rem;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .schedule {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: 4px 8px;
+      text-align: right;
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+    }
+
+    th:nth-child(-n + 2),
+    td:nth-child(-n + 2) {
+      text-align: left;
+    }
+  }
+
+  .sign {
+    margin-top: 24px;
+  }
+
+  .sign-line {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+  }
+
+  form {
+    margin-top: 16px;
+  }
+
+  .full {
+    width: 100%;
+  }
+
+  .file-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+}
+
+// the copy print() makes; never seen on screen
+.offer-sheet {
+  display: none;
+}
+
+@media print {
+  html:has(body.printing-offer),
+  body.printing-offer {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  body.printing-offer > :not(.offer-sheet) {
+    display: none !important;
+  }
+
+  body.printing-offer .offer-sheet {
+    display: block;
+
+    // black on white, also from the dark theme
+    /* stylelint-disable-next-line selector-max-universal */
+    * {
+      color: #000 !important;
+      background: transparent !important;
+    }
+
+    .letter {
+      border: 0;
+      margin: 0;
+    }
+
+    tr,
+    .sign,
+    .sign-line {
+      break-inside: avoid;
+    }
+  }
+}

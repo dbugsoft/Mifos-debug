@@ -18,6 +18,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { DocumentDialogComponent, DocumentDialogData } from '../document-dialog/document-dialog.component';
 import { FileTabsComponent } from '../file-tabs/file-tabs.component';
 import { LoanAutoDebitComponent } from './auto-debit.component';
+import { LoanOfferComponent } from './offer.component';
 import { LoanPayoutComponent } from './payout.component';
 import {
   FileDocument,
@@ -45,7 +46,8 @@ const NOTE_MAX = 2000;
     MatProgressBar,
     FileTabsComponent,
     LoanPayoutComponent,
-    LoanAutoDebitComponent
+    LoanAutoDebitComponent,
+    LoanOfferComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

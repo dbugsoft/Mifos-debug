@@ -1,0 +1,325 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card class="section offer-print">
+  <mat-card-content>
+    @if (failed()) {
+      <p class="hint">{{ 'lending.offer.Could not load' | translate }}</p>
+    } @else if (view(); as v) {
+      <div class="offer-head no-print">
+        <h3>{{ 'lending.offer.Offer letter' | translate }}</h3>
+        <strong>{{ 'lending.offer.state.' + v.state | translate }}</strong>
+      </div>
+
+      @if (v.state === 'VOID') {
+        <p class="warn no-print">{{ v.offer?.voidReason }} {{ 'lending.offer.Void hint' | translate }}</p>
+      }
+      @if (v.state === 'ACCEPTED' && v.offer; as o) {
+        <p class="no-print">
+          {{ 'lending.offer.Accepted on' | translate }} <mifosx-dual-date [date]="o.acceptedOn" />
+          @if (!o.documentId) {
+            · <strong>{{ 'lending.offer.No signed copy' | translate }}</strong>
+          }
+        </p>
+      }
+      @if (v.state === 'DECLINED' && v.offer; as o) {
+        <p class="no-print">{{ 'lending.offer.state.DECLINED' | translate }}: {{ o.declineReason }}</p>
+      }
+
+      @if (loan(); as l) {
+        <article class="letter">
+          <header>
+            <strong>{{ cooperative()?.coop_name }}</strong>
+            <div>{{ cooperative()?.coop_address }}</div>
+          </header>
+          <div class="letter-line">
+            <span>
+              {{ 'lending.offer.Letter no' | translate }}: {{ registerNumber()
+              }}{{ registerNumber() && offer() ? '/' : '' }}{{ offer()?.id }}
+            </span>
+            @if (issuedOn(); as d) {
+              <span>{{ 'lending.offer.Date' | translate }}: <mifosx-dual-date [date]="d" /></span>
+            }
+          </div>
+          <h4>{{ 'lending.offer.Title' | translate }}</h4>
+          <p>
+            {{ l.clientName }} ({{ l.clientAccountNo }})<br />
+            {{ address() }}
+          </p>
+
+          <dl class="facts">
+            <div>
+              <dt>{{ 'lending.offer.Loan account' | translate }}</dt>
+              <dd>{{ l.accountNo }} · {{ l.loanProductName }}</dd>
+            </div>
+            @if (l.loanPurposeName) {
+              <div>
+                <dt>{{ 'lending.offer.Purpose' | translate }}</dt>
+                <dd>{{ l.loanPurposeName }}</dd>
+              </div>
+            }
+            <div>
+              <dt>{{ 'lending.offer.Amount asked' | translate }}</dt>
+              <dd>{{ grouped(l.proposedPrincipal) }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'lending.offer.Amount approved' | translate }}</dt>
+              <dd>
+                {{ grouped(l.approvedPrincipal) }}
+                <div class="words">{{ words(l.approvedPrincipal) }}</div>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'lending.offer.Approved on' | translate }}</dt>
+              <dd>
+                <mifosx-dual-date [date]="l.timeline?.approvedOnDate" />
+                @if (approvedBy()) {
+                  <div class="words">{{ approvedBy() }}</div>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'lending.offer.Interest rate' | translate }}</dt>
+              <dd>{{ l.annualInterestRate }}% · {{ l.interestType?.value }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'lending.offer.Term' | translate }}</dt>
+              <dd>{{ l.termFrequency }} {{ l.termPeriodFrequencyType?.value }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'lending.offer.Instalments' | translate }}</dt>
+              <dd>{{ l.numberOfRepayments }} · {{ l.repaymentEvery }} {{ l.repaymentFrequencyType?.value }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'lending.offer.Expected payout' | translate }}</dt>
+              <dd>
+                <mifosx-dual-date [date]="l.timeline?.expectedDisbursementDate" />
+                <div class="words">{{ 'lending.offer.Payout date note' | translate }}</div>
+              </dd>
+            </div>
+            @if (periods().length) {
+              <div>
+                <dt>{{ 'lending.offer.First due' | translate }}</dt>
+                <dd><mifosx-dual-date [date]="periods()[0].dueDate" /></dd>
+              </div>
+              <div>
+                <dt>{{ 'lending.offer.Last due' | translate }}</dt>
+                <dd><mifosx-dual-date [date]="periods()[periods().length - 1].dueDate" /></dd>
+              </div>
+              <div>
+                <dt>{{ 'lending.offer.Instalment' | translate }}</dt>
+                <dd>
+                  @if (instalment() !== null) {
+                    {{ grouped(instalment()) }}
+                  } @else {
+                    {{ 'lending.offer.See schedule' | translate }}
+                  }
+                </dd>
+              </div>
+            }
+            @if (l.repaymentSchedule; as rs) {
+              <div>
+                <dt>{{ 'lending.offer.Total interest' | translate }}</dt>
+                <dd>{{ grouped(rs.totalInterestCharged) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'lending.offer.Total charges' | translate }}</dt>
+                <dd>{{ grouped(rs.totalFeeChargesCharged) }} + {{ grouped(rs.totalPenaltyChargesCharged) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'lending.offer.Total to pay' | translate }}</dt>
+                <dd>
+                  <strong>{{ grouped(rs.totalRepaymentExpected) }}</strong>
+                  <div class="words">{{ words(rs.totalRepaymentExpected) }}</div>
+                </dd>
+              </div>
+            }
+          </dl>
+
+          @if (l.charges?.length) {
+            <h5>{{ 'lending.offer.Charges' | translate }}</h5>
+            <ul>
+              @for (c of l.charges; track $index) {
+                <li>{{ c.name }}: {{ grouped(c.amount) }} ({{ c.chargeTimeType?.value }})</li>
+              }
+            </ul>
+          }
+
+          @if (lands().length || l.collateral?.length) {
+            <h5>{{ 'lending.offer.Security' | translate }}</h5>
+            <ul>
+              @for (v of lands(); track v.id) {
+                <li>
+                  {{ v.ownerName }}, {{ v.municipality }}-{{ v.ward }}, {{ v.district }} ·
+                  {{ 'lending.offer.Plot' | translate }} {{ v.plotNo }} · {{ v.area }} ·
+                  {{ grouped(v.recommended) }}
+                  @if (v.holdExpected) {
+                    · {{ 'lending.offer.hold.' + v.holdExpected | translate }}
+                  }
+                </li>
+              }
+              @for (c of l.collateral; track $index) {
+                <li>{{ c.name }}: {{ grouped(c.totalCollateral ?? c.total) }}</li>
+              }
+            </ul>
+          }
+
+          @if (guarantors().length) {
+            <h5>{{ 'lending.offer.Guarantors' | translate }}</h5>
+            <ul>
+              @for (g of guarantors(); track $index) {
+                <li>
+                  {{ g.name || g.firstname + ' ' + g.lastname }}
+                  @for (d of g.guarantorFundingDetails; track $index) {
+                    · {{ grouped(d.amount) }}
+                  }
+                </li>
+              }
+            </ul>
+          }
+
+          <h5>{{ 'lending.offer.Conditions' | translate }}</h5>
+          @if (shownConditions().length) {
+            <ol>
+              @for (c of shownConditions(); track $index) {
+                <li>{{ c }}</li>
+              }
+            </ol>
+          } @else {
+            <p class="words">{{ 'lending.offer.No conditions' | translate }}</p>
+          }
+
+          @if (periods().length) {
+            <h5>{{ 'lending.offer.Schedule' | translate }}</h5>
+            <div class="table-wrap">
+              <table class="schedule">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>{{ 'lending.offer.Due date' | translate }}</th>
+                    <th>{{ 'lending.offer.Principal' | translate }}</th>
+                    <th>{{ 'lending.offer.Interest' | translate }}</th>
+                    <th>{{ 'lending.offer.Fees' | translate }}</th>
+                    <th>{{ 'lending.offer.Total due' | translate }}</th>
+                    <th>{{ 'lending.offer.Balance' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (p of periods(); track p.period) {
+                    <tr>
+                      <td>{{ p.period }}</td>
+                      <td><mifosx-dual-date [date]="p.dueDate" /></td>
+                      <td>{{ grouped(p.principalDue) }}</td>
+                      <td>{{ grouped(p.interestDue) }}</td>
+                      <td>{{ grouped(p.feeChargesDue) }}</td>
+                      <td>{{ grouped(p.totalDueForPeriod) }}</td>
+                      <td>{{ grouped(p.principalLoanBalanceOutstanding) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
+          <p class="sign">{{ 'lending.offer.Accept text' | translate }}</p>
+          <div class="sign-line">
+            <span>{{ 'lending.offer.Member signature' | translate }}</span>
+            <span>{{ 'lending.offer.Date' | translate }}</span>
+          </div>
+        </article>
+      }
+
+      <div class="no-print">
+        @if (v.canIssue) {
+          <mat-form-field class="full" *mifosxHasPermission="'UPDATE_LOANFILE'">
+            <mat-label>{{ 'lending.offer.Conditions to add' | translate }}</mat-label>
+            <textarea matInput [formControl]="conditions" rows="3" (input)="onTyping()"></textarea>
+            <mat-hint>{{ 'lending.offer.Conditions hint' | translate }}</mat-hint>
+            @if (tooMany) {
+              <mat-error>{{ 'lending.offer.Too many' | translate }}</mat-error>
+            }
+          </mat-form-field>
+        }
+        <div class="file-actions">
+          @if (v.state === 'ISSUED' || v.state === 'ACCEPTED') {
+            <button mat-stroked-button type="button" (click)="print()">{{ 'lending.offer.Print' | translate }}</button>
+          }
+          <ng-container *mifosxHasPermission="'UPDATE_LOANFILE'">
+            @if (v.canIssue) {
+              <button mat-raised-button color="primary" type="button" [disabled]="busy() || tooMany" (click)="issue()">
+                {{ 'lending.offer.Issue offer' | translate }}
+              </button>
+            }
+            @if (v.state === 'ISSUED' && v.editable && !mode()) {
+              <button mat-raised-button color="primary" type="button" (click)="mode.set('accept')">
+                {{ 'lending.offer.Record accepted' | translate }}
+              </button>
+              <button mat-stroked-button type="button" (click)="mode.set('decline')">
+                {{ 'lending.offer.Record declined' | translate }}
+              </button>
+            }
+          </ng-container>
+        </div>
+
+        @if (mode() === 'accept') {
+          <form [formGroup]="acceptForm" (ngSubmit)="accept()">
+            <mifosx-nepali-date-input
+              label="{{ 'lending.offer.Signed on' | translate }}"
+              formControlName="date"
+              [minDate]="acceptMin()"
+              [maxDate]="today"
+            />
+            <div class="upload">
+              <input #picker type="file" accept="application/pdf,image/*" hidden (change)="upload($event)" />
+              <button mat-stroked-button type="button" [disabled]="busy()" (click)="picker.click()">
+                {{ 'lending.offer.Upload signed copy' | translate }}
+              </button>
+              {{ fileName() }}
+            </div>
+            <div class="file-actions">
+              <button mat-button type="button" (click)="close()">{{ 'labels.buttons.Cancel' | translate }}</button>
+              <button mat-raised-button color="primary" type="submit" [disabled]="busy()">
+                {{ 'lending.offer.Record accepted' | translate }}
+              </button>
+            </div>
+          </form>
+        }
+        @if (mode() === 'decline') {
+          <form [formGroup]="declineForm" (ngSubmit)="decline()">
+            <mat-form-field class="full">
+              <mat-label>{{ 'lending.file.Reason' | translate }}</mat-label>
+              <textarea matInput formControlName="reason" rows="3" maxlength="2000"></textarea>
+              <mat-error>{{ 'lending.offer.reasonRequired' | translate }}</mat-error>
+            </mat-form-field>
+            <div class="file-actions">
+              <button mat-button type="button" (click)="close()">{{ 'labels.buttons.Cancel' | translate }}</button>
+              <button mat-raised-button color="primary" type="submit" [disabled]="busy()">
+                {{ 'lending.offer.Record declined' | translate }}
+              </button>
+            </div>
+          </form>
+        }
+
+        @if (v.previous.length) {
+          <h5>{{ 'lending.offer.Earlier offers' | translate }}</h5>
+          <ul>
+            @for (p of v.previous; track p.id) {
+              <li>
+                <mifosx-dual-date [date]="p.issuedOn" /> · {{ grouped(p.approvedAmount) }} ·
+                {{ 'lending.offer.state.' + p.state | translate }}
+                @if (p.voidReason) {
+                  · {{ p.voidReason }}
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </mat-card-content>
+</mat-card>
