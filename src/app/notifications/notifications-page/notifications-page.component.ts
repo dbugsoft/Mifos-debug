@@ -28,6 +28,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { NotificationsService } from '../notifications.service';
+import { AdToBsPipe } from 'app/pipes/ad-to-bs.pipe';
 
 /**
  * Notifications Page Component
@@ -51,7 +52,8 @@ import { NotificationsService } from '../notifications.service';
     MatRowDef,
     MatRow,
     MatNoDataRow,
-    MatPaginator
+    MatPaginator,
+    AdToBsPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -76,7 +78,8 @@ export class NotificationsPageComponent implements OnInit {
    * Shares, Savings, Deposits, Loans routes inaccessible because of dependency on entity ID.
    */
   routeMap: any = {
-    client: '/clients/',
+    // ours: member pages live at /members (and accounts under /members/{id}/...); /clients is a 404 here
+    client: '/members/',
     group: '/groups/',
     loan: '/loans-accounts/',
     center: '/centers/',
@@ -147,7 +150,7 @@ export class NotificationsPageComponent implements OnInit {
       case 'loan':
         this.notificationsService.getLoanAccount(objectId).subscribe((account) => {
           if (account && (account.clientId || account.groupId)) {
-            const entityType = account.clientId ? 'clients' : 'groups';
+            const entityType = account.clientId ? 'members' : 'groups';
             const entityId = account.clientId || account.groupId;
             this.router.navigate([`/${entityType}/${entityId}/loans-accounts/${account.accountId}`]);
           }
@@ -157,7 +160,7 @@ export class NotificationsPageComponent implements OnInit {
       case 'savingsAccount':
         this.notificationsService.getSavingsAccount(objectId).subscribe((account) => {
           if (account && (account.clientId || account.groupId)) {
-            const entityType = account.clientId ? 'clients' : 'groups';
+            const entityType = account.clientId ? 'members' : 'groups';
             const entityId = account.clientId || account.groupId;
             this.router.navigate([`/${entityType}/${entityId}/savings-accounts/${account.accountId}`]);
           }
@@ -167,7 +170,7 @@ export class NotificationsPageComponent implements OnInit {
       case 'fixedDeposit':
         this.notificationsService.getFixedDepositAccount(objectId).subscribe((account) => {
           if (account && (account.clientId || account.groupId)) {
-            const entityType = account.clientId ? 'clients' : 'groups';
+            const entityType = account.clientId ? 'members' : 'groups';
             const entityId = account.clientId || account.groupId;
             this.router.navigate([`/${entityType}/${entityId}/fixed-deposits-accounts/${account.accountId}`]);
           }
@@ -177,7 +180,7 @@ export class NotificationsPageComponent implements OnInit {
       case 'recurringDepositAccount':
         this.notificationsService.getRecurringDepositAccount(objectId).subscribe((account) => {
           if (account && (account.clientId || account.groupId)) {
-            const entityType = account.clientId ? 'clients' : 'groups';
+            const entityType = account.clientId ? 'members' : 'groups';
             const entityId = account.clientId || account.groupId;
             this.router.navigate([`/${entityType}/${entityId}/recurring-deposits-accounts/${account.accountId}`]);
           }
@@ -187,7 +190,7 @@ export class NotificationsPageComponent implements OnInit {
       case 'shareAccount':
         this.notificationsService.getShareAccount(objectId).subscribe((account) => {
           if (account && (account.clientId || account.groupId)) {
-            const entityType = account.clientId ? 'clients' : 'groups';
+            const entityType = account.clientId ? 'members' : 'groups';
             const entityId = account.clientId || account.groupId;
             this.router.navigate([`/${entityType}/${entityId}/shares-accounts/${account.accountId}`]);
           }
