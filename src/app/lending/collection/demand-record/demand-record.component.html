@@ -1,0 +1,106 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container demand-record">
+  <form class="list-toolbar no-print" [formGroup]="form" (ngSubmit)="show()">
+    <div class="toolbar-left">
+      <mifosx-nepali-date-input [label]="'lending.record.From' | translate" formControlName="from" [maxDate]="today" />
+      <mifosx-nepali-date-input
+        [label]="'lending.record.To' | translate"
+        formControlName="to"
+        [minDate]="form.value.from"
+      />
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'lending.work.Office' | translate }}</mat-label>
+        <mat-select formControlName="office">
+          <mat-option [value]="null">{{ 'lending.work.All offices' | translate }}</mat-option>
+          @for (o of offices(); track o.id) {
+            <mat-option [value]="o.id">{{ o.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="toolbar-right">
+      <button mat-raised-button color="primary" type="submit" [disabled]="loading()">
+        {{ 'lending.record.Show' | translate }}
+      </button>
+      <button mat-stroked-button type="button" [disabled]="!record()?.rows?.length" (click)="print()">
+        {{ 'lending.record.Print' | translate }}
+      </button>
+    </div>
+  </form>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" class="no-print"></mat-progress-bar>
+  }
+
+  @if (record(); as r) {
+    <h2 class="print-title">
+      {{ 'lending.record.Demand record' | translate }} · {{ officeName() }} · {{ date(r.from) }} – {{ date(r.to) }}
+    </h2>
+  }
+
+  @if (record()?.rows?.length) {
+    <div class="table-scroll">
+      <table mat-table [dataSource]="record().rows" class="members-table">
+        <ng-container matColumnDef="borrower">
+          <th mat-header-cell *matHeaderCellDef>{{ 'lending.record.Borrower' | translate }}</th>
+          <td mat-cell *matCellDef="let r">
+            <span class="name">{{ r.borrower }}</span>
+            <span class="sub">{{ r.accountNo }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="memberNo">
+          <th mat-header-cell *matHeaderCellDef>{{ 'lending.record.Member no' | translate }}</th>
+          <td mat-cell *matCellDef="let r">{{ r.memberNo || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="address">
+          <th mat-header-cell *matHeaderCellDef>{{ 'lending.record.Address' | translate }}</th>
+          <td mat-cell *matCellDef="let r">{{ address(r) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="takenOn">
+          <th mat-header-cell *matHeaderCellDef>{{ 'lending.record.Taken on' | translate }}</th>
+          <td mat-cell *matCellDef="let r">{{ date(r.takenOn) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="purpose">
+          <th mat-header-cell *matHeaderCellDef>{{ 'lending.record.Purpose' | translate }}</th>
+          <td mat-cell *matCellDef="let r">{{ r.purpose ?? '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="outstanding">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ 'lending.demand.Outstanding' | translate }}</th>
+          <td mat-cell *matCellDef="let r" class="num">{{ amount(r.outstanding) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="overdueSince">
+          <th mat-header-cell *matHeaderCellDef>{{ 'lending.demand.Overdue since' | translate }}</th>
+          <td mat-cell *matCellDef="let r">{{ date(r.overdueSince) }}</td>
+        </ng-container>
+
+        @for (s of record().steps; track s.code) {
+          <ng-container [matColumnDef]="s.code">
+            <th mat-header-cell *matHeaderCellDef class="step">{{ stepHeading(s.code) }}</th>
+            <td mat-cell *matCellDef="let r">{{ date(r.done[s.code]) }}</td>
+          </ng-container>
+        }
+
+        <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns()"></tr>
+      </table>
+    </div>
+  } @else if (!loading()) {
+    <div class="empty-state">
+      <fa-icon icon="folder-open" size="3x" class="empty-icon"></fa-icon>
+      <p>{{ (failed() ? 'lending.record.couldNotLoad' : 'lending.record.empty') | translate }}</p>
+    </div>
+  }
+</div>
