@@ -161,7 +161,22 @@
   }
 }
 
+// The server's refusal of a save or a removal, beside it; as in the hold dialog, readable on the light screen.
+.refused {
+  margin: 8px 0 16px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--dk-danger-border, #f5c2c0);
+  color: var(--dk-danger, #b3261e);
+  background: var(--dk-danger-soft, #fdecea);
+}
+
 @media (width <= 600px) {
+  // On a phone the score bar would cover a third of the screen and the card headings under it: it scrolls away.
+  .summary {
+    position: static;
+  }
+
   .row {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;

@@ -85,7 +85,8 @@ export class TemplatesService {
               (date) => this.bsCalendar.formatLong(this.bsCalendar.toBs(date as any), false),
               sources
             );
-            return renderTemplate(template.text, expandArrays(values));
+            // filled values sit on a dotted line, as on the paper form
+            return renderTemplate(template.text, expandArrays(values), true, true);
           })
         );
       })

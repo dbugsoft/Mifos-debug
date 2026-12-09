@@ -13,7 +13,9 @@ import moment from 'moment';
 import { NepaliDateInputComponent } from 'app/shared/nepali-date-input/nepali-date-input.component';
 import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-import { Appraisal, AppraisalService, Valuation, businessToday } from '../appraisal.service';
+import { TranslateService } from '@ngx-translate/core';
+import { Appraisal, AppraisalService, Valuation, refusalText } from '../appraisal.service';
+import { businessDay } from 'app/core/bs-calendar/business-day';
 
 export interface SecurityDialogData {
   loanId: number;
@@ -21,6 +23,8 @@ export interface SecurityDialogData {
   /** The property in words, for the dialog's title: owner and place. */
   property: string;
   kind: 'hold' | 'release' | 'insure';
+  /** The day the loan was approved (AD, yyyy-MM-dd): a hold or mortgage cannot be dated before it. */
+  approvedOn: string | null;
 }
 
 /**
@@ -44,14 +48,19 @@ export class SecurityDialogComponent {
   private ref = inject(MatDialogRef<SecurityDialogComponent, Appraisal>);
   private fb = inject(FormBuilder);
   private appraisals = inject(AppraisalService);
+  private translate = inject(TranslateService);
 
   /** The business date, as the backend checks the dates. */
-  readonly today = businessToday(inject(SettingsService).businessDate).toDate();
+  readonly today = businessDay(inject(SettingsService)).toDate();
   readonly tomorrow = moment(this.today).add(1, 'day').toDate();
   /** A release cannot be dated before the hold. */
   readonly heldOn = this.data.valuation.heldOn ? moment(this.data.valuation.heldOn).toDate() : null;
   readonly renewing = !!this.data.valuation.insurancePolicyNo;
+  /** A hold or mortgage cannot be dated before the approval. */
+  readonly approvedOn = this.data.approvedOn ? moment(this.data.approvedOn).toDate() : null;
   readonly busy = signal(false);
+  /** Why the server refused the last save; shown in the dialog, which stays open so the clerk can correct it. */
+  readonly refused = signal<string | null>(null);
 
   readonly holdForm = this.fb.group({
     reference: [
@@ -139,9 +148,13 @@ export class SecurityDialogComponent {
               expiresOn: day(this.insuranceForm.value.expiresOn)
             });
     this.busy.set(true);
+    this.refused.set(null);
     call.subscribe({
       next: (appraisal) => this.ref.close(appraisal),
-      error: () => this.busy.set(false)
+      error: (e) => {
+        this.refused.set(refusalText(e) ?? this.translate.instant('lending.pledge.saveFailed'));
+        this.busy.set(false);
+      }
     });
   }
 }

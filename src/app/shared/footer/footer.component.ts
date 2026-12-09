@@ -22,6 +22,7 @@ import { Subscription } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { NgClass, DatePipe } from '@angular/common';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { mayRead } from 'app/coop-dashboard/landing';
 
 /**
  *  Footer component.
@@ -146,7 +147,9 @@ export class FooterComponent implements OnInit, OnDestroy {
    * Get the Configuration for Business Date
    */
   getConfigurations(): void {
-    if (this.authenticationService.isAuthenticated()) {
+    // fineract-dbug#477: a role that cannot read configurations got a refusal toast on every page; it is not asked
+    const held = this.authenticationService.getCredentials()?.permissions ?? [];
+    if (this.authenticationService.isAuthenticated() && mayRead('READ_CONFIGURATION', held)) {
       this.systemService
         .getConfigurationByName(SettingsService.businessDateConfigName)
         .subscribe((configurationData: any) => {

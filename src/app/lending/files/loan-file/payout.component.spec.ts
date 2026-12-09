@@ -41,6 +41,15 @@ describe('LoanPayoutComponent', () => {
     return component;
   }
 
+  it('dates the payout the business date, not the computer date', () => {
+    const component = create([], null);
+    const settings: any = TestBed.inject(SettingsService);
+    expect(component.form.value.date).toEqual(component.today);
+    settings.businessDate = new Date(2026, 11, 6);
+    const later = TestBed.runInInjectionContext(() => new LoanPayoutComponent());
+    expect(later.form.value.date).toEqual(new Date(2026, 11, 6));
+  });
+
   it('says why a loan cannot be paid out', () => {
     for (const [
       accounts,

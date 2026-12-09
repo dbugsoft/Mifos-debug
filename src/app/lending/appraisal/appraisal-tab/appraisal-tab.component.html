@@ -102,6 +102,11 @@
             <mat-label>{{ 'lending.appraisalTab.Opinion' | translate }}</mat-label>
             <textarea matInput formControlName="opinion" rows="3" maxlength="2000"></textarea>
           </mat-form-field>
+          @if (refused(); as r) {
+            @if (r.at === 'answers') {
+              <p class="refused" role="alert">{{ r.text }}</p>
+            }
+          }
           @if (editable) {
             <div class="actions">
               <button mat-raised-button color="primary" type="submit" [disabled]="busy()">
@@ -137,6 +142,11 @@
             </button>
           }
         </div>
+        @if (refused(); as r) {
+          @if (r.at === 'valuations') {
+            <p class="refused" role="alert">{{ r.text }}</p>
+          }
+        }
         @if (a.hold) {
           <p class="note">{{ 'lending.appraisalTab.holdNote' | translate }}</p>
         }
@@ -222,7 +232,9 @@
       <mat-card class="section">
         <mat-card-content>
           <h3>{{ 'lending.pledge.Hold, mortgage and insurance' | translate }}</h3>
-          <p class="hint">{{ 'lending.pledge.intro' | translate }}</p>
+          <p class="hint">
+            {{ (securityRequired() ? 'lending.pledge.intro' : 'lending.pledge.introRecordOnly') | translate }}
+          </p>
           <div class="securities">
             @for (v of a.valuations; track v.id) {
               @let can = actions(v);
@@ -326,7 +338,12 @@
                       </div>
                     </dl>
                   } @else if (v.houseValue) {
-                    <p class="hint">{{ 'lending.pledge.houseNeedsInsurance' | translate }}</p>
+                    <p class="hint">
+                      {{
+                        (securityRequired() ? 'lending.pledge.houseNeedsInsurance' : 'lending.pledge.houseInsurance')
+                          | translate
+                      }}
+                    </p>
                   }
                   @if (mayAppraise && can.insure) {
                     <div class="part-actions">

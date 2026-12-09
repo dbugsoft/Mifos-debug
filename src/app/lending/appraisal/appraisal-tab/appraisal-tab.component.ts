@@ -34,20 +34,24 @@ import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { FileTabsComponent } from '../../files/file-tabs/file-tabs.component';
 import { LoanFile, LoanFileService } from '../../files/loan-file.service';
+import { LendingPolicyService } from '../../policy/lending-policy.service';
 import {
-  ANSWERS,
   Answer,
+  ANSWERS,
   Appraisal,
   AppraisalArea,
   AppraisalService,
-  Valuation,
-  businessToday,
+  approvedOn,
   insuranceExpired,
+  payoutWaitsForSecurity,
+  refusalText,
   securitiesShown,
-  securityActions
+  securityActions,
+  Valuation
 } from '../appraisal.service';
 import { SecurityDialogComponent, SecurityDialogData } from '../security-dialog/security-dialog.component';
 import { ValuationDialogComponent, ValuationDialogData } from '../valuation-dialog/valuation-dialog.component';
+import { businessDay } from 'app/core/bs-calendar/business-day';
 
 /**
  * A loan's Appraisal tab (fineract-dbug #325): the 5C form with its running score, the band and the most that may be
@@ -80,6 +84,7 @@ export class AppraisalTabComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private appraisals = inject(AppraisalService);
   private files = inject(LoanFileService);
+  private policies = inject(LendingPolicyService);
   private dialog = inject(MatDialog);
   private settings = inject(SettingsService);
   private translate = inject(TranslateService);
@@ -94,6 +99,13 @@ export class AppraisalTabComponent implements OnInit {
   readonly loading = signal(false);
   readonly busy = signal(false);
   readonly mayAppraise = this.hasPermission('APPRAISE_LOANFILE');
+  /**
+   * Whether today's policy holds the first payout until each property is held or mortgaged and each house insured
+   * (`payout.securityRequired`); the card's words follow it. Unknown (null) when the policy cannot be read.
+   */
+  readonly securityRequired = signal<boolean | null>(null);
+  /** Why the server refused the last save or removal, shown beside it: under Save, or in the Valuations card. */
+  readonly refused = signal<{ at: 'answers' | 'valuations'; text: string } | null>(null);
 
   readonly form = this.fb.group({
     answers: new FormGroup<Record<string, FormControl<Answer | null>>>({}),
@@ -127,6 +139,13 @@ export class AppraisalTabComponent implements OnInit {
       .get(this.loanId, true)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({ next: (f) => this.file.set(f), error: () => undefined });
+    this.policies
+      .get(true)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (v) => this.securityRequired.set(payoutWaitsForSecurity(v)),
+        error: () => undefined
+      });
   }
 
   /** Puts an answer on screen and rebuilds the form from it, as the backend saw it. */
@@ -282,14 +301,16 @@ export class AppraisalTabComponent implements OnInit {
       .subscribe((response: { data?: FormGroup }) => {
         const text = (response?.data?.value?.reason ?? '').trim();
         if (text) {
-          this.run(this.appraisals.removeValuation(this.appraisal().loanId, valuation.id, text), true);
+          this.run(this.appraisals.removeValuation(this.appraisal().loanId, valuation.id, text), true, 'valuations');
         }
       });
   }
 
   /** What can be done to a property's hold, release and insurance now, by the loan's status. */
   actions(v: Valuation): { hold: boolean; release: boolean; insure: boolean } {
-    return securityActions(v, this.file()?.status ?? null);
+    const can = securityActions(v, this.file()?.status ?? null);
+    // the hold's earliest date is the approval day, read from the file: no hold until the file is in
+    return this.file() ? can : { ...can, hold: false };
   }
 
   showSecurities(a: Appraisal): boolean {
@@ -297,7 +318,7 @@ export class AppraisalTabComponent implements OnInit {
   }
 
   expired(v: Valuation): boolean {
-    return insuranceExpired(v, businessToday(this.settings.businessDate).format('YYYY-MM-DD'));
+    return insuranceExpired(v, businessDay(this.settings).format('YYYY-MM-DD'));
   }
 
   /** A property in words: its owner and its place. */
@@ -315,7 +336,13 @@ export class AppraisalTabComponent implements OnInit {
     const a = this.appraisal();
     this.dialog
       .open<SecurityDialogComponent, SecurityDialogData, Appraisal>(SecurityDialogComponent, {
-        data: { loanId: a.loanId, valuation, property: this.property(valuation), kind },
+        data: {
+          loanId: a.loanId,
+          valuation,
+          property: this.property(valuation),
+          kind,
+          approvedOn: approvedOn(this.file()?.history ?? [])
+        },
         width: '560px',
         maxWidth: '96vw'
       })
@@ -333,11 +360,12 @@ export class AppraisalTabComponent implements OnInit {
     }
   }
 
-  private run(call: Observable<Appraisal>, keepEdits = false): void {
+  private run(call: Observable<Appraisal>, keepEdits = false, at: 'answers' | 'valuations' = 'answers'): void {
     if (this.busy()) {
       return;
     }
     this.busy.set(true);
+    this.refused.set(null);
     call.subscribe({
       next: (a) => {
         if (keepEdits) {
@@ -347,7 +375,10 @@ export class AppraisalTabComponent implements OnInit {
         }
         this.busy.set(false);
       },
-      error: () => this.busy.set(false)
+      error: (e) => {
+        this.refused.set({ at, text: refusalText(e) ?? this.translate.instant('lending.pledge.saveFailed') });
+        this.busy.set(false);
+      }
     });
   }
 

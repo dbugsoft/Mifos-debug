@@ -6,7 +6,7 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container" [formGroup]="loanScreenReportForm">
+<div class="container" [class.embedded]="embedded" [formGroup]="loanScreenReportForm">
   <div class="list-toolbar">
     <mat-form-field class="template-select" subscriptSizing="dynamic">
       <mat-label>{{ 'labels.inputs.Loan Screen Reports' | translate }}</mat-label>
@@ -20,9 +20,11 @@
     </mat-form-field>
 
     <div class="toolbar-actions">
-      <button type="button" mat-stroked-button (click)="gotoLoanDefaultView()">
-        {{ 'labels.buttons.Cancel' | translate }}
-      </button>
+      @if (!embedded) {
+        <button type="button" mat-stroked-button (click)="gotoLoanDefaultView()">
+          {{ 'labels.buttons.Cancel' | translate }}
+        </button>
+      }
       <button type="button" mat-flat-button color="primary" [disabled]="!template" (click)="print()">
         <fa-icon icon="file" class="m-r-10"></fa-icon>
         {{ 'labels.buttons.Print' | translate }}

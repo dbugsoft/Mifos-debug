@@ -207,6 +207,20 @@
       </mat-card-content>
     </mat-card>
 
+    <!-- the loan's papers, printed here so the clerk need not leave the file (shortcut: one picker for every step,
+         until the papers become lines of the checklist, ADR-0077) -->
+    @if (papers(); as p) {
+      <mat-card class="section">
+        <mat-card-content>
+          <h3>{{ 'lending.file.Papers' | translate }}</h3>
+          <p class="hint papers-hint">{{ 'lending.file.papersHint' | translate }}</p>
+          @for (loanId of [f.loanId]; track loanId) {
+            <mifosx-loan-screen-reports [dataObject]="p" [embedded]="true" />
+          }
+        </mat-card-content>
+      </mat-card>
+    }
+
     <mat-card class="section">
       <mat-card-content>
         <h3>{{ 'lending.file.Notes' | translate }}</h3>

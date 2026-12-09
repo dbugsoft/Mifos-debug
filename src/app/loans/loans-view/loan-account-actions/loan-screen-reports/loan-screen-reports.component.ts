@@ -15,6 +15,7 @@ import {
   Renderer2,
   ViewChild,
   ElementRef,
+  Input,
   SecurityContext,
   DestroyRef,
   inject
@@ -83,6 +84,9 @@ export class LoanScreenReportsComponent extends LoanAccountActionsBaseComponent 
 
   /** Production Mode Flag */
   productionMode = environment.productionMode === true;
+
+  /** Shown inside the loan file (fineract-dbug, loan papers): no Cancel, the clerk stays on the file. */
+  @Input() embedded = false;
 
   /** Loan Screen Reportform. */
   loanScreenReportForm!: UntypedFormGroup;

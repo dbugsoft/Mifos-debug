@@ -23,7 +23,10 @@ describe('LoanOfferComponent letter figures', () => {
         { provide: OfferService, useValue: offers },
         { provide: ElementRef, useValue: new ElementRef(document.createElement('div')) },
         { provide: TranslateService, useValue: { currentLang: 'en-US', onLangChange: langChange } },
-        { provide: SettingsService, useValue: { businessDate: new Date(2026, 11, 5, 15, 30) } }
+        {
+          provide: SettingsService,
+          useValue: { businessDate: new Date(2026, 11, 5, 15, 30), businessDateConfig: 'true' }
+        }
       ]
     });
     return TestBed.runInInjectionContext(() => new LoanOfferComponent());

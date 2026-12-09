@@ -22,6 +22,7 @@ import { adminCards, memberManagementCards, reportsCards } from 'app/core/shell/
 
 /** Custom Resolvers */
 import { OfficesResolver } from '../accounting/common-resolvers/offices.resolver';
+import { dashboardLandingGuard, officesIfAllowedResolver } from 'app/coop-dashboard/landing';
 
 /** Home and Dashboard Routes */
 const routes: Routes = [
@@ -73,8 +74,10 @@ const routes: Routes = [
         {
           path: '',
           component: DashboardComponent,
+          // fineract-dbug#477: a role without office access lands on a page it can use instead of staying on login
+          canActivate: [dashboardLandingGuard],
           resolve: {
-            offices: OfficesResolver
+            offices: officesIfAllowedResolver
           }
         },
         {

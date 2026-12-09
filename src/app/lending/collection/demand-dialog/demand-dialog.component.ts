@@ -14,7 +14,6 @@ import moment from 'moment';
 import { SettingsService } from 'app/settings/settings.service';
 import { NepaliDateInputComponent } from 'app/shared/nepali-date-input/nepali-date-input.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-import { businessToday } from '../../appraisal/appraisal.service';
 import {
   CHANNELS,
   Channel,
@@ -25,6 +24,7 @@ import {
   errorCode,
   stepLabel
 } from '../demand.service';
+import { businessDay } from 'app/core/bs-calendar/business-day';
 
 export interface DemandDialogData {
   loanId: number;
@@ -66,7 +66,7 @@ export class DemandDialogComponent {
 
   readonly channels = CHANNELS;
   /** The business date, as the backend checks "not in the future" and "today or later". */
-  readonly today = businessToday(inject(SettingsService).businessDate).toDate();
+  readonly today = businessDay(inject(SettingsService)).toDate();
   readonly busy = signal(false);
 
   readonly stepForm = this.fb.group({

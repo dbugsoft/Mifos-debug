@@ -44,12 +44,22 @@ import { WorkingAsComponent } from '../officer/working-as.component';
         }
       </nav>
     }
-    <mat-tab-nav-panel #panel><router-outlet></router-outlet></mat-tab-nav-panel>
+    <mat-tab-nav-panel #panel>
+      @if (closed()) {
+        <p class="closed">{{ 'compliance.notOpenToRole' | translate }}</p>
+      } @else {
+        <router-outlet></router-outlet>
+      }
+    </mat-tab-nav-panel>
   `,
   styles: [
     `
       .place-tabs {
         margin: 0 16px;
+      }
+      .closed {
+        margin: 24px 16px;
+        color: var(--mat-sys-on-surface-variant);
       }
       .count {
         margin-left: 6px;
@@ -96,6 +106,13 @@ export class CompliancePlaceComponent implements OnInit {
     const place = this.place();
     return place ? COMPLIANCE_PLACES[place].tabs.filter((tab) => this.shows(tab)) : [];
   });
+  /** Set once the access answer is in, so the page does not say "not open" while it is still asking. */
+  private answered = toSignal(this.compliance.loadAccess());
+  /**
+   * A place none of whose pages the role may open (fineract-dbug#477): it says so, instead of loading a list the
+   * server refuses and showing it as empty.
+   */
+  readonly closed = computed(() => !!this.answered() && this.tabs().length === 0);
 
   ngOnInit(): void {
     // the counts on Reports to FIU-Nepal's tabs; its pages renew them after each step
