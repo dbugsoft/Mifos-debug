@@ -7,8 +7,10 @@
  */
 
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { map } from 'rxjs';
 import { GoamlFix, GoamlGap, GoamlReport } from '../compliance.models';
 
 /** One gap as the screen shows it: its words and where to fix it. */
@@ -150,7 +152,13 @@ export class GoamlGapsComponent {
 
   readonly report = input.required<GoamlReport>();
 
+  /** Read inside the computed texts below, so they are written again when the language is switched. */
+  private lang = toSignal(this.translate.onLangChange.pipe(map((e) => e.lang)), {
+    initialValue: this.translate.currentLang
+  });
+
   readonly problems = computed(() => {
+    this.lang();
     const r = this.report();
     // a report made before the details existed has its problems in plain English only
     return r.problemDetails?.length
@@ -159,6 +167,7 @@ export class GoamlGapsComponent {
   });
 
   readonly warnings = computed(() => {
+    this.lang();
     const r = this.report();
     return r.warningDetails?.length
       ? r.warningDetails.map((g) => this.show(g))

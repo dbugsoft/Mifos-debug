@@ -8,6 +8,9 @@
 
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslateService } from '@ngx-translate/core';
+import { EMPTY, map } from 'rxjs';
 import { BUNDLED_BS_CALENDAR, BsCalendarTable } from './bs-calendar.data';
 
 /** A Bikram Sambat date. `month` is 1 (Baishakh) to 12 (Chaitra). */
@@ -33,6 +36,22 @@ export const BS_MONTHS = [
 ];
 
 const DAY_MS = 86400000;
+/** The same months as written in Nepali, shown when the app is in Nepali. */
+export const BS_MONTHS_NE = [
+  'बैशाख',
+  'जेठ',
+  'असार',
+  'साउन',
+  'भदौ',
+  'असोज',
+  'कात्तिक',
+  'मंसिर',
+  'पुस',
+  'माघ',
+  'फागुन',
+  'चैत'
+];
+
 /** Nepal is UTC+5:45 all year. "Today" is Nepal's today, whatever the device's clock or time zone says. */
 const NEPAL_TIME_ZONE = 'Asia/Kathmandu';
 
@@ -45,6 +64,11 @@ const NEPAL_TIME_ZONE = 'Asia/Kathmandu';
 @Injectable({ providedIn: 'root' })
 export class BsCalendarService {
   private http = inject(HttpClient);
+  private translate = inject(TranslateService, { optional: true });
+  /** The app's language as a signal: a date shown through a computed() follows a switch made on the page. */
+  readonly lang = toSignal(this.translate?.onLangChange.pipe(map((e) => e.lang)) ?? EMPTY, {
+    initialValue: this.translate?.currentLang ?? ''
+  });
 
   private readonly table = signal<BsCalendarTable>(BUNDLED_BS_CALENDAR);
   private daysBeforeYear: number[] = [];
@@ -148,8 +172,8 @@ export class BsCalendarService {
   }
 
   /** "15 Ashwin 2050" */
-  formatLong(bs: BsDate | null): string {
-    return bs ? `${bs.day} ${BS_MONTHS[bs.month - 1]} ${bs.year}` : '';
+  formatLong(bs: BsDate | null, nepali = !!this.lang()?.startsWith('ne')): string {
+    return bs ? `${bs.day} ${(nepali ? BS_MONTHS_NE : BS_MONTHS)[bs.month - 1]} ${bs.year}` : '';
   }
 
   /** "2050-06-15", the form the server stores and validates. */

@@ -1,0 +1,150 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container demand">
+  <mifosx-file-tabs [loanId]="loanId" [file]="file()" />
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (failure(); as f) {
+    <p class="note">{{ 'lending.demand.' + f | translate }}</p>
+  }
+
+  @if (demand(); as d) {
+    <mat-card class="section">
+      <mat-card-content>
+        <dl class="facts">
+          <div>
+            <dt>{{ 'lending.collection.Overdue amount' | translate }}</dt>
+            <dd>{{ amount(d.overdueAmount) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'lending.collection.Days overdue' | translate }}</dt>
+            <dd>{{ d.daysOverdue }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'lending.demand.Overdue since' | translate }}</dt>
+            <dd>{{ date(d.overdueSince) || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'lending.demand.Outstanding' | translate }}</dt>
+            <dd>{{ amount(d.outstanding) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'lending.collection.Phone' | translate }}</dt>
+            <dd>{{ d.mobileNo ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'lending.collection.Promise' | translate }}</dt>
+            <dd>
+              @if (d.promise; as p) {
+                <span class="chip" [class.on]="p.state === 'KEPT'" [class.missed]="p.state === 'MISSED'">
+                  {{ 'lending.demand.promise.' + p.state | translate }}
+                </span>
+                {{ date(p.date) }} · {{ amount(p.amount) }}
+              } @else {
+                —
+              }
+            </dd>
+          </div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="section">
+      <mat-card-content>
+        <div class="head">
+          <h3>{{ 'lending.demand.Steps' | translate }}</h3>
+          @if (mayRecord()) {
+            <div class="actions">
+              <button mat-raised-button color="primary" type="button" (click)="record('step')">
+                {{ 'lending.demand.Record step' | translate }}
+              </button>
+              <button mat-stroked-button color="primary" type="button" (click)="record('promise')">
+                {{ 'lending.demand.Record promise' | translate }}
+              </button>
+            </div>
+          }
+        </div>
+        @if (notActive()) {
+          <p class="note">{{ 'lending.demand.notActive' | translate }}</p>
+        }
+        <ol class="steps">
+          @for (s of d.steps; track s.code) {
+            <li [class.done]="s.doneOn" [class.due]="s.code === d.stepDue && !s.doneOn">
+              <span class="step-name">
+                <span class="marker" [attr.data-colour]="s.colour"></span>
+                {{ label(s.code) }}
+              </span>
+              <span class="when">
+                @if (s.doneOn) {
+                  {{ date(s.doneOn) }}
+                } @else if (s.code === d.stepDue) {
+                  {{ 'lending.demand.Due now' | translate }}
+                } @else {
+                  {{ 'lending.collection.Not done' | translate }}
+                }
+              </span>
+            </li>
+          }
+        </ol>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="section">
+      <mat-card-content>
+        <h3>{{ 'lending.demand.History' | translate }}</h3>
+        @if (d.events.length) {
+          <ol class="history">
+            @for (e of d.events; track e.id) {
+              <li class="event" [attr.data-kind]="e.kind" [class.voided]="e.voided">
+                <span class="icon" aria-hidden="true">
+                  <mat-icon>{{ icon(e) }}</mat-icon>
+                </span>
+                <div class="body">
+                  <div class="title">
+                    <span class="kind">{{ 'lending.demand.kind.' + e.kind | translate }}</span>
+                    <strong>{{ title(e) }}</strong>
+                    @if (e.voided) {
+                      <span class="chip missed">{{ 'lending.demand.Voided' | translate }}</span>
+                    }
+                  </div>
+                  @if (facts(e); as list) {
+                    @if (list.length) {
+                      <dl class="facts-line">
+                        @for (f of list; track f.label) {
+                          <div>
+                            <dt>{{ f.label | translate }}</dt>
+                            <dd>{{ f.value }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    }
+                  }
+                  @if (e.note) {
+                    <p class="note-text">{{ e.note }}</p>
+                  }
+                  <p class="by">
+                    {{
+                      (e.kind === 'STEP' ? 'lending.demand.doneOnBy' : 'lending.demand.recordedOnBy')
+                        | translate: { date: date(e.doneOn), name: e.userName ?? '—' }
+                    }}
+                  </p>
+                </div>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="muted">{{ 'lending.demand.noHistory' | translate }}</p>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

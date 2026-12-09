@@ -49,6 +49,26 @@ export const LENDING_ROUTES: Routes = [
     }
   },
   {
+    path: 'files/:loanId/demand',
+    loadComponent: () => import('./collection/demand-tab/demand-tab.component').then((m) => m.DemandTabComponent),
+    data: {
+      title: 'Demand',
+      breadcrumb: 'Demand',
+      routeParamBreadcrumb: false,
+      parentBreadcrumb: { label: 'Collection', url: '/lending/collection' }
+    }
+  },
+  {
+    path: 'collection',
+    loadComponent: () =>
+      import('./collection/collection-page/collection-page.component').then((m) => m.CollectionPageComponent),
+    data: {
+      title: 'Collection',
+      breadcrumb: 'Collection',
+      parentBreadcrumb: { label: 'Loan management', url: '/lending/files' }
+    }
+  },
+  {
     path: 'to-confirm',
     loadComponent: () => import('./approval/to-confirm/to-confirm.component').then((m) => m.ToConfirmComponent),
     data: {

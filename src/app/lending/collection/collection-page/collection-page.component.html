@@ -1,0 +1,163 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container collection-page">
+  <div class="list-toolbar">
+    <div class="toolbar-left">
+      <mat-form-field class="status-field" subscriptSizing="dynamic">
+        <mat-label>{{ 'lending.collection.Status' | translate }}</mat-label>
+        <mat-select [value]="step()" (selectionChange)="chooseStep($event.value)">
+          <mat-option [value]="ALL">
+            <span class="option">
+              {{ 'lending.collection.All' | translate }}
+              <span class="count">{{ allCount() }}</span>
+            </span>
+          </mat-option>
+          @for (code of stepCodes(); track code) {
+            <mat-option [value]="code">
+              <span class="option">
+                <span class="marker" [attr.data-colour]="colour(code)"></span>
+                {{ label(code) }}
+                <span class="count">{{ page().counts[code] }}</span>
+              </span>
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field class="search-field" subscriptSizing="dynamic">
+        <mat-label>{{ 'lending.work.Search' | translate }}</mat-label>
+        <input matInput [formControl]="search" />
+        <fa-icon matSuffix icon="search"></fa-icon>
+      </mat-form-field>
+
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'lending.work.Loans of' | translate }}</mat-label>
+        <mat-select [formControl]="officer">
+          <mat-option [value]="ME">{{ 'lending.work.My loans' | translate }}</mat-option>
+          <mat-option [value]="EVERYONE">{{ 'lending.work.Everyone' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'lending.work.Office' | translate }}</mat-label>
+        <mat-select [formControl]="office">
+          <mat-option [value]="null">{{ 'lending.work.All offices' | translate }}</mat-option>
+          @for (o of offices(); track o.id) {
+            <mat-option [value]="o.id">{{ o.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (page().rows.length) {
+    <div class="table-scroll">
+      <table mat-table [dataSource]="page().rows" class="members-table">
+        <ng-container matColumnDef="clientName">
+          <th mat-header-cell *matHeaderCellDef>{{ 'lending.work.Member' | translate }}</th>
+          <td mat-cell *matCellDef="let r">
+            <span class="name">{{ r.clientName }}</span>
+            <span class="sub">{{ r.accountNo }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="mobileNo">
+          <th mat-header-cell *matHeaderCellDef>{{ 'lending.collection.Phone' | translate }}</th>
+          <td mat-cell *matCellDef="let r">{{ r.mobileNo ?? '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="overdueAmount">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ 'lending.collection.Overdue amount' | translate }}</th>
+          <td mat-cell *matCellDef="let r" class="num">{{ amount(r.overdueAmount) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="daysOverdue">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ 'lending.collection.Days overdue' | translate }}</th>
+          <td mat-cell *matCellDef="let r" class="num">
+            @if (r.daysOverdue > 0) {
+              <span [title]="date(r.overdueSince)">{{ r.daysOverdue }}</span>
+            } @else {
+              <span class="sub">{{ 'lending.collection.Due on' | translate: { date: date(r.nextDueDate) } }}</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="stepDue">
+          <th mat-header-cell *matHeaderCellDef>{{ 'lending.collection.Step due' | translate }}</th>
+          <td mat-cell *matCellDef="let r">
+            @if (r.stepDue) {
+              <span class="step">
+                <span class="marker" [attr.data-colour]="colour(r.stepDue)"></span>
+                {{ label(r.stepDue) }}
+              </span>
+              @if (needsAction(r)) {
+                <span class="chip due">{{ 'lending.collection.Not done' | translate }}</span>
+              }
+            } @else {
+              —
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="lastStep">
+          <th mat-header-cell *matHeaderCellDef>{{ 'lending.collection.Last step' | translate }}</th>
+          <td mat-cell *matCellDef="let r">
+            @if (r.lastStep; as s) {
+              {{ label(s.code) }}
+              <span class="sub">{{ date(s.doneOn) }}</span>
+            } @else {
+              —
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="promise">
+          <th mat-header-cell *matHeaderCellDef>{{ 'lending.collection.Promise' | translate }}</th>
+          <td mat-cell *matCellDef="let r">
+            @if (r.promise; as p) {
+              <span class="chip" [class.on]="p.state === 'KEPT'" [class.missed]="p.state === 'MISSED'">
+                {{ 'lending.demand.promise.' + p.state | translate }}
+              </span>
+              <span class="sub">{{ date(p.date) }} · {{ amount(p.amount) }}</span>
+            } @else {
+              —
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: columns"
+          class="clickable"
+          [class.needs-action]="needsAction(row)"
+          tabindex="0"
+          (click)="open(row)"
+          (keydown.enter)="open(row)"
+        ></tr>
+      </table>
+    </div>
+    <mat-paginator
+      [length]="page().total"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizes"
+      (page)="changePage($event)"
+    ></mat-paginator>
+  } @else if (!loading()) {
+    <div class="empty-state">
+      <fa-icon icon="folder-open" size="3x" class="empty-icon"></fa-icon>
+      <p>{{ (failed() ? 'lending.collection.couldNotLoad' : 'lending.collection.empty') | translate }}</p>
+    </div>
+  }
+</div>

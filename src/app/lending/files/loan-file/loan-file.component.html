@@ -62,8 +62,12 @@
 
     <mifosx-file-tabs [loanId]="f.loanId" />
 
-    <!-- the cards read their data once, so a new loan on this page must build them again -->
+    <!-- both cards read their data once, so a new loan on this page must build them again -->
     @for (loanId of [f.loanId]; track loanId) {
+      <!-- after payout the offer stays, read only -->
+      @if (f.stage === 'APPROVED' || f.stage === 'ACTIVE') {
+        <mifosx-loan-offer [loanId]="loanId" [clientId]="f.clientId" [registerNumber]="f.registerNumber" />
+      }
       @if (f.stage === 'APPROVED') {
         <mifosx-loan-payout
           [loanId]="loanId"

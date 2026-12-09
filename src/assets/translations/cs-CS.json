@@ -8223,6 +8223,84 @@
       "Add term band": "Add term band",
       "termsHint": "Shortest term first. Leave the largest loan empty for no limit."
     },
+    "tabs": {
+      "Demand": "Demand"
+    },
+    "collection": {
+      "Collection": "Collection",
+      "All": "All",
+      "Step due": "Step due now",
+      "Phone": "Phone",
+      "Overdue amount": "Amount overdue",
+      "Days overdue": "Days overdue",
+      "Due on": "Due {{date}}",
+      "Not done": "Not done",
+      "Last step": "Last step done",
+      "Promise": "Promise to pay",
+      "couldNotLoad": "The loans could not be loaded.",
+      "empty": "No loans are late or due soon.",
+      "Status": "Status"
+    },
+    "demand": {
+      "step": {
+        "BEFORE_DUE": "Reminder before the due date",
+        "MISSED": "Message after a missed due date",
+        "REMINDER": "Reminder letter",
+        "DEMAND": "Demand letter",
+        "FINAL": "Final demand letter",
+        "LAST_CHANCE": "Last-chance letter",
+        "RECOVERY": "Recovery"
+      },
+      "promise": {
+        "OPEN": "Open",
+        "KEPT": "Kept",
+        "MISSED": "Missed"
+      },
+      "channel": {
+        "CALL": "Phone call",
+        "SMS": "SMS",
+        "BY_HAND": "By hand",
+        "POST": "By post",
+        "OTHER": "Other"
+      },
+      "kind": {
+        "STEP": "Step",
+        "PROMISE": "Promise",
+        "NOTE": "Note",
+        "VOID": "Voided a row"
+      },
+      "Record step": "Record a step",
+      "Record promise": "Record a promise",
+      "Step": "Step",
+      "Done on": "Done on",
+      "How": "How",
+      "Dispatch no": "Dispatch no.",
+      "Note": "Note",
+      "Will pay on": "Will pay on",
+      "Amount": "Amount",
+      "amountRequired": "Enter an amount more than 0.",
+      "required": "Choose a step.",
+      "Overdue since": "Overdue since",
+      "Outstanding": "Principal left",
+      "Steps": "Steps",
+      "Due now": "Due now",
+      "History": "History",
+      "Voided": "voided",
+      "noHistory": "Nothing recorded yet.",
+      "notFound": "This loan was not found, or it is not in your offices.",
+      "couldNotLoad": "The loan's demand could not be loaded.",
+      "notActive": "Nothing more can be recorded: this loan is closed, written off or not paid out yet.",
+      "promiseTitle": "Will pay {{amount}} by {{date}}",
+      "doneOnBy": "Done on {{date}} · recorded by {{name}}",
+      "recordedOnBy": "Recorded on {{date}} by {{name}}"
+    },
+    "stage": {
+      "ACTIVE": "Paid out",
+      "CLOSED": "Closed",
+      "WRITTEN_OFF": "Written off",
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
+    },
     "pledge": {
       "Hold, mortgage and insurance": "Hold, mortgage and insurance",
       "intro": "After approval, record what the land office and the insurer did for each property. The loan cannot be paid out until each property is on hold or mortgaged and each house is insured.",
