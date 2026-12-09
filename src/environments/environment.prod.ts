@@ -28,11 +28,13 @@ export const environment = {
   // Display name of the coop resolved from the current hostname (see coop-config.ts)
   coopName: getCoopConfig().coopName,
   // For connecting to others servers running elsewhere update the base API URL
-  baseApiUrls: loadedEnv['fineractApiUrls'] || 'https://103.175.192.233,' + window.location.origin,
+  baseApiUrls: loadedEnv['fineractApiUrls'] || 'https://misapi.jmcrautahat.edu.np,' + window.location.origin,
   // For connecting to server running elsewhere set the base API URL
   baseApiUrl:
     loadedEnv['fineractApiUrl'] ||
-    (loadedEnv['fineractApiUrls']?.length > 0 ? loadedEnv['fineractApiUrls'].split(',')[0] : 'https://103.175.192.233'),
+    (loadedEnv['fineractApiUrls']?.length > 0
+      ? loadedEnv['fineractApiUrls'].split(',')[0]
+      : 'https://misapi.jmcrautahat.edu.np'),
   oauthServerUrl: loadedEnv['oauthServerUrl'] ?? (base && provider ? `${base}${provider}` : ''),
   allowServerSwitch: loadedEnv.allowServerSwitch || 'true',
   apiProvider: loadedEnv['apiProvider'] || '/fineract-provider/api',
@@ -40,7 +42,7 @@ export const environment = {
   apiActuator: loadedEnv.apiActuator || '/fineract-provider',
 
   //new
-  coopApiUrl: loadedEnv['coopApiUrl'] || 'https://103.175.192.233/fineract-provider/api',
+  coopApiUrl: loadedEnv['coopApiUrl'] || 'https://misapi.jmcrautahat.edu.np/fineract-provider/api',
 
   serverUrl: '',
   oauth: {
