@@ -14,6 +14,9 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { injectHasPermission } from '../../permissions';
+import { LoanScreenReportsComponent } from 'app/loans/loans-view/loan-account-actions/loan-screen-reports/loan-screen-reports.component';
+import { LoansService } from 'app/loans/loans.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { DocumentDialogComponent, DocumentDialogData } from '../document-dialog/document-dialog.component';
 import { FileTabsComponent } from '../file-tabs/file-tabs.component';
@@ -47,13 +50,16 @@ const NOTE_MAX = 2000;
     FileTabsComponent,
     LoanPayoutComponent,
     LoanAutoDebitComponent,
-    LoanOfferComponent
+    LoanOfferComponent,
+    LoanScreenReportsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoanFileComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private files = inject(LoanFileService);
+  private loans = inject(LoansService);
+  private hasPermission = injectHasPermission();
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
   private translate = inject(TranslateService);
@@ -68,6 +74,8 @@ export class LoanFileComponent implements OnInit {
   /** A call is on its way: the buttons wait. */
   readonly busy = signal(false);
   readonly returning = signal(false);
+  /** The loan papers (Fineract's loan templates), read once; the papers box filters them by the loan's product. */
+  readonly papers = signal<any[] | null>(null);
 
   readonly reason = this.fb.control('', [
     Validators.required,
@@ -79,6 +87,13 @@ export class LoanFileComponent implements OnInit {
   ]);
 
   ngOnInit(): void {
+    // without READ_TEMPLATE the papers box is not shown, and not asked for: a refused call would pop an error
+    if (this.hasPermission('READ_TEMPLATE')) {
+      this.loans
+        .getLoanScreenReportsData()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((templates) => this.papers.set(templates ?? []));
+    }
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.load(params.get('loanId'));
     });

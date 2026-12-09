@@ -15,6 +15,13 @@
   box-shadow: none;
 }
 
+// Inside the loan file's card: the card's width and edges, not the page's.
+.container.embedded {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
 .list-toolbar {
   flex-wrap: wrap;
   justify-content: flex-start;
@@ -46,9 +53,20 @@
   padding: 24px;
   border-radius: 8px;
   background: var(--mat-sys-surface, #fff);
+  // the text follows the box, or dark mode puts light text on this light page
+  color: var(--mat-sys-on-surface, #000);
   font-family: Kalimati, 'Noto Sans Devanagari', Mangal, sans-serif;
 
   ::ng-deep table {
     border-collapse: collapse;
+  }
+
+  // The app shades every other table row (dark in dark mode, with !important); the printed page has no shading.
+  // nth-child(n) only makes this rule outrank the theme's.
+  ::ng-deep table tbody tr:nth-child(n),
+  ::ng-deep th,
+  ::ng-deep td {
+    background-color: transparent !important;
+    color: inherit;
   }
 }
