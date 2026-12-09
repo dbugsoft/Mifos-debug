@@ -7472,8 +7472,6 @@
     "Due tomorrow": "भोलि",
     "One day late": "१ दिन ढिला",
     "officer": {
-      "workingAs": "अनुपालन अधिकृतको काम गर्ने: {{name}}",
-      "workingAsActing": "{{until}} सम्म {{name}} ले अनुपालन अधिकृतको काम गर्दै हुनुहुन्छ",
       "FIU-Nepal told": "वित्तीय जानकारी इकाईलाई जानकारी",
       "Department told": "विभागलाई जानकारी",
       "noOfficer": "अनुपालन अधिकृत अभिलेख गरिएको छैन।",
