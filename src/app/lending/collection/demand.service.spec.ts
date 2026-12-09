@@ -10,7 +10,17 @@ import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { SILENT_ERRORS } from 'app/core/http/error-handler.interceptor';
-import { DemandService, NOT_ACTIVE, demandWithNulls, errorCode, needsAction, rowWithNulls } from './demand.service';
+import {
+  DemandPage,
+  DemandService,
+  NOT_ACTIVE,
+  allCountAfter,
+  demandWithNulls,
+  errorCode,
+  needsAction,
+  rowWithNulls,
+  takesNewRows
+} from './demand.service';
 
 describe('DemandService', () => {
   let service: DemandService;
@@ -125,5 +135,28 @@ describe('demand answers', () => {
     });
     expect(errorCode(refused)).toBe(NOT_ACTIVE);
     expect(errorCode(new Error('x'))).toBeUndefined();
+  });
+});
+
+describe('the demand rules', () => {
+  it('takes new steps and promises only on an active loan, and leaves an unknown status to the backend', () => {
+    expect(takesNewRows(300)).toBe(true);
+    expect(takesNewRows(null)).toBe(true);
+    expect(takesNewRows(undefined)).toBe(true);
+    [
+      200,
+      303,
+      304,
+      600,
+      601,
+      602,
+      700
+    ].forEach((status) => expect(takesNewRows(status)).toBe(false));
+  });
+
+  it('counts "All" by the list total, which holds loans with no step due yet, and keeps it while a step is chosen', () => {
+    const page: DemandPage = { counts: { MISSED: 2, FINAL: 1 }, total: 5, rows: [] };
+    expect(allCountAfter('', page, 0)).toBe(5);
+    expect(allCountAfter('FINAL', { ...page, total: 1 }, 5)).toBe(5);
   });
 });

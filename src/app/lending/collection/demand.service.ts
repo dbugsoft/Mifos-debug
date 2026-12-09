@@ -247,6 +247,22 @@ export function stepLabel(
   return words !== key ? words : (steps.find((s) => s.code === code)?.label ?? code);
 }
 
+/** Fineract's status of an active (paid out, not closed) loan: the only one the backend takes new demand rows on. */
+const ACTIVE = 300;
+
+/** Whether a loan takes new steps and promises; an unknown status leaves the decision to the backend. */
+export function takesNewRows(status: number | null | undefined): boolean {
+  return status == null || status === ACTIVE;
+}
+
+/**
+ * The "All" count after a list answer: its total while every step is shown, else the count kept from before. Not the
+ * step counts added up: a loan with no step due yet is in the total but in no count.
+ */
+export function allCountAfter(step: string, page: DemandPage, before: number): number {
+  return step ? before : page.total;
+}
+
 /** A row whose step due now has not been done yet: the list makes it stand out. */
 export function needsAction(row: DemandRow): boolean {
   return !!row.stepDue && !row.stepDueDone;

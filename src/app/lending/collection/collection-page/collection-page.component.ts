@@ -26,6 +26,7 @@ import {
 import { Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslateService } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { grouped } from 'app/coop-dashboard/coop-format';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -38,6 +39,7 @@ import {
   DemandService,
   DemandStep,
   LetterColour,
+  allCountAfter,
   needsAction,
   stepLabel
 } from '../demand.service';
@@ -114,8 +116,10 @@ export class CollectionPageComponent implements OnInit {
 
   /** Every step of the policy, in its order, as the counts give them. */
   readonly stepCodes = computed(() => Object.keys(this.page().counts));
-  /** Every loan the filters find, whatever its step: the counts do not follow the chosen step. */
-  readonly allCount = computed(() => Object.values(this.page().counts).reduce((sum, n) => sum + n, 0));
+  /** Every loan the filters find, whatever its step (`allCountAfter`). */
+  readonly allCount = signal(0);
+  /** The list asked for last; a new filter cancels it, so an older answer never replaces a newer one. */
+  private loading$?: Subscription;
 
   private readonly hasStaffRecord = !!this.auth.getCredentials()?.staffId;
   readonly officer = new FormControl<string>(this.hasStaffRecord ? ME : EVERYONE);
@@ -160,7 +164,8 @@ export class CollectionPageComponent implements OnInit {
 
   load(): void {
     this.loading.set(true);
-    this.demand
+    this.loading$?.unsubscribe();
+    this.loading$ = this.demand
       .list({
         step: this.step() || undefined,
         officer: this.officer.value || undefined,
@@ -173,6 +178,7 @@ export class CollectionPageComponent implements OnInit {
       .subscribe({
         next: (page) => {
           this.page.set(page);
+          this.allCount.set(allCountAfter(this.step(), page, this.allCount()));
           this.failed.set(false);
           this.loading.set(false);
         },

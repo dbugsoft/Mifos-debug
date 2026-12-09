@@ -20,10 +20,7 @@ import { FileTabsComponent } from '../../files/file-tabs/file-tabs.component';
 import { LoanFile, LoanFileService } from '../../files/loan-file.service';
 import { injectHasPermission } from '../../permissions';
 import { DemandDialogComponent, DemandDialogData, DemandDialogResult } from '../demand-dialog/demand-dialog.component';
-import { Demand, DemandEvent, DemandService, NOT_ACTIVE, stepLabel } from '../demand.service';
-
-/** Fineract's loan status for an active (paid out, not closed) loan: the only one that takes new demand rows. */
-const ACTIVE = 300;
+import { Demand, DemandEvent, DemandService, NOT_ACTIVE, stepLabel, takesNewRows } from '../demand.service';
 
 /**
  * A loan's Demand tab (fineract-dbug #476, part of #354): the policy's steps as a line, each done in this spell (with
@@ -60,10 +57,7 @@ export class DemandTabComponent implements OnInit {
   /** The backend refused a new row: the loan is closed, written off or not paid out yet. */
   private readonly refusedAsNotActive = signal(false);
 
-  readonly notActive = computed(() => {
-    const status = this.file()?.status;
-    return this.refusedAsNotActive() || (status != null && status !== ACTIVE);
-  });
+  readonly notActive = computed(() => this.refusedAsNotActive() || !takesNewRows(this.file()?.status));
 
   readonly mayRecord = computed(() => this.hasPermission('UPDATE_LOANDEMAND') && !this.notActive());
 

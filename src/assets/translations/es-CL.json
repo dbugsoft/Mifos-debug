@@ -7983,7 +7983,7 @@
       "recordedOnBy": "Recorded on {{date}} by {{name}}"
     },
     "stage": {
-      "ACTIVE": "Active",
+      "ACTIVE": "Paid out",
       "CLOSED": "Closed",
       "WRITTEN_OFF": "Written off",
       "REJECTED": "Rejected",
