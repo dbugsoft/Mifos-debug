@@ -1,1 +1,0 @@
-import{i as e}from"./chunk-3MX3VG7G.js";import{g as o}from"./chunk-P7HBC3MT.js";var n=o(e());function i(s){let t=String(s.businessDateConfig)==="true"?(0,n.default)(s.businessDate):null;return(t?.isValid()?t:(0,n.default)()).startOf("day")}export{i as a};
