@@ -13,6 +13,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
+import { SettingsService } from 'app/settings/settings.service';
 import { DemandService, NOT_ACTIVE, demandWithNulls } from '../demand.service';
 import { DemandDialogComponent, DemandDialogData } from './demand-dialog.component';
 
@@ -44,13 +45,20 @@ describe('DemandDialogComponent', () => {
         provideHttpClientTesting(),
         { provide: MAT_DIALOG_DATA, useValue: data },
         { provide: MatDialogRef, useValue: { close } },
-        { provide: DemandService, useValue: demand }
+        { provide: DemandService, useValue: demand },
+        { provide: SettingsService, useValue: { businessDate: new Date(2026, 11, 5) } }
       ]
     });
     fixture = TestBed.createComponent(DemandDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
+
+  it('counts today and the promise week from the business date, not the computer date', () => {
+    create('promise');
+    expect(component.today).toEqual(new Date(2026, 11, 5));
+    expect(component.promiseForm.value.date).toEqual(new Date(2026, 11, 12));
+  });
 
   it('records the step due, with the day as yyyy-MM-dd and an empty reference as null', () => {
     create('step');

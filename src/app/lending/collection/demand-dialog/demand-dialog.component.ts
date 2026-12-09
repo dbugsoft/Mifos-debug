@@ -11,8 +11,10 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import moment from 'moment';
+import { SettingsService } from 'app/settings/settings.service';
 import { NepaliDateInputComponent } from 'app/shared/nepali-date-input/nepali-date-input.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { businessToday } from '../../appraisal/appraisal.service';
 import {
   CHANNELS,
   Channel,
@@ -63,7 +65,8 @@ export class DemandDialogComponent {
   private translate = inject(TranslateService);
 
   readonly channels = CHANNELS;
-  readonly today = moment().startOf('day').toDate();
+  /** The business date, as the backend checks "not in the future" and "today or later". */
+  readonly today = businessToday(inject(SettingsService).businessDate).toDate();
   readonly busy = signal(false);
 
   readonly stepForm = this.fb.group({
@@ -91,7 +94,7 @@ export class DemandDialogComponent {
 
   readonly promiseForm = this.fb.group({
     date: [
-      moment().startOf('day').add(PROMISE_DAYS_AHEAD, 'days').toDate() as Date | null,
+      moment(this.today).add(PROMISE_DAYS_AHEAD, 'days').toDate() as Date | null,
       Validators.required
     ],
     amount: [
