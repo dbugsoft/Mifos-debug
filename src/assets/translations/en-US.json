@@ -8838,7 +8838,11 @@
       "OFFER_ISSUED": "Offer letter issued",
       "OFFER_ACCEPTED": "Offer accepted",
       "OFFER_DECLINED": "Offer declined",
-      "OFFER_VOIDED": "Offer void"
+      "OFFER_VOIDED": "Offer void",
+      "HELD": "Property put on hold",
+      "MORTGAGED": "Property mortgaged",
+      "RELEASED": "Property released",
+      "INSURED": "Insurance recorded"
     },
     "documents": {
       "AUTO_DEBIT_REQUEST": "Member's signed request for auto-debit",
@@ -9230,7 +9234,10 @@
       "Note": "Note",
       "renewNote": "This replaces policy {{policy}} of {{insurer}}. Enter the new policy.",
       "insurerRequired": "Enter the insurer.",
-      "policyRequired": "Enter the policy number."
+      "policyRequired": "Enter the policy number.",
+      "introRecordOnly": "After approval, record what the land office and the insurer did for each property.",
+      "houseInsurance": "This property has a house: record its insurance.",
+      "saveFailed": "This could not be saved. Check the connection and try again."
     }
   },
   "organisationCategory": {
