@@ -50,11 +50,115 @@
   }
 }
 
+// This page's look: quiet cards with a plain header row, one strip of numbers, a table-like list.
+// Overrides the shared framed sections for this page only; colours from the theme variables.
+$line: var(--dk-border, rgb(127 127 127 / 22%));
+$muted: var(--mat-sys-on-surface-variant);
+
+.frame {
+  margin: 0;
+  padding: 0 0 4px;
+  border: 1px solid $line;
+  border-radius: 8px;
+  overflow: hidden;
+
+  > .legend {
+    position: static;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+    border-bottom: 1px solid $line;
+    border-radius: 0;
+    background: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  > .facts,
+  > .holders,
+  > .empty,
+  > button {
+    margin: 12px 20px;
+  }
+}
+
 // Today (fineract-dbug ADR 0060)
 .today-title {
-  margin: 0 0 12px;
-  font-size: 1.25rem;
-  font-weight: 500;
+  margin: 0;
+  color: $muted;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+// The four numbers as one strip, divided by thin lines; colour only where something is late or due.
+.tiles {
+  gap: 0;
+  border: 1px solid $line;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--mat-sys-surface, var(--dk-surface, #fff));
+
+  .tile {
+    gap: 4px;
+    padding: 16px 20px;
+    border: 0;
+    border-left: 1px solid $line;
+    border-radius: 0;
+    background: none;
+
+    &:first-child {
+      border-left: 0;
+    }
+
+    .label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .value {
+      font-size: 1.75rem;
+      font-weight: 600;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &.warn .label::before,
+    &.bad .label::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dk-warning, #c77700);
+    }
+
+    &.bad {
+      .label::before {
+        background: var(--dk-danger, #b3261e);
+      }
+
+      .value {
+        color: var(--dk-danger, #b3261e);
+      }
+    }
+  }
+
+  @media (width <= 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .tile:nth-child(odd) {
+      border-left: 0;
+    }
+
+    .tile:nth-child(n + 3) {
+      border-top: 1px solid $line;
+    }
+  }
 }
 
 button.tile {
@@ -62,24 +166,29 @@ button.tile {
   text-align: left;
   cursor: pointer;
 
+  &:not(:disabled):hover {
+    background: var(--dk-primary-soft, rgb(36 96 185 / 5%));
+  }
+
   &:disabled {
     cursor: default;
   }
 
   &.pressed {
-    outline: 2px solid var(--dk-primary, #2460b9);
-    outline-offset: -2px;
+    box-shadow: inset 0 -2px 0 var(--dk-primary, #2460b9);
+    background: var(--dk-primary-soft, rgb(36 96 185 / 6%));
   }
 }
 
 .legend .clear {
-  margin-left: 12px;
+  margin-left: auto;
   padding: 0;
   border: 0;
   background: none;
   color: var(--dk-primary, #2460b9);
   font: inherit;
   font-size: 0.8rem;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -92,24 +201,36 @@ button.tile {
 // kind | what to do | member | amount | due | button
 .line {
   display: grid;
-  grid-template-columns: 104px minmax(0, 2fr) minmax(0, 1.4fr) 110px 130px 96px;
-  gap: 12px;
+  grid-template-columns: 100px minmax(0, 1fr) 170px 110px 136px 88px;
+  gap: 16px;
   align-items: center;
-  padding: 10px 0;
-  border-top: 1px solid rgb(127 127 127 / 15%);
+  padding: 12px 20px;
+  border-top: 1px solid $line;
+  font-size: 0.875rem;
 
   &:first-child {
     border-top: 0;
   }
 
+  &:hover {
+    background: rgb(127 127 127 / 5%);
+  }
+
   .sub {
     display: block;
-    color: var(--mat-sys-on-surface-variant);
-    font-size: 0.75rem;
+    margin-top: 2px;
+    color: $muted;
+    font-size: 0.78rem;
+    font-weight: 400;
   }
 
   .go {
     justify-self: end;
+    white-space: nowrap;
+
+    --mat-button-outlined-container-height: 32px;
+    --mat-button-outlined-horizontal-padding: 14px;
+    --mat-button-outlined-outline-color: #{$line};
   }
 
   .amount {
@@ -125,6 +246,7 @@ button.tile {
       'member member amount'
       'due due go';
     gap: 6px 10px;
+    padding: 12px 16px;
 
     .kind {
       grid-area: kind;
@@ -161,23 +283,25 @@ button.tile {
 
 .kind {
   justify-self: start;
-  padding: 0 8px;
-  border-radius: 10px;
-  background: var(--dk-fill, rgb(127 127 127 / 15%));
-  color: var(--dk-text, inherit);
+  padding: 0 6px;
+  border: 1px solid $line;
+  border-radius: 4px;
+  color: $muted;
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 20px;
   white-space: nowrap;
 
   &.k-STR,
   &.k-SAR,
   &.k-MATCH {
+    border-color: var(--dk-danger-border, rgb(179 38 30 / 30%));
     background: var(--dk-danger-soft, #fdeceb);
     color: var(--dk-danger, #9f1f17);
   }
 
   &.k-TTR {
+    border-color: var(--dk-primary-border, rgb(36 96 185 / 30%));
     background: var(--dk-primary-soft, #e3ecfa);
     color: var(--dk-primary, #2460b9);
   }
