@@ -65,6 +65,12 @@
   }
 }
 
+.palette-close {
+  display: none;
+  flex-shrink: 0;
+  color: rgb(255 255 255 / 70%);
+}
+
 .palette-results {
   flex: 1;
   margin: 0;
@@ -193,5 +199,13 @@
 
   .palette-hint {
     display: none;
+  }
+
+  .palette-row {
+    padding: 0.5rem 0.5rem 0.5rem 1.125rem;
+  }
+
+  .palette-close {
+    display: inline-flex;
   }
 }

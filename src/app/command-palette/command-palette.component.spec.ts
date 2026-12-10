@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -6,6 +7,7 @@ import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faSearch } from '@fortawesome/free-solid-svg-icons';
 import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { ComplianceService } from 'app/compliance/compliance.service';
 import { environment } from '../../environments/environment';
 import { CommandPaletteComponent } from './command-palette.component';
 
@@ -35,6 +37,7 @@ describe('CommandPaletteComponent', () => {
       providers: [
         provideNoopAnimations(),
         { provide: Router, useValue: router },
+        { provide: ComplianceService, useValue: { access: signal({ showMenu: false, permissions: [] }) } },
         {
           provide: AuthenticationService,
           useValue: { getCredentials: () => ({ permissions: [

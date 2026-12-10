@@ -3,6 +3,7 @@
  * Pure functions: no Angular, so the rules are tested on their own.
  */
 import type { NavSection } from 'app/core/shell/sidenav/nav-items';
+import type { ComplianceAccess } from 'app/compliance/compliance.models';
 import { EXTRA_WORDS } from './extra-words';
 
 /** A page the palette can open. */
@@ -17,6 +18,8 @@ export interface PalettePage {
   permission?: string | string[];
   /** Other words staff use for it. */
   words: string[];
+  /** A Compliance page: shown only as the menu shows it (fineract-dbug ADR 0036). */
+  compliance?: boolean;
 }
 
 /** A route page from `pages.generated.json`. */
@@ -40,12 +43,26 @@ export function buildPages(sections: NavSection[], routes: RoutePage[]): Palette
     for (const item of section.items) {
       if (item.path) {
         const path = pathOf(item.path);
-        pages.set(path, { path, label: item.label, trail: [], permission: item.permission, words: [] });
+        pages.set(path, {
+          path,
+          label: item.label,
+          trail: [],
+          permission: item.permission,
+          words: [],
+          compliance: item.compliance
+        });
       }
       for (const child of item.children ?? []) {
         const path = pathOf(child.path);
         if (!pages.has(path)) {
-          pages.set(path, { path, label: child.label, trail: [item.label], permission: child.permission, words: [] });
+          pages.set(path, {
+            path,
+            label: child.label,
+            trail: [item.label],
+            permission: child.permission,
+            words: [],
+            compliance: item.compliance
+          });
         }
       }
     }
@@ -63,7 +80,8 @@ export function buildPages(sections: NavSection[], routes: RoutePage[]): Palette
       // shortcut: a page below a menu page takes that page's permission, which can be wider than its own;
       // the server still refuses the call. Upgrade when Mifos routes carry their own permissions.
       permission: parent?.permission,
-      words: []
+      words: [],
+      compliance: parent?.compliance || route.path === '/compliance' || route.path.startsWith('/compliance/')
     });
   }
   for (const page of pages.values()) {
@@ -86,6 +104,21 @@ export function canOpen(page: PalettePage, userPermissions: string[], rbacEnable
       (name.startsWith('READ_') && userPermissions.includes('ALL_FUNCTIONS_READ')) || userPermissions.includes(name)
     );
   });
+}
+
+/**
+ * Whether a Compliance page may be listed at all: as the menu does, only when the access answer offers the
+ * menu and one of the page's permissions is held by name (ALL_FUNCTIONS is not enough). Other pages: always.
+ */
+export function complianceShows(
+  page: PalettePage,
+  access: Pick<ComplianceAccess, 'showMenu' | 'permissions'>
+): boolean {
+  if (!page.compliance) return true;
+  if (!access.showMenu) return false;
+  if (page.permission === undefined) return true;
+  const held = access.permissions ?? [];
+  return [page.permission].flat().some((p) => held.includes(p));
 }
 
 /** Lower case, no accents or punctuation; Devanagari kept. */

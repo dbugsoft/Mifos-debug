@@ -1,7 +1,16 @@
 import { describe, it, expect } from '@jest/globals';
 import { navSections } from 'app/core/shell/sidenav/nav-items';
 import { ROUTE_PAGES } from './page-index/pages.generated';
-import { PalettePage, PageTexts, buildPages, canOpen, nearlySame, normalize, score } from './palette-pages';
+import {
+  PalettePage,
+  PageTexts,
+  buildPages,
+  canOpen,
+  complianceShows,
+  nearlySame,
+  normalize,
+  score
+} from './palette-pages';
 import { englishOf } from './command-palette.component';
 
 const pages = buildPages(navSections, ROUTE_PAGES);
@@ -44,6 +53,32 @@ describe('buildPages', () => {
 
   it('leaves out pages that need an id', () => {
     expect(pages.some((p) => p.path.includes(':'))).toBe(false);
+  });
+});
+
+describe('complianceShows', () => {
+  const compliance = pages.filter((p) => p.path === '/compliance' || p.path.startsWith('/compliance/'));
+  const shown = (permissions: string[], showMenu = true) =>
+    compliance.filter((p) => complianceShows(p, { showMenu, permissions })).map((p) => p.path);
+
+  it('marks every Compliance page, from the menu or the routes, and no other', () => {
+    expect(compliance.length).toBeGreaterThan(5);
+    expect(compliance.every((p) => p.compliance)).toBe(true);
+    expect(pages.filter((p) => p.compliance).length).toBe(compliance.length);
+  });
+
+  it('hides Compliance pages from an admin the menu hides them from, as ALL_FUNCTIONS is not enough', () => {
+    expect(shown(['ALL_FUNCTIONS'])).toEqual([]);
+    expect(shown(['READ_AMLCOMPLIANCE'], false)).toEqual([]);
+  });
+
+  it('shows a Compliance page when its permission is held by name and the menu is offered', () => {
+    expect(shown(['READ_AMLCOMPLIANCE'])).toContain('/compliance/alerts');
+  });
+
+  it('leaves other pages alone', () => {
+    const deposit = pages.find((p) => p.path === '/quick-deposit');
+    expect(complianceShows(deposit, { showMenu: false, permissions: [] })).toBe(true);
   });
 });
 

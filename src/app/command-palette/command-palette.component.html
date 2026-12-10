@@ -36,6 +36,16 @@
           autocomplete="off"
           spellcheck="false"
         />
+        <!-- On a phone the box fills the screen with no keyboard: this is the way out. -->
+        <button
+          mat-icon-button
+          class="palette-close"
+          type="button"
+          (click)="close()"
+          [attr.aria-label]="'labels.buttons.Close' | translate"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
       </div>
 
       <ul class="palette-results" id="palette-results" role="listbox">

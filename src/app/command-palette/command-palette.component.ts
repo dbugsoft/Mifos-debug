@@ -25,7 +25,8 @@ import { navSections } from 'app/core/shell/sidenav/nav-items';
 import { KeyboardShortcutsConfiguration } from 'app/keyboards-shortcut-config';
 import { environment } from '../../environments/environment';
 import { ROUTE_PAGES } from './page-index/pages.generated';
-import { PalettePage, PageTexts, buildPages, canOpen, score } from './palette-pages';
+import { ComplianceService } from 'app/compliance/compliance.service';
+import { PalettePage, PageTexts, buildPages, canOpen, complianceShows, score } from './palette-pages';
 
 /** A page as the palette shows it. */
 interface Result {
@@ -68,6 +69,7 @@ export class CommandPaletteComponent {
   private router = inject(Router);
   private translate = inject(TranslateService);
   private authentication = inject(AuthenticationService);
+  private compliance = inject(ComplianceService);
 
   private input = viewChild<ElementRef<HTMLInputElement>>('queryInput');
 
@@ -117,7 +119,8 @@ export class CommandPaletteComponent {
       this.close();
       return;
     }
-    this.results.set(this.pages.map((page) => this.result(page)));
+    const access = this.compliance.access();
+    this.results.set(this.pages.filter((page) => complianceShows(page, access)).map((page) => this.result(page)));
     this.query.set('');
     this.active.set(0);
     this.visible.set(true);

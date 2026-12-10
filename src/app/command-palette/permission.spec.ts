@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, it, expect } from '@jest/globals';
+import { describe, it, expect, beforeEach, afterEach } from '@jest/globals';
 import { HasPermissionDirective } from 'app/directives/has-permission/has-permission.directive';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { environment } from '../../environments/environment';
@@ -30,6 +30,11 @@ function directiveShows(userPermissions: string[], permission: string | string[]
 }
 
 describe('palette permission rule', () => {
+  // The directive reads this in its constructor; jest's environment has it off, which would show everything.
+  const rbac = environment.productionModeEnableRBAC;
+  beforeEach(() => (environment.productionModeEnableRBAC = true));
+  afterEach(() => (environment.productionModeEnableRBAC = rbac));
+
   it('agrees with mifosxHasPermission, so a change there fails here', () => {
     const cases: [
       string[],
@@ -78,7 +83,7 @@ describe('palette permission rule', () => {
       expect([
         user,
         permission,
-        canOpen(page, user, environment.productionModeEnableRBAC)
+        canOpen(page, user, true)
       ]).toEqual([
         user,
         permission,
