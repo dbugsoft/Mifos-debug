@@ -111,7 +111,8 @@ jobs:
             echo "PLESK_GIT_WEBHOOK_GROFINIX not set; skipping"
             exit 0
           fi
-          curl -fsS -X POST "$WEBHOOK" -o /dev/null
+          # -d '': Plesk answers 411 to a POST without a Content-Length.
+          curl -fsS -X POST -d '' "$WEBHOOK" -o /dev/null
           echo "Requested a pull from Plesk (grofinix)"
 
       - name: Verify the deployed builds are live
