@@ -81,7 +81,15 @@ export class SearchPageComponent {
     'details'
   ];
   /** Paginator for the table */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
+  private paginator: MatPaginator;
+  /**
+   * The paginator sits inside `@if (hasResults)`, so it exists only after the results arrive: connect it then
+   * (a static query left the table unpaged and the pager at "0 of 0").
+   */
+  @ViewChild(MatPaginator) set paginatorRef(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.dataSource && paginator) this.dataSource.paginator = paginator;
+  }
 
   hasResults = false;
 
@@ -97,6 +105,7 @@ export class SearchPageComponent {
       this.overload = data.searchResults.length > 200 ? true : false;
       if (this.overload) {
         this.dataSource = new MatTableDataSource(data.searchResults.slice(0, 200));
+        this.dataSource.paginator = this.paginator;
       }
       this.cdr.markForCheck();
     });
@@ -110,14 +119,14 @@ export class SearchPageComponent {
     switch (entity.entityType) {
       case 'CLIENT':
         this.router.navigate([
-          'clients',
+          'members',
           entity.entityId,
           'general'
         ]);
         break;
       case 'CLIENTIDENTIFIER':
         this.router.navigate([
-          'clients',
+          'members',
           entity.parentId,
           'general'
         ]);
@@ -136,7 +145,7 @@ export class SearchPageComponent {
         break;
       case 'SHARE':
         this.router.navigate([
-          'clients',
+          'members',
           entity.parentId,
           'shares-accounts',
           entity.entityId
@@ -145,7 +154,7 @@ export class SearchPageComponent {
       case 'SAVING':
         if (entity.subEntityType === 'depositAccountType.recurringDeposit') {
           this.router.navigate([
-            'clients',
+            'members',
             entity.parentId,
             'recurring-deposits-accounts',
             entity.entityId,
@@ -153,7 +162,7 @@ export class SearchPageComponent {
           ]);
         } else if (entity.subEntityType === 'depositAccountType.fixedDeposit') {
           this.router.navigate([
-            'clients',
+            'members',
             entity.parentId,
             'fixed-deposits-accounts',
             entity.entityId,
@@ -161,7 +170,7 @@ export class SearchPageComponent {
           ]);
         } else if (entity.subEntityType === 'depositAccountType.savingsDeposit') {
           this.router.navigate([
-            'clients',
+            'members',
             entity.parentId,
             'savings-accounts',
             entity.entityId,
@@ -171,7 +180,7 @@ export class SearchPageComponent {
         break;
       case 'LOAN':
         this.router.navigate([
-          'clients',
+          'members',
           entity.parentId,
           'loans-accounts',
           entity.entityId,
