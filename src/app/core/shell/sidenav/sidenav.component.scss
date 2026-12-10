@@ -246,8 +246,9 @@
   }
 }
 
-// Collapsed-sidebar menu of a module's pages (rendered in the overlay).
-::ng-deep .sidenav-flyout {
+// Collapsed-sidebar menu of a module's pages (rendered in the overlay). The panel class is named too, or Material's own
+// `min-width: 112px` on `.mat-mdc-menu-panel` wins over the min-width below.
+::ng-deep .mat-mdc-menu-panel.sidenav-flyout {
   min-width: 220px;
 
   .flyout-title {
@@ -259,6 +260,31 @@
   .active {
     font-weight: 600;
     color: var(--md-sys-color-primary, var(--dk-primary, #2460b9));
+  }
+
+  // A page's label and its count share one row: the label gives way with "..." (its full text is the tooltip) and the
+  // count keeps its size in one column at the right. The count rule is as specific as it needs to beat `.count` below.
+  .mat-mdc-menu-item-text {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+
+    .count {
+      position: static;
+      flex-shrink: 0;
+      margin-left: auto;
+      transform: none;
+    }
+  }
+
+  .flyout-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -293,10 +319,4 @@
     background: var(--dk-warning-soft, #fff0d1);
     color: var(--dk-warning, #7a4a00);
   }
-}
-
-.sidenav-flyout .count {
-  position: static;
-  margin-left: 8px;
-  transform: none;
 }

@@ -7871,6 +7871,8 @@
       },
       "termEvery": "Must be a multiple of {{every}}, the product's repayment interval.",
       "upTo": "Can borrow up to Rs {{amount}}",
+      "paymentFailed": "The payment cannot be worked out yet.",
+      "saveFailed": "The application could not be saved.",
       "payment": {
         "0": "About Rs {{amount}} a day",
         "1": "About Rs {{amount}} a week",

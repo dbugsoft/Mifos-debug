@@ -30,6 +30,13 @@ export class CoopPasswordChecklistComponent {
 
   @Input() email: string | null = '';
 
+  /** Once something is typed, show an unmet rule in red with a visible "(not yet)". */
+  @Input() showNotYet = false;
+
+  get typed(): boolean {
+    return !!this.password;
+  }
+
   get items(): ChecklistItem[] {
     const check = checkCoopPassword(this.password, this.email);
     const items: ChecklistItem[] = [

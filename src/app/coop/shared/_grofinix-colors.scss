@@ -1,0 +1,21 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+// The GroFiniX website's colours, for the cooperative sign-in and registration pages: deep navy with a soft green glow,
+// the logo's green for actions. Used only as light-theme fallbacks, so dark mode keeps its own theme colours.
+
+$navy: #172a46;
+$navy-deep: #12203a;
+$navy-text: #15253f;
+$green: #2e7d4f; // buttons (white text on it: about 5.2 : 1)
+$green-hover: #256a42;
+$green-link: #1f7a46; // links on white (about 5.4 : 1)
+$green-bright: #4cc47a; // accents on navy
+$green-glow: rgb(46 160 110 / 22%);
+$on-navy: #fff;
+$on-navy-soft: rgb(255 255 255 / 78%);

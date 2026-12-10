@@ -106,7 +106,9 @@
               [routerLinkActiveOptions]="{ exact: !!page.exact }"
               [class.place-active]="page.compliancePlace && page.compliancePlace === place()"
             >
-              {{ page.label | translate }}
+              <span class="flyout-label" [matTooltip]="page.label | translate" matTooltipPosition="after">{{
+                page.label | translate
+              }}</span>
               <ng-container *ngTemplateOutlet="count; context: { $implicit: page }"></ng-container>
             </a>
           }
@@ -165,6 +167,6 @@
 <!-- What waits in a compliance place (fineract-dbug ADR 0060): red when something is late, amber when due soon. -->
 <ng-template #count let-page>
   @if (countOf(page); as c) {
-    <span class="count" [class]="c.tone">{{ c.count }}</span>
+    <span class="count" [class]="c.tone">{{ c.count > 99 ? '99+' : c.count }}</span>
   }
 </ng-template>

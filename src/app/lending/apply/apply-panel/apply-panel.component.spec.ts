@@ -6,12 +6,12 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import moment from 'moment';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoanEligibilityService } from 'app/loans/loan-eligibility/loan-eligibility.service';
@@ -75,5 +75,72 @@ describe('ApplyPanelComponent: the application date', () => {
     const body = applicationWith('true', stale);
     expect(body['submittedOnDate']).toBe('2026-09-05');
     expect(body['expectedDisbursementDate']).toBe('2026-09-05');
+  });
+});
+
+/** What the panel says when Fineract refuses (QA of #352: a silent payment line, an alert over the title). */
+describe('ApplyPanelComponent: refusals', () => {
+  const product = {
+    repaymentEvery: 1,
+    repaymentFrequencyType: { id: 2 },
+    interestRatePerPeriod: 1,
+    productOptions: [] as { id: number; name: string }[]
+  };
+  const refusal = {
+    error: { errors: [{ defaultUserMessage: 'Expected disbursement date cannot be on a non working day' }] }
+  };
+
+  function panelWith(apply: Record<string, unknown>) {
+    TestBed.configureTestingModule({
+      imports: [
+        ApplyPanelComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        { provide: MAT_DIALOG_DATA, useValue: { clientId: 7 } },
+        { provide: MatDialogRef, useValue: { close: jest.fn() } },
+        { provide: ApplyService, useValue: { template: jest.fn(() => of(product)), ...apply } },
+        { provide: LoanEligibilityService, useValue: { check: jest.fn(() => of(null)) } },
+        { provide: LendingPolicyService, useValue: { get: jest.fn(() => of(null)) } },
+        {
+          provide: SettingsService,
+          useValue: {
+            businessDate: new Date(),
+            businessDateConfig: 'false',
+            dateFormat: 'yyyy-MM-dd',
+            language: { code: 'en' }
+          }
+        },
+        { provide: Dates, useValue: { formatDate: (d: Date) => moment(d).format('YYYY-MM-DD') } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ staffId: null as number | null }) } },
+        { provide: Router, useValue: { navigate: jest.fn() } }
+      ]
+    });
+    TestBed.overrideComponent(ApplyPanelComponent, { set: { template: '', imports: [] } });
+    const fixture = TestBed.createComponent(ApplyPanelComponent);
+    fixture.detectChanges();
+    const panel = fixture.componentInstance;
+    panel.form.patchValue({ productId: 3 });
+    panel.form.patchValue({ principal: 200000, term: 12 });
+    return panel;
+  }
+
+  it('says why the payment cannot be worked out, and clears it on the next change', fakeAsync(() => {
+    const panel = panelWith({ schedule: jest.fn(() => throwError(() => refusal)) });
+    tick(400);
+    expect(panel.payment()).toBeNull();
+    expect(panel.paymentError()).toBe('Expected disbursement date cannot be on a non working day');
+    panel.form.patchValue({ term: 6 });
+    expect(panel.paymentError()).toBeNull();
+    tick(400);
+  }));
+
+  it('shows a refused save in the panel and stays open', () => {
+    const create = jest.fn(() => throwError(() => refusal));
+    const panel = panelWith({ schedule: jest.fn(() => of(null)), create });
+    panel.save();
+    expect(create).toHaveBeenCalled();
+    expect(panel.saveError()).toBe('Expected disbursement date cannot be on a non working day');
+    expect(panel.saving()).toBe(false);
   });
 });
