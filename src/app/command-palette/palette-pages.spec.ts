@@ -51,6 +51,15 @@ describe('buildPages', () => {
     expect(loanProducts.trail).toEqual(['Products']);
   });
 
+  it('gives a page the icon of its sidebar module, and a route page the icon of the menu page above it', () => {
+    const accounting = navSections.flatMap((s) => s.items).find((m) => m.label === 'labels.menus.Accounting');
+    const coa = pages.find((p) => p.path === '/accounting/chart-of-accounts');
+    expect(coa.icon).toBe(accounting.icon);
+    const loanProducts = pages.find((p) => p.path === '/products/loan-products');
+    expect(loanProducts.icon).toBe(pages.find((p) => p.path === '/products').icon);
+    expect(pages.every((p) => typeof p.icon === 'string' && p.icon !== '')).toBe(true);
+  });
+
   it('leaves out pages that need an id', () => {
     expect(pages.some((p) => p.path.includes(':'))).toBe(false);
   });
@@ -88,6 +97,7 @@ describe('canOpen', () => {
     label: 'X',
     trail: [],
     words: [],
+    icon: 'description',
     permission
   });
 

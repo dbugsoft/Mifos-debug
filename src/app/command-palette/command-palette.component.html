@@ -20,7 +20,7 @@
       (click)="$event.stopPropagation()"
     >
       <div class="palette-row">
-        <fa-icon icon="search" class="palette-icon"></fa-icon>
+        <mat-icon class="palette-icon">search</mat-icon>
         <input
           #queryInput
           class="palette-input"
@@ -64,6 +64,9 @@
             (mouseenter)="active.set(i)"
             (click)="choose(i)"
           >
+            <mat-icon class="palette-item-icon" fontSet="material-symbols-outlined">{{
+              r.open ? r.page.icon : 'lock'
+            }}</mat-icon>
             <div class="palette-item-main">
               <span class="palette-name">{{ r.texts.name }}</span>
               @if (r.texts.trail) {
@@ -71,7 +74,6 @@
               }
               @if (!r.open) {
                 <span class="palette-locked">
-                  <mat-icon>lock</mat-icon>
                   {{ 'commandPalette.Locked' | translate: { permission: lockedBy(r.page) } }}
                 </span>
               }
@@ -94,7 +96,7 @@
             (mouseenter)="active.set(shown().length)"
             (click)="choose(shown().length)"
           >
-            <mat-icon>person_search</mat-icon>
+            <mat-icon class="palette-item-icon" fontSet="material-symbols-outlined">person_search</mat-icon>
             <span class="palette-name">{{ 'commandPalette.Find members' | translate: { query: query().trim() } }}</span>
           </li>
         }

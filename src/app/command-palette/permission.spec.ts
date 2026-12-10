@@ -79,7 +79,7 @@ describe('palette permission rule', () => {
       user,
       permission
     ] of cases) {
-      const page: PalettePage = { path: '/x', label: 'X', trail: [], words: [], permission };
+      const page: PalettePage = { path: '/x', label: 'X', trail: [], words: [], permission, icon: 'description' };
       expect([
         user,
         permission,

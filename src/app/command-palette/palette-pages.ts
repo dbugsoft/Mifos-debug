@@ -20,7 +20,12 @@ export interface PalettePage {
   words: string[];
   /** A Compliance page: shown only as the menu shows it (fineract-dbug ADR 0036). */
   compliance?: boolean;
+  /** Material Symbols icon of its sidebar module, so a result looks like its menu entry. */
+  icon: string;
 }
+
+/** Icon for a page the sidebar does not hold. */
+export const DEFAULT_ICON = 'description';
 
 /** A route page from `pages.generated.json`. */
 export interface RoutePage {
@@ -49,7 +54,8 @@ export function buildPages(sections: NavSection[], routes: RoutePage[]): Palette
           trail: [],
           permission: item.permission,
           words: [],
-          compliance: item.compliance
+          compliance: item.compliance,
+          icon: item.icon
         });
       }
       for (const child of item.children ?? []) {
@@ -61,7 +67,8 @@ export function buildPages(sections: NavSection[], routes: RoutePage[]): Palette
             trail: [item.label],
             permission: child.permission,
             words: [],
-            compliance: item.compliance
+            compliance: item.compliance,
+            icon: item.icon
           });
         }
       }
@@ -81,7 +88,8 @@ export function buildPages(sections: NavSection[], routes: RoutePage[]): Palette
       // the server still refuses the call. Upgrade when Mifos routes carry their own permissions.
       permission: parent?.permission,
       words: [],
-      compliance: parent?.compliance || route.path === '/compliance' || route.path.startsWith('/compliance/')
+      compliance: parent?.compliance || route.path === '/compliance' || route.path.startsWith('/compliance/'),
+      icon: parent?.icon ?? DEFAULT_ICON
     });
   }
   for (const page of pages.values()) {
