@@ -74,13 +74,19 @@ export class TemplatesService {
           switchMap(() => this.withGuarantors(sources['loan'], scope['loanId'] ?? (sources['loan'] as any)?.id)),
           map(() => {
             if (!('todayBs' in values)) {
-              values['todayBs'] = this.bsCalendar.formatLong(this.bsCalendar.todayBs());
+              // a printed document keeps the month names it always had, whatever the clerk's screen language
+              values['todayBs'] = this.bsCalendar.formatLong(this.bsCalendar.todayBs(), false);
             }
             if (!('annexNumber' in values)) {
               values['annexNumber'] = annexNumberOf(template.name);
             }
-            addComputedFields(values, (date) => this.bsCalendar.formatLong(this.bsCalendar.toBs(date as any)), sources);
-            return renderTemplate(template.text, expandArrays(values));
+            addComputedFields(
+              values,
+              (date) => this.bsCalendar.formatLong(this.bsCalendar.toBs(date as any), false),
+              sources
+            );
+            // filled values sit on a dotted line, as on the paper form
+            return renderTemplate(template.text, expandArrays(values), true, true);
           })
         );
       })

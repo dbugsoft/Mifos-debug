@@ -46,7 +46,9 @@
               <span class="notification-text">{{ notification.content }}</span>
               <span class="unread-indicator">●</span>
             </div>
-            <span class="notification-time">{{ notification.createdAt }}</span>
+            <span class="notification-time"
+              >{{ notification.createdAt?.slice(0, 10) | adToBs }} {{ notification.createdAt?.slice(11, 16) }}</span
+            >
           </button>
         }
 
@@ -55,7 +57,9 @@
             <div class="notification-content">
               <span class="notification-text">{{ notification.content }}</span>
             </div>
-            <span class="notification-time">{{ notification.createdAt }}</span>
+            <span class="notification-time"
+              >{{ notification.createdAt?.slice(0, 10) | adToBs }} {{ notification.createdAt?.slice(11, 16) }}</span
+            >
           </button>
         }
       </div>

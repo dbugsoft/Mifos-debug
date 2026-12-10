@@ -62,6 +62,29 @@
 
     <mifosx-file-tabs [loanId]="f.loanId" />
 
+    <!-- both cards read their data once, so a new loan on this page must build them again -->
+    @for (loanId of [f.loanId]; track loanId) {
+      <!-- after payout the offer stays, read only -->
+      @if (f.stage === 'APPROVED' || f.stage === 'ACTIVE') {
+        <mifosx-loan-offer [loanId]="loanId" [clientId]="f.clientId" [registerNumber]="f.registerNumber" />
+      }
+      @if (f.stage === 'APPROVED') {
+        <mifosx-loan-payout
+          [loanId]="loanId"
+          [clientId]="f.clientId"
+          (paidOut)="reload()"
+          (fileChanged)="file.set($event)"
+        />
+      }
+      @if (f.stage === 'ACTIVE') {
+        <mat-card class="section">
+          <mat-card-content>
+            <mifosx-loan-auto-debit [loanId]="loanId" [clientId]="f.clientId" (fileChanged)="file.set($event)" />
+          </mat-card-content>
+        </mat-card>
+      }
+    }
+
     <mat-card class="section">
       <mat-card-content>
         <h3>{{ 'lending.file.Security' | translate }}</h3>
@@ -183,6 +206,20 @@
         }
       </mat-card-content>
     </mat-card>
+
+    <!-- the loan's papers, printed here so the clerk need not leave the file (shortcut: one picker for every step,
+         until the papers become lines of the checklist, ADR-0077) -->
+    @if (papers(); as p) {
+      <mat-card class="section">
+        <mat-card-content>
+          <h3>{{ 'lending.file.Papers' | translate }}</h3>
+          <p class="hint papers-hint">{{ 'lending.file.papersHint' | translate }}</p>
+          @for (loanId of [f.loanId]; track loanId) {
+            <mifosx-loan-screen-reports [dataObject]="p" [embedded]="true" />
+          }
+        </mat-card-content>
+      </mat-card>
+    }
 
     <mat-card class="section">
       <mat-card-content>

@@ -9,7 +9,7 @@
 <div class="registration-form-card">
   <div class="registration-header">
     <h1>Create Account</h1>
-    <p>Register to create your cooperative account.</p>
+    <p>Register to create your GroFiniX cooperative account.</p>
   </div>
 
   @if (successMessage) {
@@ -122,14 +122,14 @@
       </div>
 
       <p id="password-help" class="password-help">
-        This password also opens your cooperative's banking system, but only once: at that first sign-in you will choose
-        a new password with stricter rules (upper and lower case letters, a number, a symbol, and no spaces). Make this
-        one strong too. A short sentence works well here.
+        <strong>Note:</strong> this password also opens your cooperative's banking system once; there you will set a
+        stronger one.
       </p>
 
       <mifosx-coop-password-checklist
         [password]="registrationForm.controls.password.value"
         [email]="registrationForm.controls.email.value"
+        [showNotYet]="true"
       ></mifosx-coop-password-checklist>
 
       @if (registrationForm.controls.password.touched && registrationForm.controls.password.hasError('required')) {

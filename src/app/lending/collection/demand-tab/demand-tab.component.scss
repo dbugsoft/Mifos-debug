@@ -1,0 +1,295 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+@use '../demand-colours' as *;
+
+// Same frameless page as the other tabs of a loan file.
+.container {
+  display: block;
+  width: 90%;
+  max-width: 84rem;
+  margin: 0 auto 24px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+mat-progress-bar {
+  margin-bottom: 8px;
+}
+
+.section {
+  margin-bottom: 16px;
+
+  h3 {
+    margin: 0 0 16px;
+  }
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+.note {
+  margin: 0 0 16px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  color: var(--dk-text-2, #3f4448);
+  background: var(--dk-surface-2, #eceff1);
+}
+
+.muted,
+.sub {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.sub {
+  display: block;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 0;
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.75rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+// The policy's steps in order, as a line that wraps; on a phone, one under the other.
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    border: 1px solid var(--dk-border, #cfd8dc);
+    border-radius: 8px;
+
+    &.done {
+      border-color: var(--dk-success-border, #a5d6a7);
+      background: var(--dk-success-soft, #e3f3e6);
+    }
+
+    &.due {
+      border-color: var(--dk-warning-border, #e0b100);
+      background: var(--dk-warning-soft, #fff1cc);
+    }
+  }
+
+  .step-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+
+  .when {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.875rem;
+  }
+}
+
+// The history, newest first: each row an icon by its kind, what happened, its details, the note, and who and when.
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--dk-border, #e2e8f0);
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: var(--dk-text-2, #3f4448);
+    background: var(--dk-surface-2, #eceff1);
+
+    mat-icon {
+      width: 20px;
+      height: 20px;
+      font-size: 20px;
+    }
+  }
+
+  &[data-kind='STEP'] .icon {
+    color: var(--dk-primary, #2460b9);
+    background: var(--dk-primary-soft, #e8f0fb);
+  }
+
+  &[data-kind='PROMISE'] .icon {
+    color: var(--dk-success, #1b6b2a);
+    background: var(--dk-success-soft, #e3f3e6);
+  }
+
+  &[data-kind='VOID'] .icon {
+    color: var(--dk-danger, #b3261e);
+    background: var(--dk-danger-soft, #fbe9e7);
+  }
+
+  .body {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+
+    strong {
+      font-weight: 600;
+    }
+  }
+
+  .kind {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .facts-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin: 8px 0 0;
+
+    > div {
+      display: flex;
+      gap: 4px;
+    }
+
+    dt {
+      color: var(--mat-sys-on-surface-variant);
+
+      &::after {
+        content: ':';
+      }
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 500;
+    }
+  }
+
+  .note-text {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--dk-border-strong, #90a4ae);
+    border-radius: 0 8px 8px 0;
+    background: var(--dk-surface-2, #f4f6f8);
+    white-space: pre-line;
+  }
+
+  .by {
+    margin: 8px 0 0;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.8125rem;
+  }
+
+  // A voided row stays on record, faded, its headline struck through.
+  &.voided {
+    opacity: 0.64;
+
+    .title strong {
+      text-decoration: line-through;
+    }
+  }
+}
+
+.chip {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dk-text-2, #3f4448);
+  background: var(--dk-surface-2, #eceff1);
+
+  &.on {
+    color: var(--dk-success, #1b6b2a);
+    background: var(--dk-success-soft, #e3f3e6);
+  }
+
+  &.missed {
+    color: var(--dk-danger, #b3261e);
+    background: var(--dk-danger-soft, #fbe9e7);
+  }
+}
+
+// On a phone: a smaller icon, and each detail on its own line.
+@media (width <= 600px) {
+  .event {
+    gap: 12px;
+
+    .icon {
+      width: 32px;
+      height: 32px;
+
+      mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+      }
+    }
+
+    .facts-line {
+      flex-direction: column;
+    }
+  }
+}

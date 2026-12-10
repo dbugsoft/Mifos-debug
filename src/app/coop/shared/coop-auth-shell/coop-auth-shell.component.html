@@ -6,63 +6,106 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="auth-shell">
-  <!-- =========================
+<div class="auth-stage">
+  <div class="auth-shell">
+    <!-- =========================
        LEFT HERO - 50%
   ========================= -->
-  <div class="hero-panel">
-    <div class="hero-content">
-      <span class="hero-eyebrow"> Welcome to </span>
+    <div class="hero-panel">
+      <!-- The same faded bank building and green wave as the staff sign-in page (/login) -->
+      <img class="hero-art" src="assets/images/login-bank.svg" alt="" aria-hidden="true" />
+      <div class="hero-content">
+        <!-- The GroFiniX logo, as in the app's sidebar and sign-in page (white letters for a dark background). -->
+        <div class="hero-brand">
+          <img class="hero-logo" src="assets/images/grofinix-dark.png" alt="GroFiniX" />
+        </div>
 
-      <div class="hero-icon">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M3 21h18"></path>
-          <path d="M5 21V9l7-5 7 5v12"></path>
-          <path d="M9 21v-6h6v6"></path>
-          <path d="M9 9h.01M12 9h.01M15 9h.01M9 13h.01M15 13h.01"></path>
-        </svg>
+        <div class="hero-tagline">
+          <span>Smart Finance. Stronger Institutions.</span>
+        </div>
+
+        <div class="hero-main">
+          <h1 class="hero-title">
+            Welcome to Integrated Financial Management &amp;
+            <span class="hero-title-accent">Core Banking Platform</span>
+          </h1>
+
+          <p class="hero-description">
+            Empowering cooperatives and microfinance institutions with an integrated platform for smarter financial
+            management, streamlined operations, and better member experiences.
+          </p>
+
+          <p class="hero-unified">One unified platform for complete financial and institutional management.</p>
+
+          <ul class="hero-features">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="m8 12.5 2.8 2.7L16 9.8" /></svg
+              >Customer &amp; Member Management
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="m8 12.5 2.8 2.7L16 9.8" /></svg
+              >KYC &amp; Compliance
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="m8 12.5 2.8 2.7L16 9.8" /></svg
+              >Savings &amp; Deposits
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="m8 12.5 2.8 2.7L16 9.8" /></svg
+              >Lending &amp; Repayments
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="m8 12.5 2.8 2.7L16 9.8" /></svg
+              >Shares &amp; Dividends
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="m8 12.5 2.8 2.7L16 9.8" /></svg
+              >Accounting &amp; Finance
+            </li>
+          </ul>
+        </div>
+
+        <p class="hero-motto">Build Better. Grow with Purpose. Manage with Confidence.</p>
       </div>
-
-      <h1 class="hero-brand">GroFiniX</h1>
-
-      <p class="hero-description">
-        Empowering cooperatives with smarter management, streamlined operations, and better member experiences.
-      </p>
-
-      <div class="hero-tagline">
-        <span>Build Better.</span>
-        <span>Manage with Confidence.</span>
-        <span>Grow with Purpose.</span>
-      </div>
+      <svg class="hero-wave" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="coop-auth-wave" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#1fbf75" stop-opacity="0" />
+            <stop offset="1" stop-color="#1fbf75" stop-opacity="0.9" />
+          </linearGradient>
+        </defs>
+        <path d="M0 120 C 180 120 300 40 600 10 L600 120 Z" fill="url(#coop-auth-wave)" />
+      </svg>
     </div>
-  </div>
 
-  <!-- =========================
+    <!-- =========================
        RIGHT SIDE - 50%
   ========================= -->
-  <div class="right-panel">
-    <div class="auth-panel">
-      <router-outlet hidden></router-outlet>
-    </div>
-
-    <!-- FOOTER ONLY ON RIGHT -->
-    <div class="copyright-footer">
-      <span> © 2026 GroFiniX. All rights reserved. </span>
-
-      <span>
-        Developed by
-        <a href="https://dibugsoft.com/" target="_blank" rel="noopener noreferrer">
-          <strong>Debugsoft</strong>
-        </a>
-      </span>
+    <div class="right-panel">
+      <div class="auth-panel">
+        <router-outlet hidden></router-outlet>
+      </div>
     </div>
   </div>
 </div>
+
+<!-- Full-width navy bar at the bottom of the page, as on /login -->
+<footer class="copyright-footer">
+  <span>© 2026 GroFiniX. All rights reserved.</span>
+  <span>
+    Developed by
+    <a href="https://dibugsoft.com/" target="_blank" rel="noopener noreferrer">Debugsoft</a>
+  </span>
+</footer>

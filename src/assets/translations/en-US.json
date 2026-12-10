@@ -1,4 +1,5 @@
 ﻿{
+  "error.msg.lending.autodebit.consent.invalid": "Record the member's signed request first.",
   "APP_NAME": "GroFiniX",
   "APP_FULL_NAME": "Integrated Financial Management & Core Banking Platform",
   "Logged in as": "Logged in as",
@@ -6281,6 +6282,7 @@
     "What": "What",
     "Who can see compliance data": "Who can see compliance data",
     "You have no compliance access": "Compliance is open only to roles given the compliance permissions.",
+    "notOpenToRole": "This page is not open to your role.",
     "goAML files": "goAML files",
     "transactions count": "{{count}} transaction(s)",
     "cashClass": {
@@ -7468,8 +7470,6 @@
     "Due tomorrow": "Due tomorrow",
     "One day late": "1 day late",
     "officer": {
-      "workingAs": "Working as compliance officer: {{name}}",
-      "workingAsActing": "{{name}} is covering for the compliance officer until {{until}}",
       "FIU-Nepal told": "FIU-Nepal told",
       "Department told": "Department told",
       "noOfficer": "No compliance officer is on record.",
@@ -8645,11 +8645,26 @@
     }
   },
   "lending": {
+    "autoDebit": {
+      "Title": "Auto-debit",
+      "Collect": "Collect instalments from this account",
+      "On from": "Instalments are collected from",
+      "No request": "Auto-debit is on but the member's signed request is not on the loan file.",
+      "Request recorded": "Member's signed request recorded",
+      "Request needed": "Record the member's signed request first.",
+      "Record request": "Record signed request",
+      "Switch on": "Switch on for"
+    },
     "Lending": "Lending",
     "stage": {
       "DOCUMENTS": "Documents",
       "APPRAISAL": "Appraisal",
-      "APPROVED": "Approved"
+      "APPROVED": "Approved",
+      "ACTIVE": "Paid out",
+      "CLOSED": "Closed",
+      "WRITTEN_OFF": "Written off",
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
     },
     "security": {
       "ANY": "Any loan",
@@ -8684,7 +8699,85 @@
         "APPROVED": "No approved loans waiting for payout."
       }
     },
+    "payout": {
+      "Pay out": "Pay out",
+      "Loading": "Loading the member's savings accounts…",
+      "No account": "The member has no active savings account to pay out to.",
+      "Amount to pay out": "Amount to pay out",
+      "Savings account": "Savings account",
+      "Pay out date": "Pay out date",
+      "Linked hint": "The loan pays out into the savings account it is linked to.",
+      "No link": "This loan is not linked to a savings account, so it cannot be paid out to savings.",
+      "Could not load": "The payout details could not be loaded.",
+      "Link not active": "The savings account this loan is linked to is not active, so it cannot be paid out."
+    },
+    "offer": {
+      "hold": {
+        "HOLD": "Hold",
+        "MORTGAGE": "Mortgage"
+      },
+      "reasonRequired": "Enter the reason for declining the offer.",
+      "Could not load": "The offer could not be loaded.",
+      "Offer letter": "Offer letter",
+      "Issue offer": "Issue offer",
+      "state": {
+        "NONE": "Not issued",
+        "ISSUED": "Issued",
+        "ACCEPTED": "Accepted",
+        "DECLINED": "Declined",
+        "VOID": "Void"
+      },
+      "Void hint": "The loan has changed since the letter was issued. Issue a new offer.",
+      "No signed copy": "No signed copy",
+      "Accepted on": "Accepted on",
+      "Signed on": "Signed on",
+      "Letter no": "Letter no.",
+      "Date": "Date",
+      "Title": "Offer of loan (approval letter)",
+      "Loan account": "Loan account",
+      "Purpose": "Purpose",
+      "Amount asked": "Amount asked",
+      "Amount approved": "Amount approved",
+      "Approved on": "Approved on",
+      "Interest rate": "Interest rate (yearly)",
+      "Term": "Term",
+      "Instalments": "Instalments",
+      "Expected payout": "Expected payout date",
+      "Payout date note": "The dates below are for payout on this day; if the loan is paid out on another day, Fineract works them out again from that day.",
+      "First due": "First due date",
+      "Last due": "Last due date",
+      "Instalment": "Instalment",
+      "See schedule": "See the schedule",
+      "Total interest": "Total interest",
+      "Total charges": "Charges and penalties",
+      "Total to pay": "Total to pay",
+      "Charges": "Charges",
+      "Security": "Security",
+      "Plot": "Plot",
+      "Guarantors": "Guarantors",
+      "Conditions": "Conditions before payout",
+      "No conditions": "None.",
+      "Schedule": "Repayment schedule",
+      "Due date": "Due date",
+      "Principal": "Principal",
+      "Interest": "Interest",
+      "Fees": "Fees",
+      "Total due": "Total due",
+      "Balance": "Balance",
+      "Accept text": "I have read this offer and accept it on these terms.",
+      "Member signature": "Member's signature",
+      "Conditions to add": "Conditions to add",
+      "Conditions hint": "One condition per line. Up to 10 lines of 500 characters.",
+      "Too many": "At most 10 conditions, each up to 500 characters.",
+      "Print": "Print",
+      "Record accepted": "Record as accepted",
+      "Record declined": "Record as declined",
+      "Upload signed copy": "Upload signed copy (optional)",
+      "Earlier offers": "Earlier offers"
+    },
     "file": {
+      "Papers": "Loan papers",
+      "papersHint": "Pick a paper to see it filled in for this loan, then print it.",
       "Loan file": "Loan file",
       "Register no": "Register no.",
       "Policy version": "Policy version",
@@ -8742,9 +8835,18 @@
       "RECOMMENDED": "Staff recommended",
       "DECIDED": "Level decided",
       "DECISION_VOIDED": "Decision voided",
-      "CONFIRMED": "Approval confirmed at a meeting"
+      "CONFIRMED": "Approval confirmed at a meeting",
+      "OFFER_ISSUED": "Offer letter issued",
+      "OFFER_ACCEPTED": "Offer accepted",
+      "OFFER_DECLINED": "Offer declined",
+      "OFFER_VOIDED": "Offer void",
+      "HELD": "Property put on hold",
+      "MORTGAGED": "Property mortgaged",
+      "RELEASED": "Property released",
+      "INSURED": "Insurance recorded"
     },
     "documents": {
+      "AUTO_DEBIT_REQUEST": "Member's signed request for auto-debit",
       "APPLICATION_FORM": "Loan application form, filled in",
       "CITIZENSHIP": "Copy of the citizenship certificate",
       "PHOTO": "Recent passport-size photo",
@@ -8794,7 +8896,8 @@
     },
     "tabs": {
       "Appraisal": "Appraisal",
-      "Approval": "Approval"
+      "Approval": "Approval",
+      "Demand": "Demand"
     },
     "appraisalTab": {
       "Score": "Score",
@@ -8983,6 +9086,8 @@
       },
       "termEvery": "Must be a multiple of {{every}}, the product's repayment interval.",
       "upTo": "Can borrow up to Rs {{amount}}",
+      "paymentFailed": "The payment cannot be worked out yet.",
+      "saveFailed": "The application could not be saved.",
       "payment": {
         "0": "About Rs {{amount}} a day",
         "1": "About Rs {{amount}} a week",
@@ -9027,6 +9132,115 @@
       "months": "{{n}} months",
       "noUpperLimit": "No upper limit",
       "No limit": "No limit"
+    },
+    "collection": {
+      "Collection": "Collection",
+      "All": "All",
+      "Step due": "Step due now",
+      "Phone": "Phone",
+      "Overdue amount": "Amount overdue",
+      "Days overdue": "Days overdue",
+      "Due on": "Due {{date}}",
+      "Not done": "Not done",
+      "Last step": "Last step done",
+      "Promise": "Promise to pay",
+      "couldNotLoad": "The loans could not be loaded.",
+      "empty": "No loans are late or due soon.",
+      "Status": "Status"
+    },
+    "demand": {
+      "step": {
+        "BEFORE_DUE": "Reminder before the due date",
+        "MISSED": "Message after a missed due date",
+        "REMINDER": "Reminder letter",
+        "DEMAND": "Demand letter",
+        "FINAL": "Final demand letter",
+        "LAST_CHANCE": "Last-chance letter",
+        "RECOVERY": "Recovery"
+      },
+      "promise": {
+        "OPEN": "Open",
+        "KEPT": "Kept",
+        "MISSED": "Missed"
+      },
+      "channel": {
+        "CALL": "Phone call",
+        "SMS": "SMS",
+        "BY_HAND": "By hand",
+        "POST": "By post",
+        "OTHER": "Other"
+      },
+      "kind": {
+        "STEP": "Step",
+        "PROMISE": "Promise",
+        "NOTE": "Note",
+        "VOID": "Voided a row"
+      },
+      "Record step": "Record a step",
+      "Record promise": "Record a promise",
+      "Step": "Step",
+      "Done on": "Done on",
+      "How": "How",
+      "Dispatch no": "Dispatch no.",
+      "Note": "Note",
+      "Will pay on": "Will pay on",
+      "Amount": "Amount",
+      "amountRequired": "Enter an amount more than 0.",
+      "required": "Choose a step.",
+      "Overdue since": "Overdue since",
+      "Outstanding": "Principal left",
+      "Steps": "Steps",
+      "Due now": "Due now",
+      "History": "History",
+      "Voided": "voided",
+      "noHistory": "Nothing recorded yet.",
+      "notFound": "This loan was not found, or it is not in your offices.",
+      "couldNotLoad": "The loan's demand could not be loaded.",
+      "notActive": "Nothing more can be recorded: this loan is closed, written off or not paid out yet.",
+      "promiseTitle": "Will pay {{amount}} by {{date}}",
+      "doneOnBy": "Done on {{date}} · recorded by {{name}}",
+      "recordedOnBy": "Recorded on {{date}} by {{name}}"
+    },
+    "pledge": {
+      "Hold, mortgage and insurance": "Hold, mortgage and insurance",
+      "intro": "After approval, record what the land office and the insurer did for each property. The loan cannot be paid out until each property is on hold or mortgaged and each house is insured.",
+      "kind": {
+        "HOLD": "Hold",
+        "MORTGAGE": "Mortgage"
+      },
+      "Released": "Released",
+      "Done": "Recorded",
+      "Not yet": "Not yet",
+      "Land office reference": "Land office reference",
+      "On": "Date",
+      "Released on": "Released on",
+      "expectHold": "For this loan amount the policy asks for a hold at the land office.",
+      "expectMortgage": "For this loan amount the policy asks for a mortgage at the land office.",
+      "Record hold": "Record hold",
+      "Record mortgage": "Record mortgage",
+      "Record release": "Record release",
+      "Insurance": "Insurance",
+      "None": "None",
+      "Expired": "Expired",
+      "In force": "In force",
+      "Insurer": "Insurer",
+      "Policy no": "Policy no.",
+      "Expires on": "Expires on",
+      "houseNeedsInsurance": "This property has a house: it needs insurance before payout.",
+      "Add insurance": "Add insurance",
+      "Renew insurance": "Renew insurance",
+      "holdNote": "The land office puts the property on hold. Enter its reference and the date.",
+      "mortgageNote": "The land office registers the mortgage. Enter its reference and the date.",
+      "Held on": "Held on",
+      "Mortgaged on": "Mortgaged on",
+      "referenceRequired": "Enter the land office's reference.",
+      "Note": "Note",
+      "renewNote": "This replaces policy {{policy}} of {{insurer}}. Enter the new policy.",
+      "insurerRequired": "Enter the insurer.",
+      "policyRequired": "Enter the policy number.",
+      "introRecordOnly": "After approval, record what the land office and the insurer did for each property.",
+      "houseInsurance": "This property has a house: record its insurance.",
+      "saveFailed": "This could not be saved. Check the connection and try again."
     }
   },
   "organisationCategory": {

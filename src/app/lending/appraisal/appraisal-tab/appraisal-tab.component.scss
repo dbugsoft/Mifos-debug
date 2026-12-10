@@ -161,7 +161,22 @@
   }
 }
 
+// The server's refusal of a save or a removal, beside it; as in the hold dialog, readable on the light screen.
+.refused {
+  margin: 8px 0 16px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--dk-danger-border, #f5c2c0);
+  color: var(--dk-danger, #b3261e);
+  background: var(--dk-danger-soft, #fdecea);
+}
+
 @media (width <= 600px) {
+  // On a phone the score bar would cover a third of the screen and the card headings under it: it scrolls away.
+  .summary {
+    position: static;
+  }
+
   .row {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
@@ -169,5 +184,101 @@
 
   .lines li {
     padding: 8px 0;
+  }
+}
+
+// Hold, mortgage and insurance (#436): one card per property, two at a time on a wide screen.
+.securities {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+  gap: 16px;
+}
+
+.security {
+  padding: 16px;
+  border: 1px solid var(--dk-border, #e2e8f0);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+
+  h4 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+// The hold or mortgage, and the insurance: each a heading with its state, its facts and its buttons.
+.security-part {
+  padding: 16px 0 0;
+
+  & + & {
+    margin-top: 16px;
+    border-top: 1px solid var(--dk-border, #e2e8f0);
+  }
+
+  .hint {
+    margin: 8px 0 0;
+  }
+}
+
+.part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.part-title {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.security .facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 8px 16px;
+  margin: 8px 0 0;
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.75rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.part-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--dk-text-2, #3f4448);
+  background: var(--dk-surface-2, #eceff1);
+
+  &.on {
+    color: var(--dk-success, #1b6b2a);
+    background: var(--dk-success-soft, #e3f3e6);
+  }
+
+  // Still needed before payout: no hold yet, a house with no insurance, or insurance that has expired.
+  &.missing {
+    color: var(--dk-danger, #b3261e);
+    background: var(--dk-danger-soft, #fbe9e7);
   }
 }

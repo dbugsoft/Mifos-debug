@@ -1,0 +1,32 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+// A letter step's paper colour (white, yellow, red), as a small dot beside the step's name.
+.marker {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--dk-border, #cfd8dc);
+  border-radius: 50%;
+  background: transparent;
+
+  &[data-colour='WHITE'] {
+    border-color: var(--dk-border-strong, #90a4ae);
+    background: var(--dk-surface, #fff);
+  }
+
+  &[data-colour='YELLOW'] {
+    border-color: var(--dk-warning-border, #e0b100);
+    background: var(--dk-warning, #f2b705);
+  }
+
+  &[data-colour='RED'] {
+    border-color: var(--dk-danger, #b3261e);
+    background: var(--dk-danger, #b3261e);
+  }
+}

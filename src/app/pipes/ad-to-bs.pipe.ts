@@ -21,11 +21,18 @@ import { BsCalendarService } from 'app/core/bs-calendar/bs-calendar.service';
  * Returns "D MonthName YYYY" (e.g. "12 Shrawan 2056"), or '' when the date is outside the BS calendar: an
  * out-of-range date is left blank, never guessed.
  */
-@Pipe({ name: 'adToBs', standalone: true, pure: true })
+// not pure: the month name follows a language switch made on the page; the last answer is kept, so it stays cheap
+@Pipe({ name: 'adToBs', standalone: true, pure: false })
 export class AdToBsPipe implements PipeTransform {
   private bsCalendar = inject(BsCalendarService);
 
+  private last: { value: unknown; lang: string; text: string } | null = null;
+
   transform(value: number[] | Date | string | null | undefined): string {
-    return this.bsCalendar.formatLong(this.bsCalendar.toBs(value));
+    const lang = this.bsCalendar.lang();
+    if (!this.last || this.last.value !== value || this.last.lang !== lang) {
+      this.last = { value, lang, text: this.bsCalendar.formatLong(this.bsCalendar.toBs(value)) };
+    }
+    return this.last.text;
   }
 }

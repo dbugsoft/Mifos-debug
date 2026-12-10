@@ -1,0 +1,75 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { of } from 'rxjs';
+import { NotificationsService } from 'app/notifications/notifications.service';
+import { NotificationsTrayComponent } from './notifications-tray.component';
+
+describe('NotificationsTrayComponent', () => {
+  let component: NotificationsTrayComponent;
+  const router = { navigate: jest.fn() };
+  const service = {
+    getNotifications: jest.fn(() => of({ pageItems: [] })),
+    getLoanAccount: jest.fn(() => of({ clientId: 7, accountId: 42 })),
+    updateNotifications: jest.fn(() => of({}))
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: NotificationsService, useValue: service },
+        { provide: Router, useValue: router }
+      ]
+    });
+    component = TestBed.runInInjectionContext(() => new NotificationsTrayComponent());
+  });
+
+  it('does not show an unread notification a second time in the read part', () => {
+    component.unreadNotifications = [{ id: 3 }];
+    // the server's "read" list holds every notification, unread ones too
+    component.readNotifications = [
+      { id: 3 },
+      { id: 2 },
+      { id: 1 }
+    ];
+    component.setNotifications();
+    expect(component.displayedReadNotifications.map((n) => n.id)).toEqual([
+      2,
+      1
+    ]);
+  });
+
+  it('shows each notification once after the menu closes', () => {
+    component.unreadNotifications = [{ id: 3 }];
+    component.readNotifications = [
+      { id: 3 },
+      { id: 2 }
+    ];
+    component.menuClosed();
+    expect(component.displayedReadNotifications.map((n) => n.id)).toEqual([
+      3,
+      2
+    ]);
+  });
+
+  it('opens a member loan under /members', () => {
+    component.navigateToNotification({ objectType: 'loan', objectId: 42 }, new Event('click'));
+    expect(router.navigate).toHaveBeenCalledWith(['/members/7/loans-accounts/42']);
+  });
+
+  it('opens a new member under /members', () => {
+    component.navigateToNotification({ objectType: 'client', objectId: 7 }, new Event('click'));
+    expect(router.navigate).toHaveBeenCalledWith([
+      '/members/',
+      7
+    ]);
+  });
+});

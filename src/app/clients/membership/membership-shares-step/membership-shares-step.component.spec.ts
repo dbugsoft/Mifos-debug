@@ -30,7 +30,7 @@ function setUp(nomineeRelationships = jest.fn(() => of(relationships))): Members
   TestBed.configureTestingModule({
     providers: [
       { provide: MembershipService, useValue: { nomineeRelationships } },
-      { provide: SettingsService, useValue: { businessDate: new Date() } },
+      { provide: SettingsService, useValue: { businessDate: new Date(), businessDateConfig: 'true' } },
       { provide: Dates, useValue: { formatDate: jest.fn() } },
       { provide: TranslateService, useValue: { instant: (key: string) => key } }
     ]

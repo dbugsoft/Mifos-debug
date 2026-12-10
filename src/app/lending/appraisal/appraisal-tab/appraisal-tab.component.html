@@ -102,6 +102,11 @@
             <mat-label>{{ 'lending.appraisalTab.Opinion' | translate }}</mat-label>
             <textarea matInput formControlName="opinion" rows="3" maxlength="2000"></textarea>
           </mat-form-field>
+          @if (refused(); as r) {
+            @if (r.at === 'answers') {
+              <p class="refused" role="alert">{{ r.text }}</p>
+            }
+          }
           @if (editable) {
             <div class="actions">
               <button mat-raised-button color="primary" type="submit" [disabled]="busy()">
@@ -137,6 +142,11 @@
             </button>
           }
         </div>
+        @if (refused(); as r) {
+          @if (r.at === 'valuations') {
+            <p class="refused" role="alert">{{ r.text }}</p>
+          }
+        }
         @if (a.hold) {
           <p class="note">{{ 'lending.appraisalTab.holdNote' | translate }}</p>
         }
@@ -216,5 +226,147 @@
         }
       </mat-card-content>
     </mat-card>
+
+    <!-- After approval: what the land office and the insurer did for each property (fineract-dbug #436). -->
+    @if (showSecurities(a)) {
+      <mat-card class="section">
+        <mat-card-content>
+          <h3>{{ 'lending.pledge.Hold, mortgage and insurance' | translate }}</h3>
+          <p class="hint">
+            {{ (securityRequired() ? 'lending.pledge.intro' : 'lending.pledge.introRecordOnly') | translate }}
+          </p>
+          <div class="securities">
+            @for (v of a.valuations; track v.id) {
+              @let can = actions(v);
+              <section class="security">
+                <h4>{{ property(v) }}</h4>
+
+                <div class="security-part">
+                  <div class="part-head">
+                    <span class="part-title">{{
+                      'lending.pledge.kind.' + (v.holdKind ?? v.holdExpected ?? 'HOLD') | translate
+                    }}</span>
+                    @if (v.releasedOn) {
+                      <span class="chip">{{ 'lending.pledge.Released' | translate }}</span>
+                    } @else if (v.holdKind) {
+                      <span class="chip on">{{ 'lending.pledge.Done' | translate }}</span>
+                    } @else {
+                      <span class="chip missing">{{ 'lending.pledge.Not yet' | translate }}</span>
+                    }
+                  </div>
+                  @if (v.holdKind) {
+                    <dl class="facts">
+                      <div>
+                        <dt>{{ 'lending.pledge.Land office reference' | translate }}</dt>
+                        <dd>{{ v.holdReference }}</dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'lending.pledge.On' | translate }}</dt>
+                        <dd>{{ date(v.heldOn) }}</dd>
+                      </div>
+                      @if (v.releasedOn) {
+                        <div>
+                          <dt>{{ 'lending.pledge.Released on' | translate }}</dt>
+                          <dd>{{ date(v.releasedOn) }}</dd>
+                        </div>
+                      }
+                    </dl>
+                  } @else {
+                    <p class="hint">
+                      {{
+                        (v.holdExpected === 'MORTGAGE' ? 'lending.pledge.expectMortgage' : 'lending.pledge.expectHold')
+                          | translate
+                      }}
+                    </p>
+                  }
+                  @if (mayAppraise && (can.hold || can.release)) {
+                    <div class="part-actions">
+                      @if (can.hold) {
+                        <button
+                          mat-stroked-button
+                          color="primary"
+                          type="button"
+                          [disabled]="busy()"
+                          (click)="openSecurity(v, 'hold')"
+                        >
+                          {{
+                            (v.holdExpected === 'MORTGAGE'
+                              ? 'lending.pledge.Record mortgage'
+                              : 'lending.pledge.Record hold'
+                            ) | translate
+                          }}
+                        </button>
+                      }
+                      @if (can.release) {
+                        <button
+                          mat-stroked-button
+                          type="button"
+                          [disabled]="busy()"
+                          (click)="openSecurity(v, 'release')"
+                        >
+                          {{ 'lending.pledge.Record release' | translate }}
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <div class="security-part">
+                  <div class="part-head">
+                    <span class="part-title">{{ 'lending.pledge.Insurance' | translate }}</span>
+                    @if (!v.insurancePolicyNo) {
+                      <span class="chip" [class.missing]="v.houseValue">{{ 'lending.pledge.None' | translate }}</span>
+                    } @else if (expired(v)) {
+                      <span class="chip missing">{{ 'lending.pledge.Expired' | translate }}</span>
+                    } @else {
+                      <span class="chip on">{{ 'lending.pledge.In force' | translate }}</span>
+                    }
+                  </div>
+                  @if (v.insurancePolicyNo) {
+                    <dl class="facts">
+                      <div>
+                        <dt>{{ 'lending.pledge.Insurer' | translate }}</dt>
+                        <dd>{{ v.insurer }}</dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'lending.pledge.Policy no' | translate }}</dt>
+                        <dd>{{ v.insurancePolicyNo }}</dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'lending.pledge.Expires on' | translate }}</dt>
+                        <dd>{{ date(v.insuranceExpiresOn) }}</dd>
+                      </div>
+                    </dl>
+                  } @else if (v.houseValue) {
+                    <p class="hint">
+                      {{
+                        (securityRequired() ? 'lending.pledge.houseNeedsInsurance' : 'lending.pledge.houseInsurance')
+                          | translate
+                      }}
+                    </p>
+                  }
+                  @if (mayAppraise && can.insure) {
+                    <div class="part-actions">
+                      <button
+                        mat-stroked-button
+                        color="primary"
+                        type="button"
+                        [disabled]="busy()"
+                        (click)="openSecurity(v, 'insure')"
+                      >
+                        {{
+                          (v.insurancePolicyNo ? 'lending.pledge.Renew insurance' : 'lending.pledge.Add insurance')
+                            | translate
+                        }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              </section>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
   }
 </div>

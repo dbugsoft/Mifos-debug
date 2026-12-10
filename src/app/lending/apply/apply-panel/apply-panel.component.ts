@@ -31,12 +31,15 @@ import { LendingPolicy, LendingPolicyService } from '../../policy/lending-policy
 import {
   Applicant,
   ApplyService,
+  apiReason,
   buildApplication,
   fullFormReason,
   papersFor,
   repaymentsFor,
   securitiesOf
 } from '../apply.service';
+import { businessDay } from 'app/core/bs-calendar/business-day';
+import { GroupedAmountDirective } from '../grouped-amount.directive';
 
 /** Collateral kinds that need a value typed in (a deposit's is read from the member's accounts when left empty). */
 const VALUED: CollateralKind[] = [
@@ -60,7 +63,8 @@ const VALUED: CollateralKind[] = [
     MatDialogModule,
     MatButtonToggleGroup,
     MatButtonToggle,
-    MatProgressBar
+    MatProgressBar,
+    GroupedAmountDirective
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -116,6 +120,10 @@ export class ApplyPanelComponent implements OnInit {
   readonly check = signal<LoanEligibilityCheckResponse | null>(null);
   /** The first installment of Fineract's schedule; null until one is worked out. */
   readonly payment = signal<number | null>(null);
+  /** Why Fineract could not work the schedule out ('' when it gave no reason); null while nothing is wrong. */
+  readonly paymentError = signal<string | null>(null);
+  /** Why the last save was refused, shown in the panel (a global alert would sit on top of its title). */
+  readonly saveError = signal<string | null>(null);
   readonly loading = signal(true);
   readonly saving = signal(false);
   /** Bumped on every form change so the computed values below re-read the form. */
@@ -163,6 +171,8 @@ export class ApplyPanelComponent implements OnInit {
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.changed.update((n) => n + 1);
       this.payment.set(null);
+      this.paymentError.set(null);
+      this.saveError.set(null);
     });
 
     this.form.valueChanges
@@ -192,13 +202,16 @@ export class ApplyPanelComponent implements OnInit {
         debounceTime(400),
         switchMap(() => {
           const body = this.application();
-          return body ? this.apply.schedule(body).pipe(catchError(() => of(null))) : of(null);
+          return body
+            ? this.apply.schedule(body).pipe(catchError((e) => of({ failed: apiReason(e) ?? '' })))
+            : of(null);
         }),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe((schedule) =>
-        this.payment.set(schedule?.periods?.find((p: any) => p.period)?.totalDueForPeriod ?? null)
-      );
+      .subscribe((schedule) => {
+        this.payment.set(schedule?.periods?.find((p: any) => p.period)?.totalDueForPeriod ?? null);
+        this.paymentError.set(schedule && 'failed' in schedule ? schedule.failed : null);
+      });
   }
 
   private chooseProduct(productId: number): void {
@@ -240,7 +253,8 @@ export class ApplyPanelComponent implements OnInit {
         purposeId: v.purposeId
       },
       this.auth.getCredentials()?.staffId,
-      this.dates.formatDate(this.settings.businessDate ?? new Date(), dateFormat),
+      // fineract-dbug#481: the stored business date only while that setting is on; a stale one sent 5 Sep 2026
+      this.dates.formatDate(businessDay(this.settings).toDate(), dateFormat),
       this.settings.language.code,
       dateFormat
     );
@@ -253,9 +267,13 @@ export class ApplyPanelComponent implements OnInit {
       return;
     }
     this.saving.set(true);
+    this.saveError.set(null);
     this.apply.create(body).subscribe({
       next: (loanId) => this.ref.close(loanId),
-      error: () => this.saving.set(false)
+      error: (e) => {
+        this.saving.set(false);
+        this.saveError.set(apiReason(e) ?? this.translate.instant('lending.apply.saveFailed'));
+      }
     });
   }
 

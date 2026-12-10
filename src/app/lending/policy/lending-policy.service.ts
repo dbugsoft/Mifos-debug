@@ -76,6 +76,8 @@ export interface LendingPolicy {
   };
   /** Lending limits by loan purpose and term (ADR-0066); a version saved before them reads them from the sample. */
   limits: PolicyLimits;
+  /** Payout checks; `securityRequired`: the first payout waits for the hold or mortgage and the insurance. */
+  payout?: { securityRequired?: boolean | null };
 }
 
 export interface PolicyLimits {
@@ -118,8 +120,10 @@ export interface PolicyView {
 export class LendingPolicyService {
   private http = inject(HttpClient);
 
-  get(): Observable<PolicyView> {
-    return this.http.get<Partial<PolicyView>>('/nepal/lending/policy').pipe(
+  /** `silent`: the caller copes without the policy, so a refusal shows no alert. */
+  get(silent = false): Observable<PolicyView> {
+    const context = new HttpContext().set(SILENT_ERRORS, silent);
+    return this.http.get<Partial<PolicyView>>('/nepal/lending/policy', { context }).pipe(
       map((v) => ({
         inForce: v.inForce ?? null,
         policy: v.policy,

@@ -1,0 +1,107 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h2 mat-dialog-title>{{ title | translate }}</h2>
+
+@switch (data.kind) {
+  @case ('hold') {
+    <form [formGroup]="holdForm" (ngSubmit)="save()">
+      <mat-dialog-content>
+        <p class="property">{{ data.property }}</p>
+        <p class="note">
+          {{
+            (data.valuation.holdExpected === 'MORTGAGE' ? 'lending.pledge.mortgageNote' : 'lending.pledge.holdNote')
+              | translate
+          }}
+        </p>
+        <div class="row">
+          <mat-form-field>
+            <mat-label>{{ 'lending.pledge.Land office reference' | translate }}</mat-label>
+            <input matInput formControlName="reference" maxlength="100" />
+            <mat-error>{{ 'lending.pledge.referenceRequired' | translate }}</mat-error>
+          </mat-form-field>
+          <mifosx-nepali-date-input
+            [label]="
+              (data.valuation.holdExpected === 'MORTGAGE' ? 'lending.pledge.Mortgaged on' : 'lending.pledge.Held on')
+                | translate
+            "
+            formControlName="heldOn"
+            [minDate]="approvedOn"
+            [maxDate]="today"
+          />
+        </div>
+      </mat-dialog-content>
+      <ng-container *ngTemplateOutlet="actions" />
+    </form>
+  }
+  @case ('release') {
+    <form [formGroup]="releaseForm" (ngSubmit)="save()">
+      <mat-dialog-content>
+        <p class="property">{{ data.property }}</p>
+        <mifosx-nepali-date-input
+          [label]="'lending.pledge.Released on' | translate"
+          formControlName="releasedOn"
+          [minDate]="heldOn"
+          [maxDate]="today"
+        />
+        <mat-form-field class="full">
+          <mat-label>{{ 'lending.pledge.Note' | translate }}</mat-label>
+          <textarea matInput formControlName="note" rows="2" maxlength="1000"></textarea>
+        </mat-form-field>
+      </mat-dialog-content>
+      <ng-container *ngTemplateOutlet="actions" />
+    </form>
+  }
+  @default {
+    <form [formGroup]="insuranceForm" (ngSubmit)="save()">
+      <mat-dialog-content>
+        <p class="property">{{ data.property }}</p>
+        @if (renewing) {
+          <p class="note">
+            {{
+              'lending.pledge.renewNote'
+                | translate: { policy: data.valuation.insurancePolicyNo, insurer: data.valuation.insurer }
+            }}
+          </p>
+        }
+        <mat-form-field class="full">
+          <mat-label>{{ 'lending.pledge.Insurer' | translate }}</mat-label>
+          <input matInput formControlName="insurer" maxlength="200" />
+          <mat-error>{{ 'lending.pledge.insurerRequired' | translate }}</mat-error>
+        </mat-form-field>
+        <div class="row">
+          <mat-form-field>
+            <mat-label>{{ 'lending.pledge.Policy no' | translate }}</mat-label>
+            <input matInput formControlName="policyNo" maxlength="100" />
+            <mat-error>{{ 'lending.pledge.policyRequired' | translate }}</mat-error>
+          </mat-form-field>
+          <mifosx-nepali-date-input
+            [label]="'lending.pledge.Expires on' | translate"
+            formControlName="expiresOn"
+            [minDate]="tomorrow"
+          />
+        </div>
+      </mat-dialog-content>
+      <ng-container *ngTemplateOutlet="actions" />
+    </form>
+  }
+}
+
+<ng-template #actions>
+  @if (refused(); as reason) {
+    <p class="refused" role="alert">{{ reason }}</p>
+  }
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close [disabled]="busy()">
+      {{ 'labels.buttons.Cancel' | translate }}
+    </button>
+    <button mat-raised-button color="primary" type="submit" [disabled]="busy()">
+      {{ 'lending.file.Save' | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>

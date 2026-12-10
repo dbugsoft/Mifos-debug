@@ -35,3 +35,20 @@
   margin-top: 1rem;
   padding: 0 1rem;
 }
+
+// a filled value on its dotted line, as in PRINT_HEAD
+::ng-deep .np-filled {
+  position: relative;
+}
+
+::ng-deep .np-filled::after {
+  // real full stops under the value, cut to its width: the same dots the paper types (PRINT_HEAD has the same)
+  content: '................................................................................................................................................................';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0.25em;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}

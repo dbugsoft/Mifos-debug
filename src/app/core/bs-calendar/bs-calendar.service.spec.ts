@@ -9,6 +9,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { createHash } from 'crypto';
 
 import { BsCalendarService } from './bs-calendar.service';
@@ -116,5 +117,21 @@ describe('BsCalendarService', () => {
   it('marks years after the published calendar as provisional', () => {
     expect(service.isProvisional(2083)).toBe(false);
     expect(service.isProvisional(2084)).toBe(true);
+  });
+
+  it('writes the month in Nepali once the app is switched to Nepali, and keeps documents in English when asked', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ] });
+    const translate = TestBed.inject(TranslateService);
+    translate.use('en-US');
+    const bs = TestBed.inject(BsCalendarService);
+    const poush = { year: 2083, month: 9, day: 6 };
+    expect(bs.formatLong(poush)).toBe('6 Poush 2083');
+    translate.use('ne-NE');
+    expect(bs.formatLong(poush)).toBe('6 पुस 2083');
+    expect(bs.formatLong(poush, false)).toBe('6 Poush 2083');
   });
 });

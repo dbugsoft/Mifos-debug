@@ -150,6 +150,12 @@ export function buildApplication(
   return body;
 }
 
+/** The reason Fineract gave for a refusal (its first error, else the summary), or null when it gave none. */
+export function apiReason(error: any): string | null {
+  const body = error?.error;
+  return body?.errors?.[0]?.defaultUserMessage ?? body?.defaultUserMessage ?? null;
+}
+
 /** The New loan page's member list (fineract-dbug #350) and the calls the apply panel makes beside Fineract's. */
 @Injectable({ providedIn: 'root' })
 export class ApplyService {
@@ -199,7 +205,9 @@ export class ApplyService {
   /** Fineract's own `POST /loans`; answers the new loan's id. */
   create(body: Record<string, unknown>): Observable<number> {
     return this.http
-      .post<{ loanId?: number; resourceId?: number }>('/loans', body)
+      .post<{ loanId?: number; resourceId?: number }>('/loans', body, {
+        context: new HttpContext().set(SILENT_ERRORS, true)
+      })
       .pipe(map((r) => r.loanId ?? r.resourceId));
   }
 }
