@@ -12,6 +12,7 @@ import { TestBed } from '@angular/core/testing';
 import { PolicyDocument } from '../policy/lending-policy.service';
 import {
   ApplyService,
+  apiReason,
   buildApplication,
   fullFormReason,
   papersFor,
@@ -133,5 +134,17 @@ describe('ApplyService', () => {
     req.flush({ staffLinked: true, total: 1, rows: [{ clientId: 1, name: 'Sita' }] });
     expect(page.rows[0]).toEqual(expect.objectContaining({ savings: 0, owes: 0, hints: [], pendingLoanId: null }));
     http.verify();
+  });
+});
+
+describe('apiReason', () => {
+  it('takes the first error Fineract lists, else its summary, else nothing', () => {
+    expect(
+      apiReason({
+        error: { defaultUserMessage: 'Summary', errors: [{ defaultUserMessage: 'Expected disbursement date' }] }
+      })
+    ).toBe('Expected disbursement date');
+    expect(apiReason({ error: { defaultUserMessage: 'Summary' } })).toBe('Summary');
+    expect(apiReason({ status: 0 })).toBeNull();
   });
 });
