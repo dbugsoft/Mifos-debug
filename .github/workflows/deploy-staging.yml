@@ -116,6 +116,8 @@ jobs:
           echo "Requested a pull from Plesk (grofinix)"
 
       - name: Verify the deployed builds are live
+        env:
+          GROFINIX_WEBHOOK: ${{ secrets.PLESK_GIT_WEBHOOK_GROFINIX }}
         run: |
           set -uo pipefail
           # Compare with CRs stripped: a Windows checkout may still hold the
@@ -125,6 +127,8 @@ jobs:
           echo "expected: ${expected:0:16}"
 
           # Plesk pulls asynchronously, so poll rather than checking once.
+          # $2 is an optional Plesk webhook: Plesk can drop a pull that arrives while another one runs
+          # (grofinix missed one on 10 Dec though the call succeeded), so ask again every 4th attempt.
           check() {
             for attempt in $(seq 1 20); do
               live=$(curl -fsS "$1/main.js" 2>/dev/null | tr -d '\r' | sha256sum | cut -d' ' -f1) || live=""
@@ -133,6 +137,9 @@ jobs:
                 return 0
               fi
               echo "$1 attempt ${attempt}: live=${live:0:16} (waiting)"
+              if [ -n "${2:-}" ] && [ $((attempt % 4)) -eq 0 ]; then
+                curl -fsS -X POST -d '' "$2" -o /dev/null && echo "asked Plesk to pull again" || echo "::warning::could not reach the Plesk webhook"
+              fi
               sleep 15
             done
             echo "::error::$1 main.js never matched the build. Plesk did not pull, or pulled into the wrong path."
@@ -141,5 +148,5 @@ jobs:
 
           rc=0
           check "$STAGING_URL" || rc=1
-          check "$GROFINIX_URL" || rc=1
+          check "$GROFINIX_URL" "$GROFINIX_WEBHOOK" || rc=1
           exit $rc
