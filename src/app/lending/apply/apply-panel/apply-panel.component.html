@@ -31,7 +31,7 @@
       <div class="fields-row">
         <mat-form-field>
           <mat-label>{{ 'lending.work.Amount' | translate }}</mat-label>
-          <input matInput type="number" min="1" formControlName="principal" />
+          <input matInput mifosxGroupedAmount inputmode="numeric" autocomplete="off" formControlName="principal" />
         </mat-form-field>
 
         <mat-form-field>
@@ -92,11 +92,17 @@
         }
         @if (payment() !== null) {
           <li class="ok">✓ {{ 'lending.apply.payment.' + unit() | translate: { amount: grouped(payment()) } }}</li>
+        } @else if (paymentError() !== null) {
+          <li class="bad">✗ {{ 'lending.apply.paymentFailed' | translate }} {{ paymentError() }}</li>
         }
         @if (papers().length) {
           <li>{{ 'lending.apply.Papers to bring' | translate }}: {{ papers().join(', ') }} ({{ papers().length }})</li>
         }
       </ul>
+    }
+
+    @if (saveError(); as reason) {
+      <p class="notice bad" role="alert">{{ reason }}</p>
     }
   </form>
 </mat-dialog-content>

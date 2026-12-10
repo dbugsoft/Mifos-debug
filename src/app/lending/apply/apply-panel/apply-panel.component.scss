@@ -50,6 +50,7 @@ mat-dialog-content {
 }
 
 .warn,
+.notice.bad,
 .results .bad {
   color: var(--dk-danger, #b3261e);
 }
