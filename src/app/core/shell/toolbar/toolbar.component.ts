@@ -44,7 +44,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
-import { SearchToolComponent } from '../../../shared/search-tool/search-tool.component';
+import { CommandPaletteComponent } from '../../../command-palette/command-palette.component';
 import { LanguageSelectorComponent } from '../../../shared/language-selector/language-selector.component';
 import { MatIcon } from '@angular/material/icon';
 import { NotificationsTrayComponent as NotificationsTrayComponent_1 } from '../../../shared/notifications-tray/notifications-tray.component';
@@ -68,7 +68,7 @@ import { KeyboardShortcutsDialogComponent } from 'app/shared/keyboard-shortcuts-
     MatTooltip,
     FaIconComponent,
     MatMenuTrigger,
-    SearchToolComponent,
+    CommandPaletteComponent,
     LanguageSelectorComponent,
     MatIcon,
     NotificationsTrayComponent_1,

@@ -1,0 +1,198 @@
+// Command palette (fineract-dbug #497): a light card like the app's other dialogs, in the theme's own colours
+// (the --dk-* variables, which the dark theme also sets), with a list of results under the input.
+
+.palette-toggle {
+  color: var(--md-sys-color-primary, var(--dk-primary, #2460b9));
+}
+
+// The same dim as Angular Material's dialog backdrop.
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: clamp(60px, 14vh, 140px);
+  background-color: rgb(0 0 0 / 32%);
+}
+
+.palette {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 600px;
+  max-height: min(560px, 72vh);
+  margin: 0 1rem;
+  border-radius: 8px;
+  color: var(--dk-text, rgb(0 0 0 / 87%));
+  background-color: var(--dk-surface, #fff);
+  box-shadow:
+    0 11px 15px -7px rgb(0 0 0 / 20%),
+    0 24px 38px 3px rgb(0 0 0 / 14%),
+    0 9px 46px 8px rgb(0 0 0 / 12%);
+  overflow: hidden;
+}
+
+.palette-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--dk-border, #e0e0e0);
+}
+
+.palette-icon {
+  flex-shrink: 0;
+  color: var(--dk-text-muted, rgb(0 0 0 / 54%));
+}
+
+.palette-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  // !important: the app's global input styles would otherwise paint a field background here.
+  color: var(--dk-text, rgb(0 0 0 / 87%)) !important;
+  background: transparent !important;
+
+  &::placeholder {
+    color: var(--dk-text-muted, rgb(0 0 0 / 54%)) !important;
+  }
+}
+
+.palette-close {
+  display: none;
+  flex-shrink: 0;
+  color: var(--dk-text-muted, rgb(0 0 0 / 54%));
+}
+
+.palette-results {
+  flex: 1;
+  margin: 0;
+  padding: 0.5rem 0;
+  list-style: none;
+  overflow-y: auto;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.palette-heading {
+  padding: 0.5rem 1rem 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--dk-text-muted, rgb(0 0 0 / 54%));
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 48px;
+  padding: 0.375rem 1rem;
+  cursor: pointer;
+
+  &--active {
+    color: var(--dk-primary, #2460b9);
+    background-color: var(--dk-primary-soft, #d1e4ff);
+
+    .palette-item-icon {
+      color: var(--dk-primary, #2460b9);
+    }
+  }
+
+  &--locked {
+    cursor: default;
+    color: var(--dk-text-muted, rgb(0 0 0 / 54%));
+  }
+
+  &--members {
+    margin-top: 0.25rem;
+    border-top: 1px solid var(--dk-border, #e0e0e0);
+  }
+}
+
+.palette-item-icon {
+  flex-shrink: 0;
+  color: var(--dk-text-muted, rgb(0 0 0 / 54%));
+}
+
+.palette-item-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.palette-name {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-trail,
+.palette-locked {
+  overflow: hidden;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dk-text-muted, rgb(0 0 0 / 54%));
+}
+
+.palette-kbd {
+  flex-shrink: 0;
+  padding: 0.0625rem 0.375rem;
+  border: 1px solid var(--dk-border, #e0e0e0);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: var(--dk-text-muted, rgb(0 0 0 / 54%));
+  background-color: var(--dk-surface-2, #f2f2f2);
+}
+
+.palette-empty {
+  padding: 0.75rem 1rem 0.25rem;
+  font-size: 0.875rem;
+  color: var(--dk-text-muted, rgb(0 0 0 / 54%));
+}
+
+.palette-hint {
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--dk-border, #e0e0e0);
+  font-size: 0.75rem;
+  color: var(--dk-text-muted, rgb(0 0 0 / 54%));
+  background-color: var(--dk-surface-2, #f2f2f2);
+}
+
+@media (width <= 599px) {
+  .palette-backdrop {
+    padding-top: 0;
+  }
+
+  .palette {
+    max-width: none;
+    max-height: 100vh;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .palette-hint {
+    display: none;
+  }
+
+  .palette-row {
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+  }
+
+  .palette-close {
+    display: inline-flex;
+  }
+}
