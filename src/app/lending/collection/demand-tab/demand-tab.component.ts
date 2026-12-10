@@ -12,7 +12,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
+import { FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { Observable } from 'rxjs';
+import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
+import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
 import { TranslateService } from '@ngx-translate/core';
 import { grouped } from 'app/coop-dashboard/coop-format';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
@@ -20,7 +24,16 @@ import { FileTabsComponent } from '../../files/file-tabs/file-tabs.component';
 import { LoanFile, LoanFileService } from '../../files/loan-file.service';
 import { injectHasPermission } from '../../permissions';
 import { DemandDialogComponent, DemandDialogData, DemandDialogResult } from '../demand-dialog/demand-dialog.component';
-import { Demand, DemandEvent, DemandService, NOT_ACTIVE, stepLabel, takesNewRows } from '../demand.service';
+import {
+  Demand,
+  DemandEvent,
+  DemandService,
+  NOT_ACTIVE,
+  errorCode,
+  historyRows,
+  stepLabel,
+  takesNewRows
+} from '../demand.service';
 
 /**
  * A loan's Demand tab (fineract-dbug #476, part of #354): the policy's steps as a line, each done in this spell (with
@@ -60,6 +73,7 @@ export class DemandTabComponent implements OnInit {
   readonly notActive = computed(() => this.refusedAsNotActive() || !takesNewRows(this.file()?.status));
 
   readonly mayRecord = computed(() => this.hasPermission('UPDATE_LOANDEMAND') && !this.notActive());
+  readonly history = computed(() => historyRows(this.demand()?.events ?? []));
 
   ngOnInit(): void {
     this.loading.set(true);
@@ -101,6 +115,96 @@ export class DemandTabComponent implements OnInit {
           this.demand.set(result);
         }
       });
+  }
+
+  /** Mifos's own screens where staff move the money: the member's accounts, the loan's guarantors, its collateral. */
+  memberLink(d: Demand): (string | number)[] {
+    return [
+      '/members',
+      d.clientId,
+      'general'
+    ];
+  }
+
+  /** The guarantors are one of the loan's actions in Mifos, as Approve is (see the Approval tab). */
+  guarantorsLink(d: Demand): (string | number)[] {
+    return [
+      '/members',
+      d.clientId,
+      'loans-accounts',
+      d.loanId,
+      'actions',
+      'View Guarantors'
+    ];
+  }
+
+  collateralLink(d: Demand): (string | number)[] {
+    return [
+      '/members',
+      d.clientId,
+      'loans-accounts',
+      d.loanId,
+      'loan-collateral'
+    ];
+  }
+
+  /** Adds a note to the history (a visit, a call that did not count as a step). */
+  addNote(): void {
+    this.askText('lending.demand.Add note', 'lending.demand.Note', 'Add').subscribe((note) =>
+      this.write(this.demands.addNote(this.demand().loanId, note))
+    );
+  }
+
+  /** Voids a row with a reason; the row stays, struck through, with who voided it, when and why. */
+  voidRow(e: DemandEvent): void {
+    this.askText('lending.demand.Void row', 'lending.demand.Reason', 'Submit').subscribe((reason) =>
+      this.write(this.demands.voidEvent(this.demand().loanId, e.id, reason))
+    );
+  }
+
+  /**
+   * One text the user must give, through Mifos's own form dialog; emits only a non-empty text.
+   * `button` is a Mifos `labels.buttons` key: the dialog adds that prefix and translates it itself.
+   */
+  private askText(title: string, label: string, button: 'Add' | 'Submit'): Observable<string> {
+    const text = new InputBase({
+      controlName: 'text',
+      label: this.translate.instant(label),
+      value: '',
+      type: 'text',
+      required: true,
+      order: 1
+    });
+    return new Observable<string>((out) => {
+      this.dialog
+        .open(FormDialogComponent, {
+          data: {
+            title: this.translate.instant(title),
+            layout: { addButtonText: button },
+            formfields: [text]
+          }
+        })
+        .afterClosed()
+        .subscribe((response: { data?: FormGroup }) => {
+          const value = (response?.data?.value?.text ?? '').trim();
+          if (value) {
+            out.next(value);
+          }
+          out.complete();
+        });
+    });
+  }
+
+  /** A write answers the loan's demand; a loan that stopped being active hides the buttons. */
+  private write(call: Observable<Demand>): void {
+    call.subscribe({
+      next: (d) => this.demand.set(d),
+      error: (e) => {
+        if (errorCode(e) === NOT_ACTIVE) {
+          this.refusedAsNotActive.set(true);
+        }
+      }
+    });
   }
 
   label(code: string | null): string {

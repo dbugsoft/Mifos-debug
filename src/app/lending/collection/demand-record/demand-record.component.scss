@@ -1,0 +1,96 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+// The Collection page's toolbar, blue-header table and empty state.
+@use '../../../shared/styles/list-layout' as *;
+
+.container {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+// The date fields carry an AD line under them: line the office box and the buttons up with the fields, not with
+// that line.
+.list-toolbar,
+.list-toolbar .toolbar-left {
+  align-items: flex-start;
+}
+
+.list-toolbar .toolbar-right {
+  padding-top: 6px;
+}
+
+// Many step columns: the table scrolls sideways inside the page instead of being cut off.
+.table-scroll {
+  overflow-x: auto;
+}
+
+// Step names are long: they wrap over two lines so more of the table fits without scrolling.
+.members-table th.step {
+  min-width: 110px;
+  white-space: normal;
+}
+
+.print-title {
+  margin: 16px 0 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.sub {
+  display: block;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.75rem;
+}
+
+.num {
+  text-align: right;
+}
+
+// Printed: the record only, landscape, every column and row on the page and no scrolling box.
+@media print {
+  @page {
+    size: landscape;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .container {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .table-scroll {
+    overflow: visible;
+  }
+
+  .members-table {
+    width: 100%;
+    overflow: visible;
+    font-size: 9px;
+
+    th.mat-mdc-header-cell,
+    td.mat-mdc-cell {
+      padding: 4px 6px;
+      font-size: 9px;
+      white-space: normal;
+    }
+
+    tr {
+      break-inside: avoid;
+    }
+  }
+}

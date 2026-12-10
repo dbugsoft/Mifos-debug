@@ -54,6 +54,11 @@
         </mat-select>
       </mat-form-field>
     </div>
+    <div class="toolbar-right">
+      <a mat-stroked-button color="primary" routerLink="/lending/collection/record">
+        {{ 'lending.record.Demand record' | translate }}
+      </a>
+    </div>
   </div>
 
   @if (loading()) {

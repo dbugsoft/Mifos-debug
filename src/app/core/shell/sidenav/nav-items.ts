@@ -219,7 +219,7 @@ export const navSections: NavSection[] = [
         ]
       },
       {
-        // Every loan screen (fineract-dbug ADR-0067), Collection (#476) included.
+        // Every loan screen (fineract-dbug ADR-0067), Collection (#476) and its Demand record (#354) included.
         label: 'labels.text.Loan management',
         icon: 'request_quote',
         children: [
@@ -229,6 +229,11 @@ export const navSections: NavSection[] = [
           { label: 'lending.collection.Collection', path: ['/lending/collection'], permission: 'READ_LOANDEMAND' },
           { label: 'labels.menus.Loan Aging', path: ['/loan-aging'], permission: 'READ_LOAN' },
           { label: 'lending.exposure.Exposure', path: ['/lending/exposure'], permission: 'READ_LOANFILE' },
+          {
+            label: 'lending.record.Demand record',
+            path: ['/lending/collection/record'],
+            permission: 'READ_LOANDEMAND'
+          },
           { label: 'labels.menus.Loan Calculator', path: ['/loan-calculator'], permission: 'READ_LOAN' },
           { label: 'lending.policy.Lending policy', path: ['/lending/policy'], permission: 'READ_LOANFILE' },
           { label: 'lending.valuers.Valuers', path: ['/lending/valuers'], permission: 'READ_LOANFILE' }

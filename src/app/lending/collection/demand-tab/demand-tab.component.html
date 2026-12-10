@@ -70,6 +70,9 @@
               <button mat-stroked-button color="primary" type="button" (click)="record('promise')">
                 {{ 'lending.demand.Record promise' | translate }}
               </button>
+              <button mat-stroked-button type="button" (click)="addNote()">
+                {{ 'lending.demand.Add note' | translate }}
+              </button>
             </div>
           }
         </div>
@@ -98,12 +101,59 @@
       </mat-card-content>
     </mat-card>
 
+    <!-- While the Recovery step is due: what is on record, with Mifos's own screens to move the money (#354). -->
+    @if (d.recovery; as r) {
+      <mat-card class="section">
+        <mat-card-content>
+          <h3>{{ 'lending.demand.Recovery' | translate }}</h3>
+          <p class="muted">{{ 'lending.demand.recoveryIntro' | translate }}</p>
+          <dl class="recovery">
+            <div>
+              <dt>{{ 'lending.demand.Savings' | translate }}</dt>
+              <dd>
+                {{ amount(r.savings) }}
+                <a [routerLink]="memberLink(d)">{{ 'lending.demand.Member accounts' | translate }}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'lending.demand.Shares' | translate }}</dt>
+              <dd>
+                {{ amount(r.shares) }}
+                <a [routerLink]="memberLink(d)">{{ 'lending.demand.Member accounts' | translate }}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'lending.demand.Guarantors held' | translate }}</dt>
+              <dd>
+                {{ amount(r.guarantorHeld) }}
+                <a [routerLink]="guarantorsLink(d)">{{ 'lending.demand.View guarantors' | translate }}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'lending.demand.Collateral' | translate }}</dt>
+              <dd>
+                @for (c of r.collateral; track $index) {
+                  <span class="collateral">
+                    {{ 'loanEligibility.collateralKind.' + c.kind | translate }} {{ amount(c.value) }}
+                  </span>
+                } @empty {
+                  —
+                }
+                <a [routerLink]="collateralLink(d)">{{ 'lending.demand.Collateral tab' | translate }}</a>
+              </dd>
+            </div>
+          </dl>
+        </mat-card-content>
+      </mat-card>
+    }
+
     <mat-card class="section">
       <mat-card-content>
         <h3>{{ 'lending.demand.History' | translate }}</h3>
-        @if (d.events.length) {
+        @if (history().length) {
           <ol class="history">
-            @for (e of d.events; track e.id) {
+            @for (row of history(); track row.event.id) {
+              @let e = row.event;
               <li class="event" [attr.data-kind]="e.kind" [class.voided]="e.voided">
                 <span class="icon" aria-hidden="true">
                   <mat-icon>{{ icon(e) }}</mat-icon>
@@ -114,6 +164,10 @@
                     <strong>{{ title(e) }}</strong>
                     @if (e.voided) {
                       <span class="chip missed">{{ 'lending.demand.Voided' | translate }}</span>
+                    } @else if (mayRecord() && e.kind !== 'VOID') {
+                      <button mat-button type="button" class="void" (click)="voidRow(e)">
+                        {{ 'lending.demand.Void' | translate }}
+                      </button>
                     }
                   </div>
                   @if (facts(e); as list) {
@@ -137,6 +191,14 @@
                         | translate: { date: date(e.doneOn), name: e.userName ?? '—' }
                     }}
                   </p>
+                  @if (row.voidedBy; as v) {
+                    <p class="void-reason">
+                      {{
+                        'lending.demand.voidedBy'
+                          | translate: { name: v.userName ?? '—', date: date(v.doneOn), reason: v.note ?? '' }
+                      }}
+                    </p>
+                  }
                 </div>
               </li>
             }

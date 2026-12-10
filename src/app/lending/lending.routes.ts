@@ -59,6 +59,16 @@ export const LENDING_ROUTES: Routes = [
     }
   },
   {
+    path: 'collection/record',
+    loadComponent: () =>
+      import('./collection/demand-record/demand-record.component').then((m) => m.DemandRecordComponent),
+    data: {
+      title: 'Demand record',
+      breadcrumb: 'Demand record',
+      parentBreadcrumb: { label: 'Collection', url: '/lending/collection' }
+    }
+  },
+  {
     path: 'collection',
     loadComponent: () =>
       import('./collection/collection-page/collection-page.component').then((m) => m.CollectionPageComponent),
