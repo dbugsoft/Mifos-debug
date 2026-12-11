@@ -28,9 +28,17 @@ function readsOffices(): boolean {
   return mayRead('READ_OFFICE', inject(AuthenticationService).getCredentials()?.permissions ?? []);
 }
 
-/** A role without office access that has the Compliance menu lands on Compliance › Today instead of the dashboard. */
+/** True when the signed-in role may see the cooperative dashboard; without it the page shows widgets that fail. */
+function readsCooperativeDashboard(): boolean {
+  return mayRead('READ_NEPALDASHBOARD', inject(AuthenticationService).getCredentials()?.permissions ?? []);
+}
+
+/**
+ * A role that has the Compliance menu but cannot use the dashboard (no office access, or no cooperative dashboard, as
+ * the compliance officer: fineract-dbug#503) lands on Compliance › Today instead.
+ */
 export const dashboardLandingGuard: CanActivateFn = () => {
-  if (readsOffices()) {
+  if (readsOffices() && readsCooperativeDashboard()) {
     return true;
   }
   const router = inject(Router);

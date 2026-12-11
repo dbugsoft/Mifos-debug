@@ -49,11 +49,41 @@ describe('landing after sign-in (fineract-dbug#477)', () => {
     return firstValueFrom(answer as Observable<unknown[]>);
   }
 
-  it('a role that reads offices gets the dashboard with its offices, as before', async () => {
-    signedInWith(['READ_OFFICE'], true);
+  it('a role that reads offices and the cooperative dashboard gets the dashboard with its offices, as before', async () => {
+    signedInWith(
+      [
+        'READ_OFFICE',
+        'READ_NEPALDASHBOARD'
+      ],
+      true
+    );
     expect(await landing()).toBe(true);
     expect(await offices()).toEqual([{ id: 1 }]);
     expect(loadAccess).not.toHaveBeenCalled();
+  });
+
+  it('the compliance officer (offices, no cooperative dashboard, compliance menu) lands on Today (#503)', async () => {
+    signedInWith(
+      [
+        'READ_OFFICE',
+        'READ_CLIENT',
+        'READ_AMLCOMPLIANCE'
+      ],
+      true
+    );
+    expect(await landing()).toBe('/compliance');
+    expect(loadAccess).toHaveBeenCalledWith(true);
+  });
+
+  it('a role that reads offices but has neither the cooperative dashboard nor compliance keeps the dashboard', async () => {
+    signedInWith(
+      [
+        'READ_OFFICE',
+        'READ_CLIENT'
+      ],
+      false
+    );
+    expect(await landing()).toBe(true);
   });
 
   it('the super user and a read-everything role count as reading offices', async () => {
