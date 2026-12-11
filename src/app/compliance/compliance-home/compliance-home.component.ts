@@ -181,6 +181,16 @@ export class ComplianceHomeComponent implements OnInit {
 
   /** Where the line's button goes. */
   link(i: TodayItem): { path: (string | number)[]; query?: Record<string, string> } {
+    // a report to fix or rebuild: its list, on "Needs fixing", scrolled to the report
+    if ((i.action === 'FIX' || i.action === 'REBUILD') && i.id) {
+      const list = i.kind === 'TTR' ? ['threshold-reports'] : i.kind === 'STR' || i.kind === 'SAR' ? [
+                'suspicious-reports',
+                i.kind.toLowerCase()
+              ] : null;
+      if (list) {
+        return { path: list, query: { step: 'NEEDS_FIXING', report: String(i.id) } };
+      }
+    }
     switch (i.kind) {
       case 'TTR':
         return i.action === 'DECIDE_LATE'

@@ -44,11 +44,12 @@ const PAGE = 50;
 export class SuspiciousReportsComponent implements OnInit {
   private compliance = inject(ComplianceService);
   private destroyRef = inject(DestroyRef);
+  private route = inject(ActivatedRoute);
 
-  readonly type: ReportType = (inject(ActivatedRoute).snapshot.data['type'] as ReportType) ?? 'STR';
+  readonly type: ReportType = (this.route.snapshot.data['type'] as ReportType) ?? 'STR';
 
   readonly loading = signal(true);
-  readonly step = signal<StepFilter>('ALL');
+  readonly step = signal<StepFilter>((this.route.snapshot.queryParamMap.get('step') as StepFilter | null) ?? 'ALL');
   /** Drafts, ready and rejected reports of this type. */
   readonly waiting = signal<GoamlReport[]>([]);
   /** Sent or accepted reports, when that step is pressed. */

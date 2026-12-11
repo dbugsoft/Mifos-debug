@@ -25,11 +25,11 @@
       <mat-form-field>
         <mat-label>{{ 'lending.appraisalTab.District' | translate }}</mat-label>
         <mat-select formControlName="district">
-          <mat-option [value]="null">—</mat-option>
           @for (d of districts(); track d.key) {
             <mat-option [value]="d.key">{{ name(d) }}</mat-option>
           }
         </mat-select>
+        <mat-error>{{ 'clients.memberAddress.errors.districtRequired' | translate }}</mat-error>
       </mat-form-field>
       <mat-form-field>
         <mat-label>{{ 'lending.appraisalTab.Municipality' | translate }}</mat-label>
@@ -38,6 +38,10 @@
             <mat-option [value]="l.code">{{ name(l) }}</mat-option>
           }
         </mat-select>
+        @if (!form.controls.district.value) {
+          <mat-hint>{{ 'clients.memberAddress.hints.chooseDistrictFirst' | translate }}</mat-hint>
+        }
+        <mat-error>{{ 'lending.appraisalTab.municipalityRequired' | translate }}</mat-error>
       </mat-form-field>
       <mat-form-field>
         <mat-label>{{ 'lending.appraisalTab.Ward' | translate }}</mat-label>
@@ -46,6 +50,10 @@
             <mat-option [value]="w">{{ w }}</mat-option>
           }
         </mat-select>
+        @if (!form.controls.municipality.value) {
+          <mat-hint>{{ 'clients.memberAddress.hints.chooseLocalLevelFirst' | translate }}</mat-hint>
+        }
+        <mat-error>{{ 'clients.memberAddress.errors.wardRequired' | translate }}</mat-error>
       </mat-form-field>
     </div>
 

@@ -80,7 +80,7 @@ export class ThresholdReportsComponent implements OnInit {
   /** Sent or accepted ones, when that step is pressed. */
   readonly done = signal<GoamlReport[]>([]);
   readonly more = signal(false);
-  readonly step = signal<StepFilter>('ALL');
+  readonly step = signal<StepFilter>((this.route.snapshot.queryParamMap.get('step') as StepFilter | null) ?? 'ALL');
   readonly foundLate = computed(() => this.compliance.reportSteps()?.foundLate ?? 0);
   readonly shownReports = computed(() => {
     const all = this.waiting();
