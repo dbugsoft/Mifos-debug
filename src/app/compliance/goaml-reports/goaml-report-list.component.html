@@ -32,7 +32,12 @@
   @for (r of reports(); track r.id) {
     @let due = dueIn(r);
     @let next = canFile() ? steps(r) : [];
-    <li class="report" [class.late]="due !== null && due < 0" [class.chosen]="selected().has(r.id)">
+    <li
+      class="report"
+      [attr.id]="'report-' + r.id"
+      [class.late]="due !== null && due < 0"
+      [class.chosen]="selected().has(r.id)"
+    >
       <div class="head">
         @if (selectable() && canFile()) {
           <mat-checkbox
