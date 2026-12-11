@@ -7,6 +7,7 @@
  */
 
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
@@ -121,6 +122,9 @@ export class GoamlReportListComponent {
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
   private translate = inject(TranslateService);
+  private route = inject(ActivatedRoute);
+  /** The report a link from Today points at; scrolled to once. */
+  private pending = this.route.snapshot.queryParamMap.get('report');
 
   readonly reports = input.required<GoamlReport[]>();
   /** Show each report's type (on a page that mixes them). */
@@ -143,6 +147,14 @@ export class GoamlReportListComponent {
   readonly daysUntil = daysUntil;
 
   constructor() {
+    effect(() => {
+      if (this.pending && this.reports().some((r) => String(r.id) === this.pending)) {
+        const id = 'report-' + this.pending;
+        this.pending = null;
+        // wait for the rows to be drawn
+        setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      }
+    });
     // a reloaded list keeps only choices still on it
     effect(() => {
       const ids = new Set(this.reports().map((r) => r.id));
