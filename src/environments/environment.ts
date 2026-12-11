@@ -66,8 +66,8 @@ export const environment = {
     buttonText: 'Close'
   },
   defaultLanguage: loadedEnv.defaultLanguage || 'en-US',
-  supportedLanguages:
-    loadedEnv.supportedLanguages || 'cs-CS,de-DE,en-US,es-MX,fr-FR,it-IT,ko-KO,lt-LT,lv-LV,ne-NE,pt-PT,sw-SW',
+  // Cooperative: only English and Nepali in the language menu for now (was all twelve Mifos languages)
+  supportedLanguages: loadedEnv.supportedLanguages || 'en-US,ne-NE',
   defaultFormatDate: loadedEnv.defaultFormatDate || '',
   defaultFormatDatetime: loadedEnv.defaultFormatDatetime || '',
   preloadClients: loadedEnv['preloadClients'] || true,
