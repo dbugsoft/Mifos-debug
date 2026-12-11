@@ -89,7 +89,7 @@ export class DemandTabComponent implements OnInit {
     }
     this.dialog
       .open<DemandDialogComponent, DemandDialogData, DemandDialogResult>(DemandDialogComponent, {
-        width: '560px',
+        width: '720px',
         maxWidth: '95vw',
         data: { loanId: d.loanId, kind, steps: d.steps, stepDue: d.stepDue, overdueAmount: d.overdueAmount }
       })
