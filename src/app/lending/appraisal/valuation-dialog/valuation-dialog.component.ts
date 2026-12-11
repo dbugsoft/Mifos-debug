@@ -78,9 +78,18 @@ export class ValuationDialogComponent implements OnInit {
         Validators.maxLength(200)
       ]
     ],
-    district: [null as string | null],
-    municipality: [null as string | null],
-    ward: [null as number | null],
+    district: [
+      null as string | null,
+      Validators.required
+    ],
+    municipality: [
+      null as string | null,
+      Validators.required
+    ],
+    ward: [
+      null as number | null,
+      Validators.required
+    ],
     plotNo: [
       this.data.valuation?.plotNo ?? '',
       Validators.maxLength(100)

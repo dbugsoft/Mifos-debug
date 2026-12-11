@@ -8929,6 +8929,7 @@
       "holdNote": "The property will be put on hold (not mortgaged) for a loan of this size.",
       "registeredNeeded": "Loans of this size need a registered valuer listed for this year.",
       "Owner": "Owner",
+      "municipalityRequired": "Choose a municipality",
       "ownerRequired": "Enter the owner's name.",
       "Place": "Place",
       "District": "District",
