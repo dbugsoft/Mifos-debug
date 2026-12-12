@@ -9,7 +9,7 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import moment from 'moment';
 import { of, throwError } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -142,5 +142,94 @@ describe('ApplyPanelComponent: refusals', () => {
     expect(create).toHaveBeenCalled();
     expect(panel.saveError()).toBe('Expected disbursement date cannot be on a non working day');
     expect(panel.saving()).toBe(false);
+  });
+});
+
+/** fineract-dbug#506: 2,11,00,000 on a 50,000 to 30,00,000 product showed Fineract's "amount 2.11E+7 must be between". */
+describe("ApplyPanelComponent: an amount outside the product's range", () => {
+  const product = {
+    repaymentEvery: 1,
+    repaymentFrequencyType: { id: 2 },
+    interestRatePerPeriod: 1,
+    product: { minPrincipal: 50000, maxPrincipal: 3000000 },
+    productOptions: [] as { id: number; name: string }[]
+  };
+  const fineractRefusal = {
+    error: {
+      errors: [
+        {
+          userMessageGlobalisationCode: 'validation.msg.loan.principal.amount.is.not.within.min.max.range',
+          defaultUserMessage: 'The parameter `principal` amount 2.11E+7 must be between 50000.00 and 3000000.00 .',
+          args: [
+            { value: 2.11e7 },
+            { value: 50000 },
+            { value: 3000000 }
+          ]
+        }
+      ]
+    }
+  };
+
+  function panelWith(apply: Record<string, unknown>) {
+    TestBed.configureTestingModule({
+      imports: [
+        ApplyPanelComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        { provide: MAT_DIALOG_DATA, useValue: { clientId: 7 } },
+        { provide: MatDialogRef, useValue: { close: jest.fn() } },
+        { provide: ApplyService, useValue: { template: jest.fn(() => of(product)), ...apply } },
+        { provide: LoanEligibilityService, useValue: { check: jest.fn(() => of(null)) } },
+        { provide: LendingPolicyService, useValue: { get: jest.fn(() => of(null)) } },
+        {
+          provide: SettingsService,
+          useValue: {
+            businessDate: new Date(),
+            businessDateConfig: 'false',
+            dateFormat: 'yyyy-MM-dd',
+            language: { code: 'en' }
+          }
+        },
+        { provide: Dates, useValue: { formatDate: (d: Date) => moment(d).format('YYYY-MM-DD') } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ staffId: null as number | null }) } },
+        { provide: Router, useValue: { navigate: jest.fn() } }
+      ]
+    });
+    TestBed.overrideComponent(ApplyPanelComponent, { set: { template: '', imports: [] } });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { lending: { apply: { amountBetween: 'From Rs {{min}} to Rs {{max}}.' } } });
+    translate.use('en');
+    const fixture = TestBed.createComponent(ApplyPanelComponent);
+    fixture.detectChanges();
+    const panel = fixture.componentInstance;
+    panel.form.patchValue({ productId: 3 });
+    return panel;
+  }
+
+  it('says the range with grouped amounts and does not ask Fineract for the schedule', fakeAsync(() => {
+    const schedule = jest.fn(() => of(null));
+    const panel = panelWith({ schedule });
+    panel.form.patchValue({ principal: 21100000, term: 24 });
+    tick(400);
+    expect(panel.amountOutside()).toBe('From Rs 50,000 to Rs 30,00,000.');
+    expect(panel.form.controls.principal.hasError('range')).toBe(true);
+    // Red while still typing (untouched), as the reason may sit below the fold on a phone.
+    expect(panel.form.controls.principal.touched).toBe(false);
+    expect(panel.rangeAtOnce.isErrorState(panel.form.controls.principal, null)).toBe(true);
+    expect(schedule).not.toHaveBeenCalled();
+
+    panel.form.patchValue({ principal: 3000000 });
+    expect(panel.amountOutside()).toBeNull();
+    tick(400);
+    expect(schedule).toHaveBeenCalled();
+  }));
+
+  it("words Fineract's own out-of-range refusal from its numbers, never 2.11E+7", () => {
+    const create = jest.fn(() => throwError(() => fineractRefusal));
+    const panel = panelWith({ schedule: jest.fn(() => of(null)), create });
+    panel.form.patchValue({ principal: 200000, term: 24 });
+    panel.save();
+    expect(panel.saveError()).toBe('From Rs 50,000 to Rs 30,00,000.');
   });
 });

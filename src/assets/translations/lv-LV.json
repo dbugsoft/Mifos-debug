@@ -7871,6 +7871,9 @@
       "termEvery": "Must be a multiple of {{every}}, the product's repayment interval.",
       "upTo": "Can borrow up to Rs {{amount}}",
       "paymentFailed": "The payment cannot be worked out yet.",
+      "amountBetween": "The amount for this loan type must be from Rs {{min}} to Rs {{max}}.",
+      "amountAtMost": "The amount for this loan type must be at most Rs {{max}}.",
+      "amountAtLeast": "The amount for this loan type must be at least Rs {{min}}.",
       "saveFailed": "The application could not be saved.",
       "payment": {
         "0": "About Rs {{amount}} a day",

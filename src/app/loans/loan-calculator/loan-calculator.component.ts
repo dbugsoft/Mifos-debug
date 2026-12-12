@@ -25,6 +25,7 @@ import { DualDateComponent } from 'app/shared/dual-date/dual-date.component';
 import { LoanScheduleComponent, ScheduleTotals } from 'app/loans/loan-schedule/loan-schedule.component';
 import { NepaliDateInputComponent } from 'app/shared/nepali-date-input/nepali-date-input.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { amountRange, outsideRange, rangeWords } from 'app/lending/apply/amount-range';
 
 /** Fineract charge time type "Specified due date": needs a due date the calculator does not ask for. */
 const SPECIFIED_DUE_DATE = 2;
@@ -128,7 +129,9 @@ export class LoanCalculatorComponent {
       null as number | null,
       [
         Validators.required,
-        Validators.min(1)
+        Validators.min(1),
+        // Outside the product's range Fineract refuses, printing a large amount as 2.11E+7 (fineract-dbug #506).
+        (c: AbstractControl) => (outsideRange(c.value, amountRange(this.template)) ? { range: true } : null)
       ]
     ],
     numberOfRepayments: [
@@ -233,6 +236,12 @@ export class LoanCalculatorComponent {
         }
         this.cdr.markForCheck();
       });
+  }
+
+  /** The product's amount range in words while the principal is outside it, else null. */
+  principalRange(): string | null {
+    const range = outsideRange(this.form.controls.principal.value, amountRange(this.template));
+    return range ? rangeWords(range, (key, params) => this.translate.instant(key, params)) : null;
   }
 
   calculate(): void {

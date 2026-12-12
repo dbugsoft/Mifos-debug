@@ -10,6 +10,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, injec
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, Validators } from '@angular/forms';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { ErrorStateMatcher } from '@angular/material/core';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { Router } from '@angular/router';
@@ -38,6 +39,7 @@ import {
   repaymentsFor,
   securitiesOf
 } from '../apply.service';
+import { AmountRange, amountRange, outsideRange, rangeWords, refusedRange } from '../amount-range';
 import { businessDay } from 'app/core/bs-calendar/business-day';
 import { GroupedAmountDirective } from '../grouped-amount.directive';
 
@@ -82,6 +84,10 @@ export class ApplyPanelComponent implements OnInit {
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
 
+  /** Amount turns red while it is typed outside the product's range, not only once left (on a phone the reason is below). */
+  readonly rangeAtOnce: ErrorStateMatcher = {
+    isErrorState: (c: AbstractControl | null) => !!c && c.invalid && (c.touched || c.hasError('range'))
+  };
   readonly collateralKinds = COLLATERAL_KINDS;
   readonly grouped = grouped;
 
@@ -94,7 +100,9 @@ export class ApplyPanelComponent implements OnInit {
       null as number | null,
       [
         Validators.required,
-        Validators.min(1)
+        Validators.min(1),
+        // Outside the product's range Fineract refuses the schedule (#506), so it is not asked.
+        (c: AbstractControl) => (outsideRange(c.value, amountRange(this.template?.())) ? { range: true } : null)
       ]
     ],
     term: [
@@ -139,6 +147,12 @@ export class ApplyPanelComponent implements OnInit {
     return papersFor(this.policy()?.documents ?? [], securitiesOf(v.collateral, v.guarantors ?? 0)).map((d) =>
       this.docLabel(d.code, d.label)
     );
+  });
+  /** The product's amount range, in words, while the typed amount is outside it; null while it fits. */
+  readonly amountOutside = computed(() => {
+    this.changed();
+    const range = outsideRange(this.form.getRawValue().principal, amountRange(this.template()));
+    return range ? this.rangeText(range) : null;
   });
   readonly maxAmount = computed(() => this.check()?.result.maxAmount ?? null);
   /** The refused rules of the eligibility check, in the user's language. */
@@ -203,7 +217,7 @@ export class ApplyPanelComponent implements OnInit {
         switchMap(() => {
           const body = this.application();
           return body
-            ? this.apply.schedule(body).pipe(catchError((e) => of({ failed: apiReason(e) ?? '' })))
+            ? this.apply.schedule(body).pipe(catchError((e) => of({ failed: this.reason(e) ?? '' })))
             : of(null);
         }),
         takeUntilDestroyed(this.destroyRef)
@@ -272,7 +286,7 @@ export class ApplyPanelComponent implements OnInit {
       next: (loanId) => this.ref.close(loanId),
       error: (e) => {
         this.saving.set(false);
-        this.saveError.set(apiReason(e) ?? this.translate.instant('lending.apply.saveFailed'));
+        this.saveError.set(this.reason(e) ?? this.translate.instant('lending.apply.saveFailed'));
       }
     });
   }
@@ -285,6 +299,16 @@ export class ApplyPanelComponent implements OnInit {
       'loans-accounts',
       'create'
     ]);
+  }
+
+  /** Fineract's reason for a refusal; an out-of-range amount in our own words, as its text reads 2.11E+7 (#506). */
+  private reason(error: any): string | null {
+    const range = refusedRange(error);
+    return range ? this.rangeText(range) : apiReason(error);
+  }
+
+  private rangeText(range: AmountRange): string {
+    return rangeWords(range, (key, params) => this.translate.instant(key, params));
   }
 
   private docLabel(code: string, label: string): string {

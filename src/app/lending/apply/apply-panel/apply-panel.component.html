@@ -31,7 +31,14 @@
       <div class="fields-row">
         <mat-form-field>
           <mat-label>{{ 'lending.work.Amount' | translate }}</mat-label>
-          <input matInput mifosxGroupedAmount inputmode="numeric" autocomplete="off" formControlName="principal" />
+          <input
+            matInput
+            mifosxGroupedAmount
+            inputmode="numeric"
+            autocomplete="off"
+            formControlName="principal"
+            [errorStateMatcher]="rangeAtOnce"
+          />
         </mat-form-field>
 
         <mat-form-field>
@@ -84,6 +91,9 @@
       </div>
 
       <ul class="results">
+        @if (amountOutside(); as range) {
+          <li class="bad">✗ {{ range }}</li>
+        }
         @if (maxAmount() !== null) {
           <li class="ok">✓ {{ 'lending.apply.upTo' | translate: { amount: grouped(maxAmount()) } }}</li>
         }
