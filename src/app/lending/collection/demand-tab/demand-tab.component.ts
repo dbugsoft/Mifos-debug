@@ -14,13 +14,15 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { grouped } from 'app/coop-dashboard/coop-format';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { FileTabsComponent } from '../../files/file-tabs/file-tabs.component';
 import { LoanFile, LoanFileService } from '../../files/loan-file.service';
 import { injectHasPermission } from '../../permissions';
 import { DemandDialogComponent, DemandDialogData, DemandDialogResult } from '../demand-dialog/demand-dialog.component';
 import { Demand, DemandEvent, DemandService, NOT_ACTIVE, stepLabel, takesNewRows } from '../demand.service';
+
+/** Amounts with their paisa, in lakh grouping: 6,03,369.5 and 6,03,369.25; whole amounts without ".00". */
+const AMOUNT = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
 
 /**
  * A loan's Demand tab (fineract-dbug #476, part of #354): the policy's steps as a line, each done in this spell (with
@@ -89,7 +91,7 @@ export class DemandTabComponent implements OnInit {
     }
     this.dialog
       .open<DemandDialogComponent, DemandDialogData, DemandDialogResult>(DemandDialogComponent, {
-        width: '560px',
+        width: '720px',
         maxWidth: '95vw',
         data: { loanId: d.loanId, kind, steps: d.steps, stepDue: d.stepDue, overdueAmount: d.overdueAmount }
       })
@@ -143,7 +145,7 @@ export class DemandTabComponent implements OnInit {
   }
 
   amount(value: number | null): string {
-    return grouped(value);
+    return value == null ? '–' : AMOUNT.format(value);
   }
 
   date(value: string | null): string {
