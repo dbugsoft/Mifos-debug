@@ -10,7 +10,6 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
-import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import {
@@ -31,11 +30,10 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { grouped } from 'app/coop-dashboard/coop-format';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { Applicant, ApplicantPage, ApplicantScope, ApplyService } from '../apply.service';
-import { ApplyPanelComponent } from '../apply-panel/apply-panel.component';
 
 /**
  * Loan management › New loan (fineract-dbug #352, ADR-0067): the members a loan officer can apply for, with their
- * savings, what they owe and hints. Opens on the officer's own members; Apply opens the apply panel.
+ * savings, what they owe and hints. Opens on the officer's own members; Apply opens the full new-loan form.
  */
 @Component({
   selector: 'mifosx-new-loan-page',
@@ -64,7 +62,6 @@ import { ApplyPanelComponent } from '../apply-panel/apply-panel.component';
 })
 export class NewLoanPageComponent implements OnInit {
   private apply = inject(ApplyService);
-  private dialog = inject(MatDialog);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
 
@@ -146,27 +143,13 @@ export class NewLoanPageComponent implements OnInit {
       });
   }
 
-  /** The panel: the whole screen on a phone, a side panel otherwise. Saving opens the new loan's file. */
-  openPanel(applicant: Applicant): void {
-    const phone = window.matchMedia('(max-width: 599px)').matches;
-    this.dialog
-      .open(ApplyPanelComponent, {
-        data: applicant,
-        position: { right: '0', top: '0' },
-        height: '100%',
-        width: phone ? '100vw' : '560px',
-        maxWidth: '100vw',
-        autoFocus: false,
-        panelClass: 'apply-panel-dialog'
-      })
-      .afterClosed()
-      .subscribe((loanId?: number) => {
-        if (loanId) {
-          this.router.navigate([
-            '/lending/files',
-            loanId
-          ]);
-        }
-      });
+  /** Apply opens the full new-loan form for the member (#521): the quick panel left out fields a loan needs. */
+  openForm(applicant: Applicant): void {
+    this.router.navigate([
+      '/members',
+      applicant.clientId,
+      'loans-accounts',
+      'create'
+    ]);
   }
 }
