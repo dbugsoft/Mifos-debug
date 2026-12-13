@@ -13,8 +13,8 @@
   matTooltip="{{ 'tooltips.Notifications' | translate }}"
   [matMenuTriggerFor]="notificationsMenu"
   (menuClosed)="menuClosed()"
-  [matBadge]="unreadNotifications.length"
-  [matBadgeHidden]="!unreadNotifications.length"
+  [matBadge]="badgeText"
+  [matBadgeHidden]="!unreadTotal"
   matBadgeColor="warn"
   matBadgeSize="medium"
 >
@@ -38,31 +38,53 @@
     } @else {
       <div class="notifications-header">
         <h3 class="notifications-title">{{ 'labels.menus.Notifications' | translate }}</h3>
+        @if (unreadTotal) {
+          <button type="button" class="mark-all" (click)="markAllRead()">
+            {{ 'labels.text.Mark all as read' | translate }}
+          </button>
+        }
       </div>
       <div class="notifications-list">
-        @for (notification of unreadNotifications; track notification) {
-          <button mat-menu-item class="notification-item unread" (click)="navigateToNotification(notification, $event)">
-            <div class="notification-content">
-              <span class="notification-text">{{ notification.content }}</span>
-              <span class="unread-indicator">●</span>
-            </div>
-            <span class="notification-time"
-              >{{ notification.createdAt?.slice(0, 10) | adToBs }} {{ notification.createdAt?.slice(11, 16) }}</span
-            >
-          </button>
+        @if (todayItems.length) {
+          <div class="group-heading">{{ 'labels.text.Notifications today' | translate }}</div>
+          @for (notification of todayItems; track notification.id) {
+            <ng-container
+              *ngTemplateOutlet="item; context: { $implicit: notification, unread: isUnread(notification) }"
+            ></ng-container>
+          }
         }
-
-        @for (notification of displayedReadNotifications; track notification) {
-          <button mat-menu-item class="notification-item read" (click)="navigateToNotification(notification, $event)">
-            <div class="notification-content">
-              <span class="notification-text">{{ notification.content }}</span>
-            </div>
-            <span class="notification-time"
-              >{{ notification.createdAt?.slice(0, 10) | adToBs }} {{ notification.createdAt?.slice(11, 16) }}</span
-            >
-          </button>
+        @if (earlierItems.length) {
+          <div class="group-heading">{{ 'labels.text.Earlier notifications' | translate }}</div>
+          @for (notification of earlierItems; track notification.id) {
+            <ng-container
+              *ngTemplateOutlet="item; context: { $implicit: notification, unread: isUnread(notification) }"
+            ></ng-container>
+          }
         }
       </div>
+      <button mat-menu-item class="see-all" (click)="seeAll()">
+        {{ 'labels.text.See all notifications' | translate }}
+      </button>
     }
   </div>
 </mat-menu>
+
+<ng-template #item let-notification let-unread="unread">
+  <button
+    mat-menu-item
+    class="notification-item"
+    [class.unread]="unread"
+    [class.read]="!unread"
+    (click)="navigateToNotification(notification, $event)"
+  >
+    <div class="notification-content">
+      <span class="notification-text">{{ notification.content }}</span>
+      @if (unread) {
+        <span class="unread-indicator">●</span>
+      }
+    </div>
+    <span class="notification-time"
+      >{{ notification.createdAt?.slice(0, 10) | adToBs }} {{ notification.createdAt?.slice(11, 16) }}</span
+    >
+  </button>
+</ng-template>

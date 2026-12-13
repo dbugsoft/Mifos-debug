@@ -1,0 +1,71 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h2 mat-dialog-title>{{ item.name }} · {{ item.transactionDate | adToBs }}</h2>
+<mat-dialog-content>
+  <dl class="facts">
+    <div class="fact">
+      <dt class="fact-label">{{ 'compliance.Total' | translate }}</dt>
+      <dd class="fact-value">{{ item.totalAmount | formatNumber }}</dd>
+    </div>
+    <div class="fact">
+      <dt class="fact-label">{{ 'compliance.Judged against' | translate }}</dt>
+      <dd class="fact-value">{{ item.thresholdUsed | formatNumber }}</dd>
+    </div>
+    <div class="fact">
+      <dt class="fact-label">{{ 'compliance.Status' | translate }}</dt>
+      <dd class="fact-value">{{ 'compliance.ttrStatus.' + item.status | translate }}</dd>
+    </div>
+    @if (item.statusReason) {
+      <div class="fact">
+        <dt class="fact-label">{{ 'compliance.Note' | translate }}</dt>
+        <dd class="fact-value">{{ item.statusReason }}</dd>
+      </div>
+    }
+  </dl>
+  @if (data.detail.movements.length) {
+    <div class="table-scroll movements">
+      <table mat-table [dataSource]="data.detail.movements" class="blue">
+        <ng-container matColumnDef="kind">
+          <th mat-header-cell *matHeaderCellDef>{{ 'compliance.Transaction' | translate }}</th>
+          <td mat-cell *matCellDef="let m">
+            {{ 'compliance.kind.' + m.kind | translate }}
+            <span class="sub">{{ 'compliance.product.' + m.product | translate }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="paymentType">
+          <th mat-header-cell *matHeaderCellDef>{{ 'compliance.Payment type' | translate }}</th>
+          <td mat-cell *matCellDef="let m">{{ m.paymentType || ('compliance.None' | translate) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="amount">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ 'compliance.Amount' | translate }}</th>
+          <td mat-cell *matCellDef="let m" class="num">{{ m.amount | formatNumber }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </div>
+  }
+</mat-dialog-content>
+<mat-dialog-actions>
+  @if (data.canFile) {
+    @if (item.status === 'NEW' || item.status === 'HISTORICAL' || item.status === 'WITHDRAWN') {
+      <button mat-stroked-button type="button" (click)="act('exempt')">{{ 'compliance.Exempt' | translate }}</button>
+    }
+    @if (item.status === 'HISTORICAL') {
+      <button mat-raised-button color="primary" type="button" (click)="act('report')">
+        {{ 'compliance.Report it late' | translate }}
+      </button>
+    }
+    @if (item.status === 'EXEMPT') {
+      <button mat-stroked-button type="button" (click)="act('reopen')">{{ 'compliance.Reopen' | translate }}</button>
+    }
+  }
+  <span class="spacer"></span>
+  <button mat-button type="button" mat-dialog-close>{{ 'labels.buttons.Close' | translate }}</button>
+</mat-dialog-actions>

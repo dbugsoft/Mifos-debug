@@ -180,6 +180,21 @@
   }
 }
 
+// Phones: the drawer is opened with a thumb, so every row and sub-page is at least 44px tall.
+.sidebar.overlay {
+  .row,
+  .page {
+    min-height: 44px;
+  }
+}
+
+// Users who ask for less motion get the chevron turn at once.
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
+
 .pages {
   display: flex;
   flex-direction: column;

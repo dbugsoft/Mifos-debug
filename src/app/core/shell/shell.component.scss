@@ -15,6 +15,13 @@
     transition: width 0.2s ease;
   }
 
+  // Users who ask for less motion get the collapse at once, no width animation.
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar-panel {
+      transition: none;
+    }
+  }
+
   .sidebar-full {
     width: 16.5rem;
   }
