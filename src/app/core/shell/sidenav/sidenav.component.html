@@ -6,7 +6,12 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<nav class="sidebar" [class.collapsed]="sidenavCollapsed" [attr.aria-label]="'labels.menus.Main Items' | translate">
+<nav
+  class="sidebar"
+  [class.collapsed]="sidenavCollapsed"
+  [class.overlay]="overlay"
+  [attr.aria-label]="'labels.menus.Main Items' | translate"
+>
   <a #logo class="brand" [routerLink]="['/dashboard']" (click)="navigate.emit()">
     <img class="brand-image" src="assets/images/grofinix-dark.png" alt="GroFiniX" />
     <img class="brand-mark" src="assets/images/grofinix-mark.png" alt="GroFiniX" />

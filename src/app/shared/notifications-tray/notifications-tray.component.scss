@@ -55,6 +55,10 @@
   }
 
   .notifications-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     padding: 16px 16px 12px;
     border-bottom: 1px solid $silver;
     background-color: transparent;
@@ -91,6 +95,43 @@
       margin: 0;
       font-weight: 500;
     }
+  }
+
+  .notifications-header .mark-all {
+    border: 0;
+    background: none;
+    padding: 4px 6px;
+    color: var(--dk-primary, #0a7a4f);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 4px;
+
+    &:hover {
+      background-color: $light-grey;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--dk-primary, #0a7a4f);
+      outline-offset: 2px;
+    }
+  }
+
+  .group-heading {
+    padding: 10px 16px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $asbestos;
+  }
+
+  .see-all {
+    width: 100%;
+    justify-content: center;
+    border-top: 1px solid $silver;
+    color: var(--dk-primary, #0a7a4f);
+    font-weight: 500;
   }
 
   .notifications-list {
