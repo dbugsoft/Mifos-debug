@@ -41,22 +41,6 @@
   min-width: 820px;
 }
 
-.movements {
-  margin-top: 12px;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-top: 12px;
-
-  .spacer {
-    flex: 1;
-  }
-}
-
 .row-actions {
   white-space: nowrap;
 
