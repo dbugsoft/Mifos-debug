@@ -566,7 +566,7 @@ const routes: Routes = [
               ),
             // The default back link would go to the generic Governance register (its nearest route parent, since
             // this page is a sibling of the tab shell, not nested under it); pointed at People instead, the way
-            // loan-aging points its own back link at Reports above.
+            // the lending pages point theirs at Loan management.
             data: {
               title: 'Person',
               breadcrumb: 'Person',
@@ -595,15 +595,8 @@ const routes: Routes = [
           }
         ]
       },
-      {
-        path: 'loan-aging',
-        loadComponent: () => import('./reports/loan-aging/loan-aging.component').then((m) => m.LoanAgingComponent),
-        data: {
-          title: 'Loan Aging',
-          breadcrumb: 'Loan Aging',
-          parentBreadcrumb: { label: 'Reports', url: '/reports-overview' }
-        }
-      },
+      // Loan Aging moved under Loan management (#522); the old address still works for bookmarks.
+      { path: 'loan-aging', pathMatch: 'full', redirectTo: 'lending/aging' },
       {
         // Dashboard, home and the card menus; last, as its routes start at the empty path
         path: '',

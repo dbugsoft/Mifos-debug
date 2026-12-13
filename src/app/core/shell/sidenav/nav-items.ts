@@ -104,8 +104,8 @@ export const reportsCards: (MenuCard & NavPage)[] = [
       'Accounting'
     ],
     permission: 'READ_REPORT'
-  },
-  { label: 'labels.menus.Loan Aging', icon: 'clock', path: ['/loan-aging'], permission: 'READ_LOAN' }
+  }
+  // Loan Aging is under Loan management only (#522).
 ];
 
 /** Pages of the Admin landing page and sidebar group. */
@@ -227,7 +227,7 @@ export const navSections: NavSection[] = [
           { label: 'lending.apply.New loan', path: ['/lending/new'], permission: 'CREATE_LOAN' },
           { label: 'lending.toConfirm.To confirm', path: ['/lending/to-confirm'], permission: 'READ_LOANFILE' },
           { label: 'lending.collection.Collection', path: ['/lending/collection'], permission: 'READ_LOANDEMAND' },
-          { label: 'labels.menus.Loan Aging', path: ['/loan-aging'], permission: 'READ_LOAN' },
+          { label: 'labels.menus.Loan Aging', path: ['/lending/aging'], permission: 'READ_LOAN' },
           { label: 'lending.exposure.Exposure', path: ['/lending/exposure'], permission: 'READ_LOANFILE' },
           { label: 'labels.menus.Loan Calculator', path: ['/loan-calculator'], permission: 'READ_LOAN' },
           { label: 'lending.policy.Lending policy', path: ['/lending/policy'], permission: 'READ_LOANFILE' },
