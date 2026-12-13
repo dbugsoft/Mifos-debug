@@ -77,6 +77,17 @@ describe('NotificationsTrayComponent', () => {
     component.ngOnDestroy();
   });
 
+  it('counts a notification as today by the Nepal date, not the browser time zone', () => {
+    // 20:30 UTC on 12 December is 02:15 on 13 December in Nepal
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-12T20:30:00Z'));
+    try {
+      expect(component.isToday({ createdAt: '2026-12-13T01:00:00' })).toBe(true);
+      expect(component.isToday({ createdAt: '2026-12-12T23:00:00' })).toBe(false);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('badge shows the exact count up to nine, then 9+', () => {
     component.unreadTotal = 9;
     expect(component.badgeText).toBe('9');

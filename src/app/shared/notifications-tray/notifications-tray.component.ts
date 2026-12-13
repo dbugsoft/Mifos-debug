@@ -138,11 +138,14 @@ export class NotificationsTrayComponent implements OnInit, OnDestroy {
     return this.unreadTotal > 9 ? '9+' : `${this.unreadTotal}`;
   }
 
-  /** Today's notifications go under "Today", the rest under "Earlier". Local date, YYYY-MM-DD. */
+  /**
+   * Today's notifications go under "Today", the rest under "Earlier".
+   * The server stamps createdAt in its own clock, which runs on Nepal time (tenants are Asia/Kathmandu),
+   * so "today" is the Nepal date, whatever time zone the browser is in.
+   */
   isToday(notification: any): boolean {
-    const d = new Date();
-    const today = `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
-    return notification.createdAt?.slice(0, 10) === today;
+    const nepalToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kathmandu' }).format(new Date());
+    return notification.createdAt?.slice(0, 10) === nepalToday;
   }
 
   /** The shown items, unread first, then the read ones. */
