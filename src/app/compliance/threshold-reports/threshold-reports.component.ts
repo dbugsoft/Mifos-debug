@@ -16,16 +16,17 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { TranslateService } from '@ngx-translate/core';
-import { Observable, filter, switchMap } from 'rxjs';
+import { Observable, filter, finalize, switchMap } from 'rxjs';
 import { AdToBsPipe } from 'app/pipes/ad-to-bs.pipe';
 import { FormatNumberPipe } from 'app/pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { ComplianceService } from '../compliance.service';
-import { GoamlReport, TtrItem, TtrItemDetail, TtrStatus, isoDate } from '../compliance.models';
+import { GoamlReport, TtrItem, TtrStatus, isoDate } from '../compliance.models';
 import { GoamlReportListComponent } from '../goaml-reports/goaml-report-list.component';
 import { ReportStepsComponent, StepFilter } from '../goaml-reports/report-steps.component';
 import { DueChipComponent } from '../due-chip/due-chip.component';
 import { InputDialogComponent, InputDialogData } from '../input-dialog/input-dialog.component';
+import { TtrDetailAction, TtrDetailDialogComponent } from './ttr-detail-dialog.component';
 
 type View = 'NEW' | 'HISTORICAL' | 'EXEMPT' | 'REPORTED' | 'ALL';
 
@@ -97,8 +98,9 @@ export class ThresholdReportsComponent implements OnInit {
     }
   });
   readonly selected = signal<Set<number>>(new Set());
-  readonly detail = signal<TtrItemDetail | null>(null);
   readonly busy = signal(false);
+  /** True from the click until the details dialog is closed, so a double-click opens one dialog, not two. */
+  private opening = false;
   readonly canFile = computed(() => this.compliance.can('FILE_GOAML'));
 
   readonly itemColumns = [
@@ -198,15 +200,37 @@ export class ThresholdReportsComponent implements OnInit {
     this.selected.set(next);
   }
 
+  /** The details open in a dialog over the list, so the officer sees them where they clicked (fineract-dbug#520). */
   open(item: TtrItem): void {
+    if (this.opening) {
+      return;
+    }
+    this.opening = true;
     this.compliance
       .ttrItem(item.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((d) => this.detail.set(d));
-  }
-
-  close(): void {
-    this.detail.set(null);
+      .pipe(
+        switchMap((detail) =>
+          this.dialog
+            .open<TtrDetailDialogComponent, unknown, TtrDetailAction>(TtrDetailDialogComponent, {
+              data: { detail, canFile: this.canFile() },
+              width: '720px',
+              maxWidth: '95vw'
+            })
+            .afterClosed()
+        ),
+        finalize(() => (this.opening = false)),
+        filter((action): action is TtrDetailAction => !!action),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((action) => {
+        if (action === 'exempt') {
+          this.exempt(item);
+        } else if (action === 'report') {
+          this.reportLate(item);
+        } else {
+          this.reopen(item);
+        }
+      });
   }
 
   makeReports(): void {
@@ -261,7 +285,6 @@ export class ThresholdReportsComponent implements OnInit {
 
   private after(message: string): void {
     this.snackBar.open(this.translate.instant(message), undefined, { duration: 3000 });
-    this.detail.set(null);
     this.load();
   }
 }
