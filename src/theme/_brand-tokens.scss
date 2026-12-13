@@ -1,0 +1,16 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+// GroFiniX brand colours for the light theme. The components read --dk-primary (with the old blue as a
+// fallback), and the Material theme reads the primary palette in _material-palette.scss, so one change here
+// recolours the app's primary buttons, links and focus states. Dark mode sets its own values in main.scss.
+:root {
+  --dk-primary: #0a7a4f;
+  --dk-primary-soft: #e6f4ee;
+  --dk-primary-border: #8fd1b1;
+}

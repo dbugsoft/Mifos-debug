@@ -1,13 +1,14 @@
 <!-- Command palette (fineract-dbug #497, ADR-0078) -->
 <button
-  mat-icon-button
   class="palette-toggle"
   type="button"
   (click)="toggle()"
   [matTooltip]="'commandPalette.Open' | translate"
   [attr.aria-label]="'commandPalette.Open' | translate"
 >
-  <fa-icon icon="search" size="lg"></fa-icon>
+  <fa-icon icon="search"></fa-icon>
+  <span class="palette-toggle-text">{{ 'commandPalette.Placeholder' | translate }}</span>
+  <kbd class="palette-toggle-kbd">Ctrl K</kbd>
 </button>
 
 @if (visible()) {

@@ -137,6 +137,37 @@
   }
 }
 
+// ===== Inline variant (inside the account menu): two plain toggle buttons =====
+.language-inline {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--dk-border, #e3e8ec);
+  border-radius: 8px;
+
+  .language-option {
+    height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+
+    &:hover {
+      background: rgb(127 127 127 / 12%);
+    }
+
+    &.active {
+      background: var(--dk-primary-soft, rgb(36 96 185 / 10%));
+      color: var(--md-sys-color-primary, var(--dk-primary, #2460b9));
+      font-weight: 600;
+    }
+  }
+}
+
 // ===== Compact (toolbar) variant: a plain button like the toolbar's other actions =====
 .language-button {
   display: flex;
