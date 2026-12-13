@@ -60,6 +60,40 @@ describe('NotificationsTrayComponent', () => {
     ]);
   });
 
+  it('asks the server for both lists once at start-up, and nothing when built', () => {
+    expect(service.getNotifications).not.toHaveBeenCalled();
+    component.ngOnInit();
+    // read and unread, once each: no second start-up request
+    expect(service.getNotifications).toHaveBeenCalledTimes(2);
+    component.ngOnDestroy();
+  });
+
+  it('does not refetch when the mouse leaves the menu', () => {
+    component.ngOnInit();
+    service.getNotifications.mockClear();
+    component.pauseTimer();
+    component.resumeTimer();
+    expect(service.getNotifications).not.toHaveBeenCalled();
+    component.ngOnDestroy();
+  });
+
+  it('badge shows the exact count up to nine, then 9+', () => {
+    component.unreadTotal = 9;
+    expect(component.badgeText).toBe('9');
+    component.unreadTotal = 10;
+    expect(component.badgeText).toBe('9+');
+  });
+
+  it('asks the server to mark read only when something is unread', () => {
+    service.updateNotifications.mockClear();
+    component.unreadNotifications = [];
+    component.menuClosed();
+    expect(service.updateNotifications).not.toHaveBeenCalled();
+    component.unreadNotifications = [{ id: 5 }];
+    component.menuClosed();
+    expect(service.updateNotifications).toHaveBeenCalledTimes(1);
+  });
+
   it('opens a member loan under /members', () => {
     component.navigateToNotification({ objectType: 'loan', objectId: 42 }, new Event('click'));
     expect(router.navigate).toHaveBeenCalledWith(['/members/7/loans-accounts/42']);
