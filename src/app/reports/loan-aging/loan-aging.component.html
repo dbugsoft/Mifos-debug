@@ -51,7 +51,7 @@
       <mat-card>
         <mat-card-content>
           <span class="label">{{ 'loanAging.Loans' | translate }}</span>
-          <span class="value">{{ report.total.loans | formatNumber }}</span>
+          <span class="value">{{ report.total.loans }}</span>
         </mat-card-content>
       </mat-card>
       <mat-card>
@@ -155,7 +155,7 @@
             </ng-container>
             <ng-container matColumnDef="loans">
               <th mat-header-cell *matHeaderCellDef class="num">{{ 'loanAging.Loans' | translate }}</th>
-              <td mat-cell *matCellDef="let c" class="num">{{ c.loans | formatNumber }}</td>
+              <td mat-cell *matCellDef="let c" class="num">{{ c.loans }}</td>
             </ng-container>
             <ng-container matColumnDef="outstanding">
               <th mat-header-cell *matHeaderCellDef class="num">{{ 'loanAging.Outstanding' | translate }}</th>
