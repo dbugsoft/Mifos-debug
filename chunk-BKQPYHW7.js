@@ -1,0 +1,1 @@
+import{c as n}from"./chunk-HLDJKNUQ.js";import{b as o}from"./chunk-E3F5F2BX.js";import{R as i,ba as a,o as r}from"./chunk-YA2AUBNL.js";function c(){let e=a(n);return o(e.onLangChange.pipe(r(t=>t.lang),i(e.currentLang),r(t=>!!t?.toLowerCase().startsWith("ne"))),{initialValue:!1})}export{c as a};
