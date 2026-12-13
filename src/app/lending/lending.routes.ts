@@ -78,6 +78,16 @@ export const LENDING_ROUTES: Routes = [
     }
   },
   {
+    // Loan Aging (#522): a loan screen, so under Loan management; the old /loan-aging redirects here.
+    path: 'aging',
+    loadComponent: () => import('../reports/loan-aging/loan-aging.component').then((m) => m.LoanAgingComponent),
+    data: {
+      title: 'Loan Aging',
+      breadcrumb: 'Loan Aging',
+      parentBreadcrumb: { label: 'Loan management', url: '/lending/files' }
+    }
+  },
+  {
     path: 'new',
     loadComponent: () => import('./apply/new-loan-page/new-loan-page.component').then((m) => m.NewLoanPageComponent),
     data: {
