@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { CompliancePlace, ReportType } from './compliance.models';
+import { CompliancePlace, ReportType, TodayKind } from './compliance.models';
 
 /** Every compliance permission: Today and the officer's duties show to anyone holding one that sees counts or duties. */
 const COUNTS_OR_DUTIES = [
@@ -27,6 +27,8 @@ export interface PlaceTab {
   permission?: string;
   /** The report type whose waiting reports the tab counts. */
   count?: ReportType;
+  /** The Today lines the tab counts (#529); together the tabs' counts make the place's count in the menu. */
+  today?: TodayKind[];
 }
 
 /** One place of the Compliance menu: one job of the compliance officer (fineract-dbug ADR 0060). */
@@ -71,11 +73,14 @@ export const COMPLIANCE_PLACES: Record<CompliancePlace, CompliancePlaceDef> = {
       { label: 'compliance.nav.Alerts', path: [
           '/compliance',
           'alerts'
+        ], today: [
+          'ALERT',
+          'CONCERN'
         ] },
       { label: 'compliance.nav.Cases', path: [
           '/compliance',
           'cases'
-        ] }
+        ], today: ['CASE'] }
     ]
   },
   MEMBERS: {
@@ -85,11 +90,14 @@ export const COMPLIANCE_PLACES: Record<CompliancePlace, CompliancePlaceDef> = {
       { label: 'compliance.nav.Risk grades', path: [
           '/compliance',
           'risk'
+        ], today: [
+          'REVIEWS',
+          'EDD_REVIEWS'
         ] },
       { label: 'compliance.nav.Sanctions screening', path: [
           '/compliance',
           'screening'
-        ] },
+        ], today: ['MATCH'] },
       { label: 'compliance.nav.Politically exposed persons', path: [
           '/compliance',
           'peps'
@@ -107,13 +115,14 @@ export const COMPLIANCE_PLACES: Record<CompliancePlace, CompliancePlaceDef> = {
       { label: 'compliance.nav.Officer and board', path: [
           '/compliance',
           'governance'
-        ] },
+        ], today: ['DUTY'] },
       {
         label: 'compliance.nav.Yearly reports',
         path: [
           '/compliance',
           'reports'
         ],
+        today: ['YEARLY'],
         compliance: [
           'READ_AMLCOMPLIANCE',
           'READ_AMLSUMMARY',
