@@ -27,7 +27,13 @@ import { WorkingAsComponent } from '../officer/working-as.component';
   template: `
     <mifosx-working-as></mifosx-working-as>
     @if (tabs().length > 1) {
-      <nav mat-tab-nav-bar class="place-tabs" [tabPanel]="panel" [attr.aria-label]="label() | translate">
+      <nav
+        mat-tab-nav-bar
+        class="place-tabs"
+        mat-stretch-tabs="false"
+        [tabPanel]="panel"
+        [attr.aria-label]="label() | translate"
+      >
         @for (tab of tabs(); track tab.label) {
           <a
             mat-tab-link
@@ -55,7 +61,15 @@ import { WorkingAsComponent } from '../officer/working-as.component';
   styles: [
     `
       .place-tabs {
-        margin: 0 16px;
+        width: 90%;
+        max-width: 84rem;
+        margin: 0 auto 24px;
+      }
+      @media (width <= 768px) {
+        .place-tabs {
+          width: auto;
+          margin: 0 16px 24px;
+        }
       }
       .closed {
         margin: 24px 16px;
