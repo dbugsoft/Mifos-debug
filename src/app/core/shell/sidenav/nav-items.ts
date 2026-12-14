@@ -15,6 +15,8 @@ import type { CompliancePlace } from 'app/compliance/compliance.models';
 export type NavPage = Pick<MenuCard, 'label' | 'path' | 'permission'> & {
   /** Highlight only on this exact path, for a page whose path starts its siblings' paths. */
   exact?: boolean;
+  /** Not a link: a small title over the pages that follow it (a sub-section of the group), shown with its `permission`. */
+  subheading?: boolean;
   /**
    * A place of the Compliance group: highlighted on any of its pages, with the count of what waits there. Shown only
    * when one of its `permission`s is held by name (the compliance access answer, fineract-dbug ADR 0036).
@@ -231,7 +233,25 @@ export const navSections: NavSection[] = [
           { label: 'lending.exposure.Exposure', path: ['/lending/exposure'], permission: 'READ_LOANFILE' },
           { label: 'labels.menus.Loan Calculator', path: ['/loan-calculator'], permission: 'READ_LOAN' },
           { label: 'lending.policy.Lending policy', path: ['/lending/policy'], permission: 'READ_LOANFILE' },
-          { label: 'lending.valuers.Valuers', path: ['/lending/valuers'], permission: 'READ_LOANFILE' }
+          { label: 'lending.valuers.Valuers', path: ['/lending/valuers'], permission: 'READ_LOANFILE' },
+          // Loan settings (#524): a sub-section of Loan management, shown to anyone who may read or update the rules.
+          {
+            label: 'lending.settings.Loan settings',
+            path: [],
+            subheading: true,
+            permission: [
+              'READ_LOANELIGIBILITY',
+              'UPDATE_LOANELIGIBILITY'
+            ]
+          },
+          {
+            label: 'loanEligibility.Loan eligibility',
+            path: ['/lending/settings/eligibility'],
+            permission: [
+              'READ_LOANELIGIBILITY',
+              'UPDATE_LOANELIGIBILITY'
+            ]
+          }
         ]
       },
       ...(remittanceConfig.isRemittanceEnabled

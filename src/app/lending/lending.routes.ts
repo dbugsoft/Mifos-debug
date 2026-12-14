@@ -123,5 +123,18 @@ export const LENDING_ROUTES: Routes = [
       breadcrumb: 'Valuers',
       parentBreadcrumb: { label: 'Loan management', url: '/lending/files' }
     }
+  },
+  {
+    // Loan settings (#524): the loan eligibility rules moved here from Admin > Configurations.
+    path: 'settings/eligibility',
+    loadComponent: () =>
+      import('../loans/loan-eligibility/loan-eligibility-settings/loan-eligibility-settings.component').then(
+        (m) => m.LoanEligibilitySettingsComponent
+      ),
+    data: {
+      title: 'Loan eligibility',
+      breadcrumb: 'Loan eligibility',
+      parentBreadcrumb: { label: 'Loan management', url: '/lending/files' }
+    }
   }
 ];
