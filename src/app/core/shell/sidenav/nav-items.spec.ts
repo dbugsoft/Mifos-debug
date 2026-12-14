@@ -12,8 +12,20 @@ describe('navSections', () => {
   const modules = navSections.flatMap((section) => section.items);
 
   it('links every module and page to an absolute path', () => {
-    const paths = modules.flatMap((item) => (item.children ?? [item]).map((entry) => entry.path[0]));
+    const paths = modules.flatMap((item) =>
+      (item.children ?? [item]).filter((entry) => !('subheading' in entry)).map((entry) => entry.path[0])
+    );
     expect(paths.every((path) => typeof path === 'string' && path.startsWith('/'))).toBe(true);
+  });
+
+  it('shows Loan eligibility under Loan management to anyone who may read or update the rules (#524)', () => {
+    const page = modules
+      .flatMap((item) => item.children ?? [])
+      .find((entry) => entry.path[0] === '/lending/settings/eligibility');
+    expect(page?.permission).toEqual([
+      'READ_LOANELIGIBILITY',
+      'UPDATE_LOANELIGIBILITY'
+    ]);
   });
 
   it('gives each module either a link or pages, never both', () => {

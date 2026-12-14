@@ -15,7 +15,7 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { LoanEligibilityService } from '../loan-eligibility.service';
@@ -326,10 +326,10 @@ export class LoanEligibilitySettingsComponent implements OnInit {
     this.loading.set(true);
     forkJoin([
       this.service.rules(),
-      this.service.glAccounts(),
-      this.service.savingsProducts(),
-      this.service.collateralProducts(),
-      this.service.collateralTypes()
+      this.service.glAccounts().pipe(catchError(() => of([]))),
+      this.service.savingsProducts().pipe(catchError(() => of([]))),
+      this.service.collateralProducts().pipe(catchError(() => of([]))),
+      this.service.collateralTypes().pipe(catchError(() => of([])))
     ]).subscribe({
       next: ([
         rulesResponse,
