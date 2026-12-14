@@ -5,7 +5,22 @@
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
-@if (compact) {
+@if (inline) {
+  <!-- Plain buttons, no nested menu: a second menu inside the account menu would close it. -->
+  <div class="language-inline" role="group" [attr.aria-label]="'labels.inputs.Language' | translate">
+    @for (language of languages; track language) {
+      <button
+        type="button"
+        class="language-option"
+        [class.active]="language === currentLanguage"
+        [attr.aria-pressed]="language === currentLanguage"
+        (click)="choose(language)"
+      >
+        {{ 'languages.' + language | translate }}
+      </button>
+    }
+  </div>
+} @else if (compact) {
   <button
     type="button"
     class="language-button"

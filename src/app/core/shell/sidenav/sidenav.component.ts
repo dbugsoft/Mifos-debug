@@ -121,21 +121,48 @@ export class SidenavComponent implements AfterViewInit {
     }
   }
 
+  private revealedHeader: HTMLElement | null = null;
+  private lastClick = 0;
+
   /**
    * Scrolls the current page's link into view, once its module has opened and the list has rendered.
    * Called on load, after each navigation, and by the shell when the overlay sidebar opens.
    */
   revealActive(show = false) {
     // One selector list would match the module's header first (it precedes its pages in the DOM), so try the page first.
-    setTimeout(() => {
-      const el: HTMLElement = this.host.nativeElement;
-      (el.querySelector('.page.active') ?? el.querySelector('a.row.active, .module.active > .row'))?.scrollIntoView({
-        block: 'nearest'
-      });
-      if (show) {
-        el.querySelector<HTMLElement>('.menu').style.visibility = '';
-      }
-    });
+    // a beat after the module opens and the previous one closes, so the heights measured below are the final ones
+    setTimeout(
+      () => {
+        const el: HTMLElement = this.host.nativeElement;
+        const menu = el.querySelector<HTMLElement>('.menu');
+        const header = el.querySelector<HTMLElement>('.module.active > .row');
+        // sign-in lands on one page and redirects to another, so also count a change of active module as the first reveal
+        const moved = header !== this.revealedHeader;
+        this.revealedHeader = header;
+        if ((show || moved) && header) {
+          // only as much room under the menu as this module needs to reach the top, none for the others
+          menu.style.paddingBottom = '';
+          const below =
+            menu.scrollHeight -
+            (header.getBoundingClientRect().top - menu.getBoundingClientRect().top + menu.scrollTop);
+          menu.style.paddingBottom = `${Math.max(0, menu.clientHeight - below + 12)}px`;
+          menu.scrollTop += header.getBoundingClientRect().top - menu.getBoundingClientRect().top - 12;
+        } else {
+          if (!header) {
+            menu.style.paddingBottom = '';
+          }
+          (el.querySelector('.page.active') ?? el.querySelector('a.row.active, .module.active > .row'))?.scrollIntoView(
+            {
+              block: 'nearest'
+            }
+          );
+        }
+        if (show) {
+          menu.style.visibility = '';
+        }
+      },
+      show ? 300 : 50
+    ); // the overlay drawer is still sliding in at first, so measure later when sending the module to the top
   }
 
   /** Opens the module holding the current page, as its pages become active. */
@@ -155,6 +182,33 @@ export class SidenavComponent implements AfterViewInit {
     // and is shown already scrolled; otherwise it visibly jumps. The timer shows it anyway if the answer is slow.
     this.host.nativeElement.querySelector<HTMLElement>('.menu').style.visibility = 'hidden';
     setTimeout(() => this.revealActive(true), 1000);
+    // Items gated by permission render after sign-in and push the active module down: keep it at the top while the
+    // menu settles, and stop at the first touch or after 3 seconds.
+    const menu: HTMLElement = this.host.nativeElement.querySelector('.menu');
+    const settling = new MutationObserver(() => this.revealActive(true));
+    const stopSettling = () => settling.disconnect();
+    settling.observe(menu, { childList: true, subtree: true });
+    [
+      'wheel',
+      'touchstart',
+      'keydown',
+      'pointerdown'
+    ].forEach((e) => menu.addEventListener(e, stopSettling, { once: true }));
+    setTimeout(stopSettling, 3000);
+    // the overlay drawer on phones is hidden until opened: send the module to the top each time it appears
+    let shown = menu.clientHeight > 0;
+    const shownObserver = new ResizeObserver(() => {
+      const nowShown = menu.clientHeight > 0;
+      if (nowShown && !shown) {
+        this.revealActive(true);
+      }
+      shown = nowShown;
+    });
+    shownObserver.observe(menu);
+    this.destroyRef.onDestroy(() => shownObserver.disconnect());
+    menu.addEventListener('click', () => {
+      this.lastClick = Date.now();
+    });
     this.compliance
       .loadAccess(true)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -171,7 +225,11 @@ export class SidenavComponent implements AfterViewInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((event) => {
-        this.revealActive();
+        // a click in the sidebar must not move it; only sign-in, redirects and typed addresses scroll it
+        // (a slow page can finish loading seconds after the click)
+        if (Date.now() - this.lastClick >= 10000) {
+          this.revealActive();
+        }
         // the counts follow the officer's work: asked again on each compliance page
         if (this.compliance.access().showMenu && placeOf((event as NavigationEnd).urlAfterRedirects)) {
           this.refreshCounts();

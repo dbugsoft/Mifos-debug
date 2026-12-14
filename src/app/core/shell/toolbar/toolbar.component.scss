@@ -10,29 +10,34 @@
   --header-bg: var(--md-sys-color-surface, var(--dk-surface, #fff));
   --header-accent: var(--md-sys-color-primary, var(--dk-primary, #2460b9));
   --header-text: var(--md-sys-color-on-surface, var(--dk-text, #303135));
-  // One neutral colour for every action icon; brand blue is kept for the app name.
-  --header-icon: var(--dk-text-2, #475569);
+  // One neutral colour for every tool icon; brand blue marks the avatar and focus.
+  --header-icon: #5b6b79;
+  --header-title: var(--dk-text, #172b3a);
+  --header-line: var(--dk-border, #e3e8ec);
+  --header-hover: var(--dk-primary-soft, rgb(36 96 185 / 8%));
 }
 
 :host-context(.dark-theme) {
   --header-accent: #fff;
   --header-icon: #cbd5e1;
+  --header-line: rgb(255 255 255 / 12%);
 }
 
-// Sidebar toggle | centred app name | actions.
+// Left: menu and name. Centre: the search. Right: notifications and the account.
 #mifosx-toolbar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px) minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
-  height: 64px;
+  gap: 16px;
+  height: 56px;
   padding: 0 16px;
   background: var(--header-bg);
   color: var(--header-text);
-  border-bottom: 1px solid rgb(127 127 127 / 20%);
+  border-bottom: 1px solid var(--header-line);
 
   @media (width <= 599px) {
-    height: 56px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
     padding: 0 8px;
   }
 }
@@ -40,25 +45,46 @@
 .toolbar-start {
   display: flex;
   align-items: center;
+  justify-self: stretch;
+  gap: 8px;
+  min-width: 0;
   color: var(--header-icon);
 }
 
 .app-title {
   min-width: 0;
   overflow: hidden;
-  color: var(--header-accent);
-  font-size: 1.125rem;
+  color: var(--header-title);
+  font-size: 0.9375rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
   white-space: nowrap;
-  // The full name is long: on a narrow screen it trails off rather than pushing the search and menus out.
   text-overflow: ellipsis;
+
+  // On a phone the search and the account need the room; the page heading names the screen.
+  @media (width <= 599px) {
+    display: none;
+  }
+}
+
+// The search sits in the middle column and takes all the room it can, up to 480px.
+.toolbar-search {
+  display: flex;
+  justify-content: center;
+  justify-self: stretch;
+  min-width: 0;
+
+  // On a phone the search is only an icon: keep it beside the bell, not floating in the middle.
+  @media (width <= 599px) {
+    justify-self: end;
+  }
 }
 
 .toolbar-end {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  // One even gap between items; each item is 40px high and centred.
+  justify-self: end;
   gap: 4px;
   color: var(--header-icon);
 
@@ -67,18 +93,29 @@
     align-items: center;
   }
 
-  // Search, theme and notifications each set their own icon colour (blue, default, black) and margins
-  // (5px either side, 4px left): align them.
+  // Every tool is the same 40px box with a 20px icon, so the bell and the account sit on one line.
   ::ng-deep {
-    .search-toggle,
     .mat-mdc-icon-button {
       --mat-icon-button-state-layer-size: 40px;
 
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       width: 40px;
       height: 40px;
       margin: 0 !important;
-      padding: 8px;
+      padding: 0;
       color: var(--header-icon);
+      transition: color 0.15s ease;
+
+      &:hover {
+        color: var(--header-accent);
+      }
+    }
+
+    fa-icon {
+      font-size: 20px;
+      line-height: 1;
     }
 
     mat-icon,
@@ -89,41 +126,74 @@
   }
 }
 
+// Account: an initials avatar and a small chevron. No box around it.
 .account-button {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   height: 40px;
-  padding: 0 4px 0 6px;
+  min-width: 40px;
+  padding: 0 4px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: transparent;
   color: var(--header-icon);
   cursor: pointer;
+  transition: background 0.15s ease;
 
   &:hover {
-    background: rgb(127 127 127 / 12%);
+    background: var(--header-hover);
   }
 
-  .account-icon {
+  &:focus-visible {
+    outline: 2px solid var(--header-accent);
+    outline-offset: 2px;
+  }
+
+  .account-initials {
+    display: inline-flex;
     flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    font-size: 28px;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--header-hover);
+    color: var(--header-accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .chevron {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: var(--header-icon);
   }
 }
 
-// Signed-in user at the top of the account menu.
+// Signed-in user, tenant, branch and today's dates at the top of the account menu.
 .account-header {
   display: flex;
   flex-direction: column;
   padding: 8px 16px 12px;
-  border-bottom: 1px solid rgb(127 127 127 / 20%);
+  border-bottom: 1px solid var(--header-line);
   margin-bottom: 4px;
 
   span {
     font-size: 0.75rem;
     opacity: 0.7;
   }
+}
+
+// Language and theme, inside the account menu rather than in the bar.
+.menu-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--header-line);
+  margin-bottom: 4px;
 }

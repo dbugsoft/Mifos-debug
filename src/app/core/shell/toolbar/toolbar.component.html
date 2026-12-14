@@ -24,25 +24,16 @@
         <mat-icon>{{ sidenavCollapsed ? 'menu' : 'menu_open' }}</mat-icon>
       </button>
     }
+    <span class="app-title">{{ 'APP_FULL_NAME' | translate }}</span>
   </div>
 
-  <span class="app-title">{{ 'APP_FULL_NAME' | translate }}</span>
+  <div #globalSearch class="toolbar-search">
+    <mifosx-command-palette tabindex="0"></mifosx-command-palette>
+  </div>
 
   <div class="toolbar-end">
-    <div #globalSearch>
-      <mifosx-command-palette tabindex="0"></mifosx-command-palette>
-    </div>
-
-    <div #languageSelector class="language hide-lt-md">
-      <mifosx-language-selector [compact]="true"></mifosx-language-selector>
-    </div>
-
-    <div #themeToggle>
-      <mifosx-theme-toggle></mifosx-theme-toggle>
-    </div>
-
     <div #notifications>
-      <mifosx-notifications-tray #notificationsTray class="hide-lt-md" tabindex="0"></mifosx-notifications-tray>
+      <mifosx-notifications-tray #notificationsTray tabindex="0"></mifosx-notifications-tray>
     </div>
 
     <div #appMenu>
@@ -52,7 +43,7 @@
         [matMenuTriggerFor]="applicationMenu"
         [attr.aria-label]="'labels.menus.Profile' | translate"
       >
-        <mat-icon class="account-icon">account_circle</mat-icon>
+        <span class="account-initials" aria-hidden="true">{{ initials }}</span>
         <mat-icon class="chevron">expand_more</mat-icon>
       </button>
     </div>
@@ -64,6 +55,20 @@
   <div class="account-header">
     <strong>{{ username }}</strong>
     <span>{{ tenantIdentifier }}</span>
+    @if (officeName) {
+      <span>{{ officeName }}</span>
+    }
+    @if (todayBs) {
+      <span>{{ todayBs }} · {{ todayAd | date: 'd MMM y' }}</span>
+    }
+  </div>
+  <div class="menu-tools">
+    <div #languageSelector>
+      <mifosx-language-selector [inline]="true"></mifosx-language-selector>
+    </div>
+    <div #themeToggle>
+      <mifosx-theme-toggle></mifosx-theme-toggle>
+    </div>
   </div>
   <button mat-menu-item [routerLink]="['/profile']" tabindex="0">
     <mat-icon>

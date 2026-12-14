@@ -49,6 +49,9 @@ export class LanguageSelectorComponent {
   /** A toolbar button with a menu instead of a form field. */
   @Input() compact = false;
 
+  /** Side-by-side language buttons, for use inside another menu (no nested dropdown). */
+  @Input() inline = false;
+
   /** Language selector form control. */
   languageSelector = new UntypedFormControl();
 
