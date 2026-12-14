@@ -8,7 +8,7 @@
 
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideHttpClient } from '@angular/common/http';
@@ -30,16 +30,19 @@ describe('KymTabComponent: Changes', () => {
 
   /** n changes, newest first as the server sends them: change 1 is the latest. */
   const changes = (n: number): KymHistoryRow[] =>
-    Array.from({ length: n }, (_, i): KymHistoryRow => ({
-      field: 'remarks',
-      oldValue: null,
-      newValue: `change ${i + 1}`,
-      happenedOn: '2026-11-22',
-      recordedOn: '2026-11-22',
-      inPerson: true,
-      lateNotice: false,
-      changedBy: 'mifos'
-    }));
+    Array.from(
+      { length: n },
+      (_, i): KymHistoryRow => ({
+        field: 'remarks',
+        oldValue: null,
+        newValue: `change ${i + 1}`,
+        happenedOn: '2026-11-22',
+        recordedOn: '2026-11-22',
+        inPerson: true,
+        lateNotice: false,
+        changedBy: 'mifos'
+      })
+    );
 
   const kym: any = {
     clientId: 793,
@@ -73,7 +76,10 @@ describe('KymTabComponent: Changes', () => {
   const shownRows = () => section().querySelectorAll('tbody tr').length;
   const toggle = (): HTMLButtonElement | null => section().querySelector('.history-toggle button');
 
-  function render(rows: KymHistoryRow[]) {
+  const open = jest.fn(() => ({ afterClosed: () => of(undefined) }));
+  const navigate = jest.fn();
+
+  function render(rows: KymHistoryRow[], focus: string | null = null) {
     history = rows;
     kymService = {
       canRead: jest.fn(() => true),
@@ -95,9 +101,16 @@ describe('KymTabComponent: Changes', () => {
         provideNoopAnimations(),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: ActivatedRoute, useValue: { parent: { paramMap: of(convertToParamMap({ clientId: '793' })) } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            parent: { paramMap: of(convertToParamMap({ clientId: '793' })) },
+            snapshot: { queryParamMap: convertToParamMap(focus ? { focus } : {}) }
+          }
+        },
+        { provide: Router, useValue: { navigate } },
         { provide: KymService, useValue: kymService },
-        { provide: MatDialog, useValue: { open: jest.fn() } },
+        { provide: MatDialog, useValue: { open } },
         // What the date and number pipes read, without the browser's stored settings.
         {
           provide: SettingsService,
@@ -118,6 +131,15 @@ describe('KymTabComponent: Changes', () => {
 
   beforeEach(() => {
     TestBed.resetTestingModule();
+  });
+
+  it('opens the edit form on the field a link names (?focus=), once, and clears the link', () => {
+    open.mockClear();
+    render([], 'occupation');
+
+    expect(open).toHaveBeenCalledTimes(1);
+    expect((open.mock.calls[0] as any[])[1].data.focus).toBe('occupation');
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { focus: null } }));
   });
 
   it('shows the latest 5 changes without a click, with Show all (N)', () => {

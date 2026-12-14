@@ -8,7 +8,7 @@
 
 import { TranslateService } from '@ngx-translate/core';
 import { GoamlGap, GoamlReport, GoamlSchemaInfo } from '../compliance.models';
-import { fixLink, gapText } from './goaml-gaps.component';
+import { fixLink, gapText, memberFix } from './goaml-gaps.component';
 import { daysUntil, onlyByHand, reportSteps } from './goaml-report-list.component';
 import { rulesNotChecked } from './goaml-setup.component';
 
@@ -102,10 +102,19 @@ describe('goAML reports on screens (ADR-0062)', () => {
     });
 
     it('link to where each is fixed', () => {
-      expect(fixLink('MEMBER', 214)).toEqual([
+      expect(fixLink('MEMBER', 214, 'member.occupation')).toEqual([
         '/members',
-        '214'
+        '214',
+        'kym'
       ]);
+      expect(memberFix('member.occupation').focus).toBe('occupation');
+      expect(memberFix('member.parents').tab).toBe('family-members');
+      expect(memberFix('organisation.director.member.occupation')).toEqual({ tab: 'kym', focus: 'occupation' });
+      expect(memberFix('organisation.pan.same')).toEqual({ tab: 'kym', focus: 'panVatNo' });
+      expect(memberFix('member.name.long').tab).toBe('edit');
+      expect(fixLink('MEMBER', 214, 'member.address.district')?.[2]).toBe('address');
+      expect(fixLink('MEMBER', 214, 'member.pan.format')?.[2]).toBe('identities');
+      expect(fixLink('MEMBER', 214, 'member.birthdate')?.[2]).toBe('personal-data');
       expect(fixLink('MEMBER', null)).toBeNull();
       expect(fixLink('OFFICER')).toEqual([
         '/compliance',
