@@ -13,7 +13,7 @@ import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { AdToBsPipe } from 'app/pipes/ad-to-bs.pipe';
-import { FormatNumberPipe } from 'app/pipes/format-number.pipe';
+import { ComplianceAmountPipe } from 'app/compliance/amount/compliance-amount.pipe';
 import { ComplianceService } from '../../compliance.service';
 import { ALERT_RULES, Alert, CasesService } from '../cases.service';
 
@@ -30,7 +30,7 @@ type View = 'OPEN' | 'ESCALATED' | 'CLOSED' | 'ALL';
     MatButtonToggle,
     MatProgressBar,
     AdToBsPipe,
-    FormatNumberPipe
+    ComplianceAmountPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

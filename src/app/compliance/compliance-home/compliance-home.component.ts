@@ -11,7 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { forkJoin, of, switchMap, catchError } from 'rxjs';
 import { AdToBsPipe } from 'app/pipes/ad-to-bs.pipe';
-import { FormatNumberPipe } from 'app/pipes/format-number.pipe';
+import { ComplianceAmountPipe } from 'app/compliance/amount/compliance-amount.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { ComplianceService } from '../compliance.service';
 import {
@@ -58,7 +58,7 @@ const FIRST_LINES = 50;
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     MatProgressBar,
-    FormatNumberPipe,
+    ComplianceAmountPipe,
     AdToBsPipe,
     DueChipComponent,
     WorkingAsComponent

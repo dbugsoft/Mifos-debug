@@ -42,9 +42,9 @@
           <div class="fact">
             <dt class="fact-label">{{ 'compliance.Amount' | translate }}</dt>
             <dd class="fact-value">
-              {{ 'kym.Rs' | translate }} {{ a.amount | formatNumber }}
+              {{ 'kym.Rs' | translate }} {{ a.amount | complianceAmount }}
               @if (a.threshold) {
-                <span class="sub">{{ 'compliance.alert.line' | translate }} {{ a.threshold | formatNumber }}</span>
+                <span class="sub">{{ 'compliance.alert.line' | translate }} {{ a.threshold | complianceAmount }}</span>
               }
             </dd>
           </div>
@@ -106,7 +106,7 @@
         <p class="sub">
           {{ c.raisedBy }} · {{ c.raisedAt.slice(0, 10) | adToBs }}
           @if (c.amount) {
-            · {{ 'kym.Rs' | translate }} {{ c.amount | formatNumber }}
+            · {{ 'kym.Rs' | translate }} {{ c.amount | complianceAmount }}
           }
         </p>
       </section>
@@ -132,7 +132,7 @@
                     {{ 'compliance.alert.kind.' + m.kind | translate }}
                     <span class="sub">{{ m.paymentType ?? '' }}</span>
                   </td>
-                  <td class="num">{{ m.amount | formatNumber }}</td>
+                  <td class="num">{{ m.amount | complianceAmount }}</td>
                 </tr>
               }
             </tbody>
