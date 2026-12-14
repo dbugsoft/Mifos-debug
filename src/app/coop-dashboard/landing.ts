@@ -28,9 +28,14 @@ function readsOffices(): boolean {
   return mayRead('READ_OFFICE', inject(AuthenticationService).getCredentials()?.permissions ?? []);
 }
 
-/** True when the signed-in role may see the cooperative dashboard; without it the page shows widgets that fail. */
+/**
+ * True when the signed-in role is given the cooperative dashboard by name, or is the super user. A read-everything
+ * role (ALL_FUNCTIONS_READ) is not counted: it is how the compliance officer's role is set up on some servers, and
+ * she should still land on Compliance.
+ */
 function readsCooperativeDashboard(): boolean {
-  return mayRead('READ_NEPALDASHBOARD', inject(AuthenticationService).getCredentials()?.permissions ?? []);
+  const held = inject(AuthenticationService).getCredentials()?.permissions ?? [];
+  return held.includes('READ_NEPALDASHBOARD') || held.includes('ALL_FUNCTIONS');
 }
 
 /**
