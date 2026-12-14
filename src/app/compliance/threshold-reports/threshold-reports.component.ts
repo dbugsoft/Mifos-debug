@@ -28,7 +28,7 @@ import { DueChipComponent } from '../due-chip/due-chip.component';
 import { InputDialogComponent, InputDialogData } from '../input-dialog/input-dialog.component';
 import { TtrDetailAction, TtrDetailDialogComponent } from './ttr-detail-dialog.component';
 
-type View = 'NEW' | 'HISTORICAL' | 'EXEMPT' | 'REPORTED' | 'ALL';
+type View = 'NEW' | 'IN_REPORT' | 'HISTORICAL' | 'EXEMPT' | 'REPORTED' | 'ALL';
 
 /** How many sent or accepted reports one page shows. */
 const PAGE = 50;
@@ -67,6 +67,8 @@ export class ThresholdReportsComponent implements OnInit {
 
   readonly views: { value: View; label: string }[] = [
     { value: 'NEW', label: 'compliance.To report' },
+    // already placed in a draft or ready report, not sent yet (#528)
+    { value: 'IN_REPORT', label: 'compliance.ttrStatus.IN_REPORT' },
     { value: 'HISTORICAL', label: 'compliance.Found after their deadline' },
     { value: 'EXEMPT', label: 'compliance.Exempt' },
     { value: 'REPORTED', label: 'compliance.Reported' },
@@ -128,8 +130,8 @@ export class ThresholdReportsComponent implements OnInit {
   load(): void {
     this.loading.set(true);
     this.selected.set(new Set());
-    const status: TtrStatus | 'ALL' | undefined =
-      this.view === 'NEW' ? undefined : this.view === 'REPORTED' ? 'REPORTED' : this.view;
+    // Every tab asks for its own status (#528): with none, the backend answers To report and In a report together.
+    const status: TtrStatus | 'ALL' = this.view;
     this.compliance
       .ttrItems(status)
       .pipe(takeUntilDestroyed(this.destroyRef))

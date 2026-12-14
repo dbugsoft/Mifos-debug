@@ -90,3 +90,35 @@ describe('ThresholdReportsComponent: opening a transaction (#520)', () => {
     expect(compliance.ttrItem).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('ThresholdReportsComponent: each tab asks for its own status (#528)', () => {
+  function screenOpenedWith(status: string | null) {
+    const compliance: any = {
+      ttrItems: jest.fn(() => of([])),
+      goamlReports: jest.fn(() => of([])),
+      loadAccess: jest.fn(() => of({})),
+      can: () => true,
+      reportSteps: (): any => null
+    };
+    TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [
+        { provide: ComplianceService, useValue: compliance },
+        { provide: MatDialog, useValue: { open: jest.fn() } },
+        { provide: MatSnackBar, useValue: { open: jest.fn() } },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: (): any => status } } } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new ThresholdReportsComponent());
+    component.ngOnInit();
+    return compliance.ttrItems as jest.Mock;
+  }
+
+  it('To report asks for NEW only, not In a report as well', () => {
+    expect(screenOpenedWith(null)).toHaveBeenCalledWith('NEW');
+  });
+
+  it('opens the In a report tab from ?status=IN_REPORT and asks for IN_REPORT', () => {
+    expect(screenOpenedWith('IN_REPORT')).toHaveBeenCalledWith('IN_REPORT');
+  });
+});
