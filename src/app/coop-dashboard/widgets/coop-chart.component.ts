@@ -74,16 +74,35 @@ export class CoopChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('canvas') private canvas?: ElementRef<HTMLCanvasElement>;
   private chart?: any;
   private themeObserver?: MutationObserver;
+  /** What the chart last drew, by value: the page hands new arrays on every check, often with the same numbers. */
+  private drawn = '';
 
   ngAfterViewInit(): void {
     this.render();
-    // Re-colour when the app switches between light and dark.
-    this.themeObserver = new MutationObserver(() => this.render());
+    // Re-colour when the app switches between light and dark, without animating the bars again (#531).
+    this.themeObserver = new MutationObserver(() => this.render('none'));
     this.themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
 
+  /**
+   * Redraws only when what is shown really changed (#531): a tooltip or a click elsewhere on the dashboard checks the
+   * page again and hands the chart new arrays with the same numbers, which used to rebuild it and grow it from zero.
+   */
   ngOnChanges(): void {
-    if (this.canvas) this.render();
+    if (this.canvas && this.state() !== this.drawn) this.render();
+  }
+
+  private state(): string {
+    return JSON.stringify([
+      this.labels,
+      this.series,
+      this.kind,
+      this.stacked,
+      this.format,
+      this.notes,
+      this.valueLabels,
+      this.barColors
+    ]);
   }
 
   ngOnDestroy(): void {
@@ -101,9 +120,13 @@ export class CoopChartComponent implements AfterViewInit, OnChanges, OnDestroy {
     return shortAmount(v);
   }
 
-  private render(): void {
+  /**
+   * Draws the chart the first time (bars grow in), then updates it in place: new numbers move from the old bars, and
+   * mode 'none' (a theme switch) recolours without any animation. Only a change of chart type builds a new chart.
+   */
+  private render(mode?: 'none'): void {
     if (!this.canvas) return;
-    this.chart?.destroy();
+    this.drawn = this.state();
     const ink = this.token('--viz-ink-2') || '#52514e';
     const muted = this.token('--viz-muted') || '#898781';
     const grid = this.token('--viz-grid') || '#e1e0d9';
@@ -160,7 +183,8 @@ export class CoopChartComponent implements AfterViewInit, OnChanges, OnDestroy {
         if (!this.valueLabels) return;
         const ctx = chart.ctx;
         ctx.save();
-        ctx.fillStyle = ink;
+        // read at each draw: the chart is updated in place, so a theme switch must reach these labels too
+        ctx.fillStyle = this.token('--viz-ink-2') || '#52514e';
         ctx.font = '600 12px Inter, system-ui, sans-serif';
         ctx.textBaseline = 'middle';
         chart.getDatasetMeta(0).data.forEach((bar: any, i: number) => {
@@ -212,6 +236,13 @@ export class CoopChartComponent implements AfterViewInit, OnChanges, OnDestroy {
       } as any,
       plugins: [valueLabelPlugin]
     };
+    if (this.chart && this.chart.config.type === config.type) {
+      this.chart.data = config.data;
+      this.chart.options = config.options;
+      this.chart.update(mode);
+      return;
+    }
+    this.chart?.destroy();
     this.chart = new Chart(this.canvas.nativeElement, config);
   }
 }
