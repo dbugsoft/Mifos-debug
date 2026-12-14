@@ -84,7 +84,7 @@
                   {{ a.accountNo }}
                   <span class="sub">{{ a.product }}</span>
                 </td>
-                <td class="num">{{ a.balance | formatNumber }}</td>
+                <td class="num">{{ a.balance | complianceAmount }}</td>
                 <td>
                   @if (a.blocked) {
                     <span class="chip red">{{ 'compliance.screening.Blocked' | translate }}</span>

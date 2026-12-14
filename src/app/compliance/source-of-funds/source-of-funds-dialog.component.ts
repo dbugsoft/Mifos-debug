@@ -11,7 +11,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatRadioModule } from '@angular/material/radio';
 import { HttpClient } from '@angular/common/http';
-import { FormatNumberPipe } from 'app/pipes/format-number.pipe';
+import { ComplianceAmountPipe } from 'app/compliance/amount/compliance-amount.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { RelationshipSelectComponent } from 'app/shared/relationship-select/relationship-select.component';
 
@@ -36,10 +36,10 @@ export interface SourceOfFundsDialogData {
     <form [formGroup]="form" (ngSubmit)="save()">
       <mat-dialog-content class="content">
         <p class="message">
-          {{ 'compliance.sof.Explanation' | translate: { line: (data.line | formatNumber) } }}
+          {{ 'compliance.sof.Explanation' | translate: { line: (data.line | complianceAmount) } }}
         </p>
         <p class="amount">
-          {{ 'compliance.Amount' | translate }}: <strong>{{ data.amount | formatNumber }}</strong>
+          {{ 'compliance.Amount' | translate }}: <strong>{{ data.amount | complianceAmount }}</strong>
         </p>
         <mat-form-field class="field">
           <mat-label>{{ 'compliance.sof.Source of the money' | translate }}</mat-label>
@@ -129,7 +129,7 @@ export interface SourceOfFundsDialogData {
     ...STANDALONE_SHARED_IMPORTS,
     MatDialogModule,
     MatRadioModule,
-    FormatNumberPipe,
+    ComplianceAmountPipe,
     RelationshipSelectComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
