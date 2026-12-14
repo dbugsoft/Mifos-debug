@@ -6984,6 +6984,12 @@
       "director": "A director: {{text}}",
       "fix": {
         "MEMBER": "Open the member",
+        "MEMBER.kym": "Fill in on the KYM tab",
+        "MEMBER.identities": "Fill in on the Identities tab",
+        "MEMBER.address": "Fill in on the Address tab",
+        "MEMBER.personal-data": "Fill in on the Personal Data tab",
+        "MEMBER.family-members": "Fill in on the Family Members tab",
+        "MEMBER.edit": "Fill in on the Edit member screen",
         "AML_SETTINGS": "Open compliance settings",
         "GOAML_CODES": "Open goAML codes",
         "OFFICER": "Open officer and board"
