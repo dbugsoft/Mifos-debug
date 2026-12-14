@@ -71,7 +71,7 @@
                       <span class="sub">{{ 'compliance.alert.status.' + a.status | translate }}</span>
                     }
                   </td>
-                  <td class="wide num">{{ a.amount !== null ? (a.amount | formatNumber) : '—' }}</td>
+                  <td class="wide num">{{ a.amount !== null ? (a.amount | complianceAmount) : '—' }}</td>
                   <td class="wide">{{ a.createdAt.slice(0, 10) | adToBs }}</td>
                 </tr>
               }

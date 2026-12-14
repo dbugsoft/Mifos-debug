@@ -10,7 +10,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatTableModule } from '@angular/material/table';
 import { AdToBsPipe } from 'app/pipes/ad-to-bs.pipe';
-import { FormatNumberPipe } from 'app/pipes/format-number.pipe';
+import { ComplianceAmountPipe } from 'app/compliance/amount/compliance-amount.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { TtrItemDetail } from '../compliance.models';
 
@@ -31,7 +31,7 @@ export type TtrDetailAction = 'exempt' | 'report' | 'reopen';
     ...STANDALONE_SHARED_IMPORTS,
     MatDialogModule,
     MatTableModule,
-    FormatNumberPipe,
+    ComplianceAmountPipe,
     AdToBsPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush

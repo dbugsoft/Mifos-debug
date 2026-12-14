@@ -18,7 +18,7 @@ import { MatTableModule } from '@angular/material/table';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable, filter, finalize, switchMap } from 'rxjs';
 import { AdToBsPipe } from 'app/pipes/ad-to-bs.pipe';
-import { FormatNumberPipe } from 'app/pipes/format-number.pipe';
+import { ComplianceAmountPipe } from 'app/compliance/amount/compliance-amount.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { ComplianceService } from '../compliance.service';
 import { GoamlReport, TtrItem, TtrStatus, isoDate } from '../compliance.models';
@@ -49,7 +49,7 @@ const PAGE = 50;
     MatButtonToggleModule,
     MatProgressBar,
     MatTableModule,
-    FormatNumberPipe,
+    ComplianceAmountPipe,
     AdToBsPipe,
     DueChipComponent,
     GoamlReportListComponent,
