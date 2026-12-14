@@ -92,15 +92,60 @@ export interface DemandEvent {
   note: string | null;
   promiseDate: string | null;
   promiseAmount: number | null;
+  /** On a VOID row: the row it voids. */
+  voidsId: number | null;
   voided: boolean;
   userName: string | null;
   at: string | null;
+}
+
+/** What is on record to recover from, read from Fineract; given only while the Recovery step is due. */
+export interface Recovery {
+  /** The member's active savings and deposit accounts. */
+  savings: number | null;
+  shares: number | null;
+  /** Guarantee money Fineract still holds for the loan, the member's own pledge included. */
+  guarantorHeld: number | null;
+  /** `kind` is an eligibility collateral code: DEPOSIT, LAND_CITY, LAND_ELSEWHERE, GOLD_SILVER, OTHER. */
+  collateral: { kind: string; value: number | null }[];
 }
 
 /** One loan's demand: its row, the policy's steps as done or not in this spell, and the history, newest first. */
 export interface Demand extends DemandRow {
   steps: DemandStep[];
   events: DemandEvent[];
+  recovery: Recovery | null;
+}
+
+/** A history row as the tab shows it: a VOID row is folded into the row it voids. */
+export interface HistoryRow {
+  event: DemandEvent;
+  /** The VOID row that voided this one: who, when and why. */
+  voidedBy: DemandEvent | null;
+}
+
+/** One loan of the demand record: the steps done on it in the period, by step code. */
+export interface RegisterRow {
+  loanId: number;
+  accountNo: string;
+  clientId: number;
+  memberNo: string;
+  borrower: string;
+  address: string | null;
+  addressNp: string | null;
+  takenOn: string | null;
+  purpose: string | null;
+  outstanding: number;
+  overdueSince: string | null;
+  done: Record<string, string>;
+}
+
+/** The demand record of a period (fineract-dbug docs/lending.md, "The demand record"). */
+export interface DemandRegister {
+  from: string;
+  to: string;
+  steps: { code: string; label: string }[];
+  rows: RegisterRow[];
 }
 
 export interface StepInput {
@@ -165,6 +210,48 @@ export class DemandService {
     return this.http.post<Partial<Demand>>(`/nepal/lending/demand/${loanId}/promises`, body).pipe(map(demandWithNulls));
   }
 
+  addNote(loanId: number, note: string): Observable<Demand> {
+    return this.http
+      .post<Partial<Demand>>(`/nepal/lending/demand/${loanId}/notes`, { note })
+      .pipe(map(demandWithNulls));
+  }
+
+  /** The row stays, marked as voided; a void cannot be voided. */
+  voidEvent(loanId: number, eventId: number, reason: string): Observable<Demand> {
+    return this.http
+      .post<Partial<Demand>>(`/nepal/lending/demand/${loanId}/events/${eventId}/void`, { reason })
+      .pipe(map(demandWithNulls));
+  }
+
+  /** The demand record of a period (AD, yyyy-MM-dd), for one office and its children or all the user's offices. */
+  register(from: string, to: string, officeId: number | null): Observable<DemandRegister> {
+    let params = new HttpParams().set('from', from).set('to', to);
+    if (officeId != null) {
+      params = params.set('officeId', officeId);
+    }
+    return this.http.get<Partial<DemandRegister>>('/nepal/lending/demand/register', { params }).pipe(
+      map((r) => ({
+        from: r.from ?? from,
+        to: r.to ?? to,
+        steps: r.steps ?? [],
+        rows: (r.rows ?? []).map((row) => ({
+          loanId: row.loanId,
+          accountNo: row.accountNo ?? '',
+          clientId: row.clientId,
+          memberNo: row.memberNo ?? '',
+          borrower: row.borrower ?? '',
+          address: row.address ?? null,
+          addressNp: row.addressNp ?? null,
+          takenOn: row.takenOn ?? null,
+          purpose: row.purpose ?? null,
+          outstanding: row.outstanding ?? 0,
+          overdueSince: row.overdueSince ?? null,
+          done: row.done ?? {}
+        }))
+      }))
+    );
+  }
+
   /**
    * The steps of the policy in force, for the list's words and letter colours (its rows carry only codes). Silent and
    * empty when it cannot be read: the list then shows the codes' own words and no colours.
@@ -223,11 +310,35 @@ export function demandWithNulls(d: Partial<Demand>): Demand {
       note: e.note ?? null,
       promiseDate: e.promiseDate ?? null,
       promiseAmount: e.promiseAmount ?? null,
+      voidsId: e.voidsId ?? null,
       voided: e.voided ?? false,
       userName: e.userName ?? null,
       at: e.at ?? null
-    }))
+    })),
+    recovery: d.recovery
+      ? {
+          savings: d.recovery.savings ?? null,
+          shares: d.recovery.shares ?? null,
+          guarantorHeld: d.recovery.guarantorHeld ?? null,
+          collateral: d.recovery.collateral ?? []
+        }
+      : null
   };
+}
+
+/** The history as the tab shows it, newest first: each VOID row folded into the row it voids, which keeps its place. */
+export function historyRows(events: DemandEvent[]): HistoryRow[] {
+  const voids = new Map(
+    events
+      .filter((e) => e.kind === 'VOID' && e.voidsId != null)
+      .map((e) => [
+        e.voidsId,
+        e
+      ])
+  );
+  return events
+    .filter((e) => e.kind !== 'VOID' || e.voidsId == null)
+    .map((event) => ({ event, voidedBy: voids.get(event.id) ?? null }));
 }
 
 /**
