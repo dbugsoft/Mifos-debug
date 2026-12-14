@@ -86,6 +86,20 @@ describe('landing after sign-in (fineract-dbug#477)', () => {
     expect(await landing()).toBe(true);
   });
 
+  it('a read-everything role with the compliance menu lands on Today; without the menu it keeps the dashboard', async () => {
+    signedInWith(
+      [
+        'ALL_FUNCTIONS_READ',
+        'READ_AMLCOMPLIANCE'
+      ],
+      true
+    );
+    expect(await landing()).toBe('/compliance');
+    TestBed.resetTestingModule();
+    signedInWith(['ALL_FUNCTIONS_READ'], false);
+    expect(await landing()).toBe(true);
+  });
+
   it('the super user and a read-everything role count as reading offices', async () => {
     signedInWith(['ALL_FUNCTIONS'], false);
     expect(await landing()).toBe(true);
