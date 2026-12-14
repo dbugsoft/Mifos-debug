@@ -8,7 +8,7 @@
 
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { TranslateService } from '@ngx-translate/core';
@@ -69,6 +69,7 @@ const HERE = [
 })
 export class KymTabComponent {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private kymService = inject(KymService);
   private dialog = inject(MatDialog);
   private translate = inject(TranslateService);
@@ -106,8 +107,13 @@ export class KymTabComponent {
   });
   readonly currentOwners = computed(() => (this.kym()?.values.beneficialOwners ?? []).filter((o) => !o.endedAt));
 
+  /** A field to fill in, named in the link (`?focus=`) from the FIU-Nepal report's gap list: its form opens on it. */
+  private pendingFocus: string | null = null;
+  private professionsLoaded = false;
+
   constructor() {
     if (this.canRead) {
+      this.pendingFocus = this.route.snapshot.queryParamMap.get('focus');
       this.route.parent?.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
         this.clientId = Number(params.get('clientId'));
         this.kym.set(null);
@@ -118,7 +124,11 @@ export class KymTabComponent {
       this.kymService
         .professions()
         .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((p) => this.professions.set(p));
+        .subscribe((p) => {
+          this.professions.set(p);
+          this.professionsLoaded = true;
+          this.openPendingFocus();
+        });
     }
   }
 
@@ -130,11 +140,31 @@ export class KymTabComponent {
         next: (k) => {
           this.kym.set(k);
           this.failed.set(false);
+          this.openPendingFocus();
           // The latest changes show without a click, and reload with the KYM.
           this.loadHistory();
         },
         error: () => this.failed.set(true)
       });
+  }
+
+  /** Opens the form for the field the link named, once the KYM and the professions it lists have loaded. */
+  private openPendingFocus(): void {
+    const item = this.pendingFocus;
+    if (!item || !this.kym() || !this.professionsLoaded) {
+      return;
+    }
+    this.pendingFocus = null;
+    // the link's parameter is used up: a reload or Back does not open the form again
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { focus: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+    if (this.canUpdate) {
+      this.fill({ item } as KymMissing);
+    }
   }
 
   loadHistory(): void {
@@ -254,20 +284,20 @@ export class KymTabComponent {
     } else if (m.item === 'personKym') {
       document.getElementById('kym-people')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else if (this.isOrganisation()) {
-      this.editOrganisation();
+      this.editOrganisation(m.item);
     } else {
       this.edit(m.item);
     }
   }
 
-  editOrganisation(): void {
+  editOrganisation(focus?: string): void {
     const k = this.kym();
     if (!k) {
       return;
     }
     this.dialog
       .open<KymOrgDialogComponent, KymOrgDialogData, KymView>(KymOrgDialogComponent, {
-        data: { clientId: this.clientId, kym: k },
+        data: { clientId: this.clientId, kym: k, focus },
         width: '720px',
         maxWidth: '96vw',
         autoFocus: false

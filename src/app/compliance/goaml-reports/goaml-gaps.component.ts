@@ -8,7 +8,7 @@
 
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Params, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs';
 import { GoamlFix, GoamlGap, GoamlReport } from '../compliance.models';
@@ -17,16 +17,43 @@ import { GoamlFix, GoamlGap, GoamlReport } from '../compliance.models';
 export interface ShownGap {
   text: string;
   link: string[] | null;
+  query?: Params;
   linkLabel: string | null;
 }
 
+/** Where a member gap's field is filled in: the tab, and on KYM the field its form opens on. */
+export interface MemberFix {
+  tab: 'kym' | 'identities' | 'address' | 'personal-data' | 'family-members' | 'edit';
+  focus?: string;
+}
+
+/**
+ * The place for a gap's field, matching Know our members' own `FIX_TAB`: KYM holds the occupation, the organisation's
+ * details and the account operators; the rest sit on their own tabs. A director's gap is the director's own member gap.
+ */
+export function memberFix(code?: string): MemberFix {
+  const c = (code ?? '').replace(/^organisation\.director\./, '');
+  if (c === 'member.occupation') return { tab: 'kym', focus: 'occupation' };
+  if (c === 'member.parents') return { tab: 'family-members' };
+  if (/^member\.(identity|passport|citizenship|pan)/.test(c)) return { tab: 'identities' };
+  if (/^member\.address|^organisation\.address$/.test(c)) return { tab: 'address' };
+  if (/^(member\.(birthdate|gender)|email\.|organisation\.phone$)/.test(c)) return { tab: 'personal-data' };
+  if (/^(member\.name|organisation\.(name|registration|business)$)/.test(c)) return { tab: 'edit' };
+  if (c === 'organisation.registration.date') return { tab: 'kym', focus: 'registrationDate' };
+  if (c === 'organisation.state') return { tab: 'kym', focus: 'registrationOffice' };
+  if (c.startsWith('organisation.pan')) return { tab: 'kym', focus: 'panVatNo' };
+  if (c === 'organisation.no.signatory') return { tab: 'kym', focus: 'personKym' };
+  return { tab: 'kym' };
+}
+
 /** Where each kind of fix is made. Settings move into Compliance in a later step; the links follow them there. */
-export function fixLink(fix: GoamlFix, clientId?: number | null): string[] | null {
+export function fixLink(fix: GoamlFix, clientId?: number | null, code?: string): string[] | null {
   switch (fix) {
     case 'MEMBER':
       return clientId ? [
             '/members',
-            String(clientId)
+            String(clientId),
+            memberFix(code).tab
           ] : null;
     case 'AML_SETTINGS':
       return [
@@ -80,7 +107,7 @@ export function gapText(translate: TranslateService, gap: GoamlGap): string {
             <li>
               {{ g.text }}
               @if (g.link) {
-                <a [routerLink]="g.link">{{ g.linkLabel! | translate }}</a>
+                <a [routerLink]="g.link" [queryParams]="g.query">{{ g.linkLabel! | translate }}</a>
               }
             </li>
           }
@@ -95,7 +122,7 @@ export function gapText(translate: TranslateService, gap: GoamlGap): string {
             <li>
               {{ g.text }}
               @if (g.link) {
-                <a [routerLink]="g.link">{{ g.linkLabel! | translate }}</a>
+                <a [routerLink]="g.link" [queryParams]="g.query">{{ g.linkLabel! | translate }}</a>
               }
             </li>
           }
@@ -175,7 +202,14 @@ export class GoamlGapsComponent {
   });
 
   private show(g: GoamlGap): ShownGap {
-    const link = fixLink(g.fix, g.clientId);
-    return { text: gapText(this.translate, g), link, linkLabel: link ? 'compliance.gap.fix.' + g.fix : null };
+    const link = fixLink(g.fix, g.clientId, g.code);
+    const key = g.fix === 'MEMBER' ? 'MEMBER.' + memberFix(g.code).tab : g.fix;
+    const focus = g.fix === 'MEMBER' ? memberFix(g.code).focus : undefined;
+    return {
+      text: gapText(this.translate, g),
+      link,
+      query: focus ? { focus } : undefined,
+      linkLabel: link ? 'compliance.gap.fix.' + key : null
+    };
   }
 }

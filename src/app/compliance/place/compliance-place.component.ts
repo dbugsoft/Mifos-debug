@@ -33,6 +33,10 @@ import { WorkingAsComponent } from '../officer/working-as.component';
         mat-stretch-tabs="false"
         mat-align-tabs="start"
         class="place-tabs"
+      <nav
+        mat-tab-nav-bar
+        class="place-tabs"
+        mat-stretch-tabs="false"
         [tabPanel]="panel"
         [attr.aria-label]="label() | translate"
       >
@@ -88,11 +92,13 @@ import { WorkingAsComponent } from '../officer/working-as.component';
       .place-panel {
         display: block;
         padding-top: 20px;
+        margin: 0 auto 24px;
       }
       @media (width <= 768px) {
         .place-tabs {
           width: auto;
           margin: 0 16px;
+          margin: 0 16px 24px;
         }
       }
       .closed {

@@ -7267,6 +7267,12 @@
       "director": "एक सञ्चालक: {{text}}",
       "fix": {
         "MEMBER": "सदस्य खोल्नुहोस्",
+        "MEMBER.kym": "KYM मा भर्नुहोस्",
+        "MEMBER.identities": "परिचयपत्रमा भर्नुहोस्",
+        "MEMBER.address": "ठेगानामा भर्नुहोस्",
+        "MEMBER.personal-data": "व्यक्तिगत विवरणमा भर्नुहोस्",
+        "MEMBER.family-members": "परिवारका सदस्यमा भर्नुहोस्",
+        "MEMBER.edit": "सदस्य सम्पादनमा भर्नुहोस्",
         "AML_SETTINGS": "अनुपालन सेटिङ खोल्नुहोस्",
         "GOAML_CODES": "goAML कोड खोल्नुहोस्",
         "OFFICER": "अधिकृत र सञ्चालक समिति खोल्नुहोस्"
