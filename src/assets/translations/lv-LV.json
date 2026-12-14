@@ -7790,6 +7790,9 @@
     }
   },
   "lending": {
+    "settings": {
+      "Loan settings": "Loan settings"
+    },
     "documents": { "AUTO_DEBIT_REQUEST": "Member's signed request for auto-debit" },
     "autoDebit": {
       "Title": "Auto-debit",

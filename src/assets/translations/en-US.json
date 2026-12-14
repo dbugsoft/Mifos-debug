@@ -4366,6 +4366,7 @@
       "No members found": "No members found",
       "No groups found": "No groups found",
       "Loan management": "Loan management",
+      "Loan eligibility": "Loan eligibility",
       "New loan": "New loan",
       "Exposure": "Exposure",
       "Results": "Results",
@@ -8649,6 +8650,9 @@
     }
   },
   "lending": {
+    "settings": {
+      "Loan settings": "Loan settings"
+    },
     "autoDebit": {
       "Title": "Auto-debit",
       "Collect": "Collect instalments from this account",

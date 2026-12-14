@@ -214,8 +214,12 @@ form > :first-child {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  // `&.two` above is more specific than the bare rule, so it must be named here or it keeps two columns on a phone.
   @media (width <= 600px) {
-    grid-template-columns: minmax(0, 1fr);
+    &,
+    &.two {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }
 

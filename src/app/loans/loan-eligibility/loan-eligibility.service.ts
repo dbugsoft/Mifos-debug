@@ -79,27 +79,33 @@ export class LoanEligibilityService {
   }
 
   // ---- settings tab lookups
+  // Each needs a permission beyond READ_LOANELIGIBILITY (accounts, savings products, codes). A read-only user lacking one
+  // gets an empty list and still sees the saved values, so a refusal here raises no alert (#524).
+  private readonly lookupContext = new HttpContext().set(SILENT_ERRORS, true);
 
   glAccounts(): Observable<GlAccountOption[]> {
     return this.http.get<GlAccountOption[]>('/glaccounts', {
-      params: new HttpParams().set('type', 3).set('usage', 1).set('disabled', false)
+      params: new HttpParams().set('type', 3).set('usage', 1).set('disabled', false),
+      context: this.lookupContext
     });
   }
 
   savingsProducts(): Observable<SavingsProductOption[]> {
-    return this.http.get<SavingsProductOption[]>('/savingsproducts');
+    return this.http.get<SavingsProductOption[]>('/savingsproducts', { context: this.lookupContext });
   }
 
   collateralProducts(): Observable<CollateralProductOption[]> {
-    return this.http.get<CollateralProductOption[]>('/collateral-management');
+    return this.http.get<CollateralProductOption[]>('/collateral-management', { context: this.lookupContext });
   }
 
   /** The values of Fineract's `LoanCollateral` code - the types offered by "Add Collateral" on a loan's page. */
   collateralTypes(): Observable<CollateralTypeOption[]> {
-    return this.http.get<CodeOption[]>('/codes').pipe(
+    return this.http.get<CodeOption[]>('/codes', { context: this.lookupContext }).pipe(
       map((codes) => codes.find((c) => c.name === 'LoanCollateral')?.id),
       switchMap((codeId) =>
-        codeId == null ? of([]) : this.http.get<CollateralTypeOption[]>(`/codes/${codeId}/codevalues`)
+        codeId == null
+          ? of([])
+          : this.http.get<CollateralTypeOption[]>(`/codes/${codeId}/codevalues`, { context: this.lookupContext })
       )
     );
   }

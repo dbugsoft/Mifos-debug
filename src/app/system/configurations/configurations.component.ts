@@ -18,8 +18,6 @@ import { BusinessDateTabComponent } from './business-date-tab/business-date-tab.
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { MembershipSettingsComponent } from 'app/clients/membership/membership-settings/membership-settings.component';
 import { MembershipService } from 'app/clients/membership/membership.service';
-import { LoanEligibilitySettingsComponent } from 'app/loans/loan-eligibility/loan-eligibility-settings/loan-eligibility-settings.component';
-import { LoanEligibilityService } from 'app/loans/loan-eligibility/loan-eligibility.service';
 
 @Component({
   selector: 'mifosx-configurations',
@@ -32,8 +30,7 @@ import { LoanEligibilityService } from 'app/loans/loan-eligibility/loan-eligibil
     MatTabContent,
     GlobalConfigurationsTabComponent,
     BusinessDateTabComponent,
-    MembershipSettingsComponent,
-    LoanEligibilitySettingsComponent
+    MembershipSettingsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -47,9 +44,6 @@ export class ConfigurationsComponent implements OnInit {
   isBusinessDateEnabled = false;
   /** Membership settings (fineract-dbug ADR 0023), for users who may read memberships */
   readonly showMembership = inject(MembershipService).canRead();
-  /** Loan eligibility settings (fineract-dbug #154), for users who may read or update the rules */
-  private loanEligibilityService = inject(LoanEligibilityService);
-  readonly showLoanEligibility = this.loanEligibilityService.canRead() || this.loanEligibilityService.canUpdate();
 
   ngOnInit(): void {
     this.alert$ = this.alertService.alertEvent.subscribe((alertEvent: Alert) => {

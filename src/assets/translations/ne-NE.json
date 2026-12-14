@@ -4238,6 +4238,7 @@
       "No members found": "कुनै सदस्य भेटिएन",
       "No groups found": "कुनै समूह भेटिएन",
       "Loan management": "ऋण व्यवस्थापन",
+      "Loan eligibility": "ऋण योग्यता",
       "New loan": "नयाँ ऋण",
       "Exposure": "ऋण जोखिम",
       "Results": "नतिजा",
@@ -8651,6 +8652,9 @@
     }
   },
   "lending": {
+    "settings": {
+      "Loan settings": "ऋण सेटिङ"
+    },
     "autoDebit": {
       "Title": "अटो-डेबिट",
       "Collect": "यस खाताबाट किस्ता असुल गर्ने",
