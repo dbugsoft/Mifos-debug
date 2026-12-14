@@ -33,10 +33,6 @@ import { WorkingAsComponent } from '../officer/working-as.component';
         mat-stretch-tabs="false"
         mat-align-tabs="start"
         class="place-tabs"
-      <nav
-        mat-tab-nav-bar
-        class="place-tabs"
-        mat-stretch-tabs="false"
         [tabPanel]="panel"
         [attr.aria-label]="label() | translate"
       >
@@ -56,7 +52,7 @@ import { WorkingAsComponent } from '../officer/working-as.component';
         }
       </nav>
     }
-    <mat-tab-nav-panel #panel class="place-panel">
+    <mat-tab-nav-panel #panel>
       @if (closed()) {
         <p class="closed">{{ 'compliance.notOpenToRole' | translate }}</p>
       } @else {
@@ -66,11 +62,14 @@ import { WorkingAsComponent } from '../officer/working-as.component';
   `,
   styles: [
     `
-      /* Lined up with the page below (the compliance page's width), with a visible line under the tabs. */
+      /*
+       * Lined up with the page below (the compliance page's width), with a visible line under the tabs and space
+       * before the page's first row (#517).
+       */
       .place-tabs {
         width: 90%;
         max-width: 84rem;
-        margin: 0 auto;
+        margin: 0 auto 24px;
         --mat-tab-divider-color: var(--dk-border-strong, #c5cdd9);
         --mat-tab-divider-height: 1px;
         --mat-tab-active-indicator-height: 3px;
@@ -88,16 +87,9 @@ import { WorkingAsComponent } from '../officer/working-as.component';
       .place-tabs a.mdc-tab--active {
         --mat-tab-label-text-weight: 700;
       }
-      /* space between the tabs and the page's first row (#517) */
-      .place-panel {
-        display: block;
-        padding-top: 20px;
-        margin: 0 auto 24px;
-      }
       @media (width <= 768px) {
         .place-tabs {
           width: auto;
-          margin: 0 16px;
           margin: 0 16px 24px;
         }
       }
