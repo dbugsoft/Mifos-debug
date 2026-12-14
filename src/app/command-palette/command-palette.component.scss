@@ -1,8 +1,76 @@
 // Command palette (fineract-dbug #497): a light card like the app's other dialogs, in the theme's own colours
 // (the --dk-* variables, which the dark theme also sets), with a list of results under the input.
 
+// The search pill in the top bar: a grey field with the placeholder and a Ctrl K hint.
 .palette-toggle {
-  color: var(--md-sys-color-primary, var(--dk-primary, #2460b9));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--dk-surface-2, #f1f4f7);
+  color: var(--dk-text-muted, #5b6b79);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+
+  &:hover {
+    border-color: var(--dk-border, #e3e8ec);
+    background: var(--dk-surface, #fff);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--md-sys-color-primary, var(--dk-primary, #2460b9));
+    outline-offset: 2px;
+  }
+
+  .palette-toggle-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .palette-toggle-kbd {
+    flex-shrink: 0;
+    padding: 1px 6px;
+    border: 1px solid var(--dk-border, #e3e8ec);
+    border-radius: 6px;
+    background: var(--dk-surface, #fff);
+    color: inherit;
+    font-family: inherit;
+    font-size: 0.6875rem;
+  }
+
+  // On a phone it is only the magnifier: the words would not fit beside the bell and the account.
+  @media (width <= 599px) {
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--header-icon, #5b6b79);
+
+    &:hover {
+      border: 0;
+      background: var(--header-hover, rgb(36 96 185 / 8%));
+    }
+
+    .palette-toggle-text,
+    .palette-toggle-kbd {
+      display: none;
+    }
+  }
 }
 
 // The same dim as Angular Material's dialog backdrop.

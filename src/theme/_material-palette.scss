@@ -8,10 +8,11 @@
 
 /* ############ Light mode palettes ################ */
 
+// GroFiniX brand green. 500 is the one used for buttons and links: white text on it is 5.4:1 (WCAG AA).
 $primary-palette: (
-  100: #5ba2ec,
-  500: #2460b9,
-  700: #004989,
+  100: #3dd598,
+  500: #0a7a4f,
+  700: #086341,
   contrast: (
     100: rgb(0 0 0 / 87%),
     500: white,

@@ -52,6 +52,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { SettingsService } from 'app/settings/settings.service';
 import { ThemeToggleComponent } from 'app/shared/theme-toggle/theme-toggle.component';
 import { KeyboardShortcutsDialogComponent } from 'app/shared/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component';
+import { BsCalendarService } from 'app/core/bs-calendar/bs-calendar.service';
+import { DatePipe } from '@angular/common';
 
 /**
  * Toolbar component.
@@ -74,7 +76,8 @@ import { KeyboardShortcutsDialogComponent } from 'app/shared/keyboard-shortcuts-
     NotificationsTrayComponent_1,
     MatMenu,
     MatMenuItem,
-    ThemeToggleComponent
+    ThemeToggleComponent,
+    DatePipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -87,6 +90,7 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
   private settingsService = inject(SettingsService);
   private dialog = inject(MatDialog);
   private changeDetector = inject(ChangeDetectorRef);
+  private bsCalendar = inject(BsCalendarService);
 
   /* Reference of global search */
   @ViewChild('globalSearch') globalSearch: ElementRef<any>;
@@ -116,6 +120,28 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
 
   ngOnInit() {
     this.username = this.authenticationService.getCredentials()?.username;
+  }
+
+  /** Initials for the account avatar, from the login name ("mandip.k" -> "MK"). */
+  get initials(): string {
+    const parts = (this.username ?? '').split(/[\s._-]+/).filter(Boolean);
+    const letters = parts.length > 1 ? parts[0][0] + parts[1][0] : (parts[0] ?? '').slice(0, 2);
+    return letters.toUpperCase() || '?';
+  }
+
+  /** Branch the signed-in user works in, from the login. */
+  get officeName(): string {
+    return this.authenticationService.getCredentials()?.officeName ?? '';
+  }
+
+  /** Today in the Nepali (BS) calendar, e.g. "27 Mangsir 2083". Empty if outside the calendar table. */
+  get todayBs(): string {
+    return this.bsCalendar.formatLong(this.bsCalendar.todayBs());
+  }
+
+  /** Today in Nepal as an AD date (Nepal time, whatever the device's time zone). */
+  get todayAd(): Date {
+    return this.bsCalendar.todayInNepal();
   }
 
   get tenantIdentifier(): string {
