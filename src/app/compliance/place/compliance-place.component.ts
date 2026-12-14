@@ -14,7 +14,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { ComplianceService } from '../compliance.service';
-import { CompliancePlace } from '../compliance.models';
+import { CompliancePlace, TodayKind } from '../compliance.models';
 import { COMPLIANCE_PLACES, PlaceTab } from '../compliance-places';
 import { WorkingAsComponent } from '../officer/working-as.component';
 
@@ -27,7 +27,15 @@ import { WorkingAsComponent } from '../officer/working-as.component';
   template: `
     <mifosx-working-as></mifosx-working-as>
     @if (tabs().length > 1) {
-      <nav mat-tab-nav-bar class="place-tabs" [tabPanel]="panel" [attr.aria-label]="label() | translate">
+      <!-- Tabs sized to their labels, left-aligned under a line, so they read as tabs (#529, #517). -->
+      <nav
+        mat-tab-nav-bar
+        mat-stretch-tabs="false"
+        mat-align-tabs="start"
+        class="place-tabs"
+        [tabPanel]="panel"
+        [attr.aria-label]="label() | translate"
+      >
         @for (tab of tabs(); track tab.label) {
           <a
             mat-tab-link
@@ -54,8 +62,36 @@ import { WorkingAsComponent } from '../officer/working-as.component';
   `,
   styles: [
     `
+      /*
+       * Lined up with the page below (the compliance page's width), with a visible line under the tabs and space
+       * before the page's first row (#517).
+       */
       .place-tabs {
-        margin: 0 16px;
+        width: 90%;
+        max-width: 84rem;
+        margin: 0 auto 24px;
+        --mat-tab-divider-color: var(--dk-border-strong, #c5cdd9);
+        --mat-tab-divider-height: 1px;
+        --mat-tab-active-indicator-height: 3px;
+        --mat-tab-active-indicator-color: var(--dk-primary, #2460b9);
+        --mat-tab-active-focus-indicator-color: var(--dk-primary, #2460b9);
+        --mat-tab-active-hover-indicator-color: var(--dk-primary, #2460b9);
+        --mat-tab-active-label-text-color: var(--dk-primary, #2460b9);
+        --mat-tab-active-focus-label-text-color: var(--dk-primary, #2460b9);
+        --mat-tab-active-hover-label-text-color: var(--dk-primary, #2460b9);
+        /* the other tabs in normal text, not faded, so they look clickable without a hover */
+        --mat-tab-inactive-label-text-color: var(--dk-text, #1d2433);
+        --mat-tab-inactive-focus-label-text-color: var(--dk-text, #1d2433);
+        --mat-tab-inactive-hover-label-text-color: var(--dk-primary, #2460b9);
+      }
+      .place-tabs a.mdc-tab--active {
+        --mat-tab-label-text-weight: 700;
+      }
+      @media (width <= 768px) {
+        .place-tabs {
+          width: auto;
+          margin: 0 16px 24px;
+        }
       }
       .closed {
         margin: 24px 16px;
@@ -123,12 +159,31 @@ export class CompliancePlaceComponent implements OnInit {
 
   /** What waits behind a tab: red if any is late, amber if due within 3 days. */
   badge(tab: PlaceTab): { value: number; tone: string } | null {
+    if (tab.today) {
+      return this.todayBadge(tab.today);
+    }
     const c = tab.count ? this.compliance.reportSteps()?.types[tab.count] : null;
     if (!c) {
       return null;
     }
     const value = c.toMake + c.needsFixing + c.ready;
     return value ? { value, tone: c.late ? 'count bad' : c.soon ? 'count warn' : 'count' } : null;
+  }
+
+  /**
+   * A tab's share of the menu's count (#529), from the Today answer the menu already asked for. A line standing for
+   * several members (risk reviews) counts them all. Left out while the answer holds only part of the list.
+   */
+  private todayBadge(kinds: TodayKind[]): { value: number; tone: string } | null {
+    const today = this.compliance.todayAnswer();
+    if (!today || today.more > 0) {
+      return null;
+    }
+    const lines = today.items.filter((item) => kinds.includes(item.kind));
+    const value = lines.reduce((sum, item) => sum + (item.count ?? 1), 0);
+    const late = lines.some((item) => item.daysLeft !== null && item.daysLeft < 0);
+    const soon = lines.some((item) => item.daysLeft !== null && item.daysLeft <= 3);
+    return value ? { value, tone: late ? 'count bad' : soon ? 'count warn' : 'count' } : null;
   }
 
   private shows(tab: PlaceTab): boolean {

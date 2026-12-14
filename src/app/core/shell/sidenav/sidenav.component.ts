@@ -123,6 +123,9 @@ export class SidenavComponent implements AfterViewInit {
 
   private revealedHeader: HTMLElement | null = null;
   private lastClick = 0;
+  /** The menu's scroll as it was before a page reload: kept as it was, not sent to the active module. */
+  private firstNavigationDone = false;
+  private reloaded: { top: number; pad: string } | null = null;
 
   /**
    * Scrolls the current page's link into view, once its module has opened and the list has rendered.
@@ -135,6 +138,12 @@ export class SidenavComponent implements AfterViewInit {
       () => {
         const el: HTMLElement = this.host.nativeElement;
         const menu = el.querySelector<HTMLElement>('.menu');
+        if (this.reloaded) {
+          menu.style.paddingBottom = this.reloaded.pad;
+          menu.scrollTop = this.reloaded.top;
+          menu.style.visibility = '';
+          return;
+        }
         const header = el.querySelector<HTMLElement>('.module.active > .row');
         // sign-in lands on one page and redirects to another, so also count a change of active module as the first reveal
         const moved = header !== this.revealedHeader;
@@ -185,6 +194,17 @@ export class SidenavComponent implements AfterViewInit {
     // Items gated by permission render after sign-in and push the active module down: keep it at the top while the
     // menu settles, and stop at the first touch or after 3 seconds.
     const menu: HTMLElement = this.host.nativeElement.querySelector('.menu');
+    // a reload keeps the menu where it was; only sign-in, redirects and typed addresses send the module to the top
+    const saved = sessionStorage.getItem('mifosx.sidenav.scroll');
+    sessionStorage.removeItem('mifosx.sidenav.scroll');
+    this.reloaded = saved ? JSON.parse(saved) : null;
+    const remember = () =>
+      sessionStorage.setItem(
+        'mifosx.sidenav.scroll',
+        JSON.stringify({ top: menu.scrollTop, pad: menu.style.paddingBottom })
+      );
+    window.addEventListener('beforeunload', remember);
+    this.destroyRef.onDestroy(() => window.removeEventListener('beforeunload', remember));
     const settling = new MutationObserver(() => this.revealActive(true));
     const stopSettling = () => settling.disconnect();
     settling.observe(menu, { childList: true, subtree: true });
@@ -193,7 +213,16 @@ export class SidenavComponent implements AfterViewInit {
       'touchstart',
       'keydown',
       'pointerdown'
-    ].forEach((e) => menu.addEventListener(e, stopSettling, { once: true }));
+    ].forEach((e) =>
+      menu.addEventListener(
+        e,
+        () => {
+          stopSettling();
+          this.reloaded = null;
+        },
+        { once: true }
+      )
+    );
     setTimeout(stopSettling, 3000);
     // the overlay drawer on phones is hidden until opened: send the module to the top each time it appears
     let shown = menu.clientHeight > 0;
@@ -227,6 +256,12 @@ export class SidenavComponent implements AfterViewInit {
       .subscribe((event) => {
         // a click in the sidebar must not move it; only sign-in, redirects and typed addresses scroll it
         // (a slow page can finish loading seconds after the click)
+        // the page's own first navigation, which can finish seconds after a reload, must not move the menu either;
+        // the next one (a typed address) is a new visit and does
+        if (this.reloaded && this.firstNavigationDone) {
+          this.reloaded = null;
+        }
+        this.firstNavigationDone = true;
         if (Date.now() - this.lastClick >= 10000) {
           this.revealActive();
         }

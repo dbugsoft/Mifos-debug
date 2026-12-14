@@ -18,6 +18,8 @@ import { revealFirstInvalid } from '../reveal-first-invalid';
 export interface KymOrgDialogData {
   clientId: number;
   kym: KymView;
+  /** The form control to put the cursor in, by its name */
+  focus?: string;
 }
 
 /** yyyy-MM-dd of a local date, as the API takes it. */
@@ -171,6 +173,15 @@ export class KymOrgDialogComponent {
   private readonly initial: Record<string, unknown>;
 
   constructor() {
+    const focus = this.data.focus;
+    if (focus) {
+      // once the dialog has opened and placed its own focus
+      setTimeout(
+        () =>
+          (this.host.nativeElement as HTMLElement).querySelector<HTMLElement>(`[formcontrolname="${focus}"]`)?.focus(),
+        300
+      );
+    }
     const o = this.data.kym.values.organisation ?? {};
     this.form = inject(FormBuilder).group({
       orgType: [o.orgType ?? null],

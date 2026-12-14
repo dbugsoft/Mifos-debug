@@ -168,10 +168,15 @@ const routes: Routes = [
           },
           {
             // A place of the Compliance menu: its pages as tabs (fineract-dbug ADR 0060). The paths stay as they were.
+            // Each place names itself in the breadcrumb, linked to its first tab (#529).
             path: '',
             loadComponent: () =>
               import('./compliance/place/compliance-place.component').then((m) => m.CompliancePlaceComponent),
-            data: { place: 'REPORTS', breadcrumb: '' },
+            data: {
+              place: 'REPORTS',
+              breadcrumb: 'Reports to FIU-Nepal',
+              addBreadcrumbLink: '/compliance/threshold-reports'
+            },
             children: [
               {
                 path: 'threshold-reports',
@@ -219,7 +224,7 @@ const routes: Routes = [
             path: '',
             loadComponent: () =>
               import('./compliance/place/compliance-place.component').then((m) => m.CompliancePlaceComponent),
-            data: { place: 'SUSPICIONS', breadcrumb: '' },
+            data: { place: 'SUSPICIONS', breadcrumb: 'Suspicions', addBreadcrumbLink: '/compliance/alerts' },
             children: [
               {
                 path: 'alerts',
@@ -252,13 +257,13 @@ const routes: Routes = [
             path: '',
             loadComponent: () =>
               import('./compliance/place/compliance-place.component').then((m) => m.CompliancePlaceComponent),
-            data: { place: 'MEMBERS', breadcrumb: '' },
+            data: { place: 'MEMBERS', breadcrumb: 'Know our members', addBreadcrumbLink: '/compliance/risk' },
             children: [
               {
                 path: 'risk',
                 loadComponent: () =>
                   import('./compliance/risk/risk-list/risk-list.component').then((m) => m.RiskListComponent),
-                data: { title: 'Member risk', breadcrumb: 'Member risk' }
+                data: { title: 'Risk grades', breadcrumb: 'Risk grades' } // named as its tab (#529)
               },
               {
                 path: 'members/:clientId',
@@ -288,7 +293,7 @@ const routes: Routes = [
                   import('./compliance/screening/screening-home/screening-home.component').then(
                     (m) => m.ScreeningHomeComponent
                   ),
-                data: { title: 'Screening', breadcrumb: 'Screening' }
+                data: { title: 'Sanctions screening', breadcrumb: 'Sanctions screening' } // named as its tab (#529)
               },
               {
                 path: 'screening/matches/:id',
@@ -325,7 +330,7 @@ const routes: Routes = [
             path: '',
             loadComponent: () =>
               import('./compliance/place/compliance-place.component').then((m) => m.CompliancePlaceComponent),
-            data: { place: 'DUTIES', breadcrumb: '' },
+            data: { place: 'DUTIES', breadcrumb: 'Our own duties', addBreadcrumbLink: '/compliance/governance' },
             children: [
               {
                 path: 'reports',
@@ -349,7 +354,7 @@ const routes: Routes = [
                   import('./compliance/governance/governance-page/governance-page.component').then(
                     (m) => m.GovernancePageComponent
                   ),
-                data: { title: 'Governance', breadcrumb: 'Governance' }
+                data: { title: 'Officer and board', breadcrumb: 'Officer and board' } // named as its tab (#529)
               },
               {
                 // What the Department's inspector asks for, for any period (fineract-dbug ADR-0065).
@@ -422,7 +427,7 @@ const routes: Routes = [
             path: '',
             loadComponent: () =>
               import('./compliance/place/compliance-place.component').then((m) => m.CompliancePlaceComponent),
-            data: { place: 'SETTINGS', breadcrumb: '' },
+            data: { place: 'SETTINGS', breadcrumb: 'Settings', addBreadcrumbLink: '/compliance/settings/ready' },
             children: [
               { path: 'settings', redirectTo: 'settings/ready', pathMatch: 'full' },
               {
